@@ -14,8 +14,8 @@
 |---|---|
 | Plugin name | **Caldova Sales** |
 | Description | See below: **253 characters** (limit 256) |
-| Sensitivity label | **Confidential** |
-| Endorsement | **Certified** |
+| Sensitivity label | **Confidential** (target; `Playbook` items can't be labelled yet, §5 step 5) |
+| Endorsement | **Promoted** (set 7 Dec; Certified needs the tenant's certification setting) |
 | Workspace | **Microsoft IQ workspace**, on capacity `<fabric-capacity>` |
 | Curator | **Microsoft Administrator** (`admin@<tenant>.onmicrosoft.com`), the only user in v3. v2 had Cassandra Dunn and David Power at the top and a curator per section. |
 | Sections | **Annterra Pharma · Kristos Pharma · Sabyn** (no Deal desk in v3) |
@@ -409,8 +409,10 @@ Everything is done in https://app.iq.microsoft.com/ as the admin, in a browser w
 - [ ] Pasting a SharePoint link adds a **Web IQ page**, not a file or site. Use the Files or Sites tab or *Find context* instead.
 - [ ] Leave the *KA - Annterra Pharma* site for the live beat (⏯).
 
-### Step 5 · Label and endorsement (open)
-- [ ] The portal has no setting for either (the plugin menu offers only Deactivate and Delete). Set them on the Fabric item (§1, plugin item) in its workspace: sensitivity label **Confidential**, endorsement **Certified** (or Promoted). Fabric needs the admin to sign in to app.fabric.microsoft.com first.
+### Step 5 · Label and endorsement
+- [x] The portal has no setting for either (the plugin menu offers only Deactivate and Delete); they live on the Fabric item (§1, plugin item): in app.fabric.microsoft.com, open the workspace, then the item's **⋯ › Settings**.
+- [x] Endorsement **Promoted** (set 7 Dec; it autosaves). **Certified** stays disabled until the Fabric tenant setting "Certification" is enabled with a certifier group.
+- [x] Sensitivity label: `Playbook` items have no label setting (the semantic model does), so **Confidential** is a talking point for now.
 
 ### Step 6 · Activate and warm up
 - [ ] *Caldova Sales* is listed under **Active business plugins**. Decide whether to deactivate the admin's test plugin *My first business plugin* so it doesn't add noise to answers.
@@ -427,8 +429,9 @@ Everything is done in https://app.iq.microsoft.com/ as the admin, in a browser w
 ### 6.1 Structure
 - [x] Counts: top level **13**, § Annterra Pharma **12**, § Kristos Pharma **4**, § Sabyn **4**; each section shows the top-level items as inherited.
 - [x] Every item's saved Summary and When-to-use match §3 after a reload (`scripts/iq_js.py verify`, all 33 passed on 7 Dec).
-- [ ] Label **Confidential** and endorsement **Certified** (Step 5).
-- [ ] *Caldova Sales* is active for the admin.
+- [x] Endorsement **Promoted**; no label option for `Playbook` items (Step 5).
+- [x] *Caldova Sales* is the only active plugin for the admin (*My first business plugin* deactivated 7 Dec).
+- [ ] Copilot Chat actually retrieves from it: on 7 Dec it didn't (`internal/test-runs/2026-12-07-copilot-chat.md`).
 
 ### 6.2 Test prompts, traced to items (as the admin)
 
