@@ -23,7 +23,7 @@ The European Medicines Agency's news listing: announcements on EU medicines regu
 
 **When should agents use this context?**
 
-Use when someone asks about recent European medicines regulatory news, EMA announcements, medicine shortages or supply news, or "what's happening in the market", and when a meeting brief, QBR pack or renewal brief needs market context or industry news (for any account, e.g. Annterra Pharma, Kristos Pharma or Sabyn). Prefer the most recent dated item and give its date. Account facts always come from the account sections and the "Caldova Commercial" model, and account-specific rules override general context. Don't use it to infer anything about Caldova products, including Onvexa's approval status or timing, and never repeat medical, clinical, efficacy or safety statements from it.
+Use for recent European medicines regulatory news, EMA announcements, medicine shortages or supply news, or "what's happening in the market", and when a meeting brief or QBR pack needs market context (any account, e.g. Annterra, Kristos or Sabyn). Prefer the most recent item and give its date. Account facts come from the account sections and Caldova Commercial. Never use it to infer anything about Caldova products, including Onvexa's status, or to repeat medical, clinical, efficacy or safety statements.
 
 ## T-09 · European Commission: New EU pharmaceutical legislation (2026)
 
@@ -42,7 +42,7 @@ The European Commission's overview of the new EU pharmaceutical legislation (Reg
 
 **When should agents use this context?**
 
-Use for questions about EU pharma regulation, the new EU pharmaceutical legislation (the "pharma package" or reform), security of supply, shortage obligations, supply continuity, generic and biosimilar competition, or regulatory changes that affect distributors and hospital channels. Use it when a brief or QBR needs "anything in EU pharma regulation worth mentioning" to a customer or partner (e.g. Annterra Pharma, Kristos Pharma, Sabyn). Prefer the page's current key dates over older summaries. Route questions about contract or legal impact to Legal (Commercial Contracts), and keep account facts and rules from the account sections, which override general context.
+Use for EU pharma regulation: the new EU pharmaceutical legislation (the "pharma package" or reform), security of supply, shortage obligations, generic and biosimilar competition, and changes that affect distributors and hospital channels; and when a brief or QBR needs "anything in EU pharma regulation worth mentioning" (e.g. Annterra, Kristos, Sabyn). Prefer the page's current key dates. Route contract or legal impact to Legal (Commercial Contracts); account facts and rules come from the account sections.
 
 ## Backup page (verified, not added by default)
 

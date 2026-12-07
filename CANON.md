@@ -44,6 +44,7 @@ Every generated artifact (documents, emails, meetings, data, skills, plugin spec
 | Aisha West | Sales Manager, Annterra Pharma | **Customer contact** (Annterra) |
 | Kim Ralls | Sales Manager, Kristos Pharma | **Customer contact** (Kristos) |
 | Ed Banti | Business Development Director, Sabyn | **Partner contact** (Sabyn) |
+| Microsoft Administrator | (no title; `admin@<tenant>.onmicrosoft.com`) | **The presenter, and the only account that signs in** (plan v3). A member of every key-account team: copied on all account email, invited to all account meetings, a member of every site except Caldova Deal Desk. Curates the plugin. |
 
 Some fictional people aren't tenant users. Mention them in text only, never as mail recipients:
 - **Pieter Vos:** Head of Procurement at Annterra, and the renewal decision-maker.
@@ -196,6 +197,7 @@ For the Annterra renewal, the Deal desk would support at most a **4.5% rebate ti
 | sabyn-review | Sabyn × Caldova — partnership review | **20 Jan 2027**, 10:00–11:30 | Kian Lambert | Ed Banti |
 
 - Q3 QBR location: "Annterra HQ, Rotterdam + Microsoft Teams". All other meetings are on Microsoft Teams.
+- **Microsoft Administrator** (the presenter) is also an attendee of every meeting above (plan v3).
 - **Q4 QBR agenda** (in the invite body):
   1. Renewal 2027–2029 and pricing
   2. Delivery performance and service credits
@@ -213,6 +215,8 @@ For the Annterra renewal, the Deal desk would support at most a **4.5% rebate ti
 | kristos-forecast | Kristos 2027 forecast and Lombardy tender support | ① Kim Ralls → Kian Lambert: shares the 2027 forecast (Caldenza +6%); asks for the tender dossier and a supply-guarantee letter by 15 Jan 2027. |
 | sabyn-review | Ostravir H2 performance and Onvexa co-promotion interest | ① Ed Banti → Kian Lambert: Ostravir at €1.10M vs €1.20M plan; wants to discuss Onvexa co-promotion after approval. ② Kian reply: happy to review the Ostravir plan on 20 Jan; can't discuss Onvexa commercial terms before approval; BD can explore under a confidentiality agreement. |
 
+**Plan v3:** Microsoft Administrator is on **cc** of the first message of every thread above, so every reply-all reaches it too. The threads were sent a second time on 7 Dec to add it; earlier copies remain in the other mailboxes.
+
 ## 8. SharePoint (Microsoft 365 group-connected team sites)
 
 | Site / group | Members (**owner** in bold) | Files (built from `content/sharepoint/<folder>/`) |
@@ -223,7 +227,7 @@ For the Annterra renewal, the Deal desk would support at most a **4.5% rebate ti
 | **KA - Sabyn** (`ka-sabyn`) | **Kian Lambert**, Cassandra Dunn | Sabyn - Partnership One-Pager.docx |
 | **Caldova Deal Desk** (`deal-desk`) | **Charlotte Waltson**, Katri Ahokas, Cassandra Dunn | Floor Prices and Margin Guardrails FY27.xlsx · Deal Desk Review Process.docx |
 
-**Access gaps that the demo relies on:**
+**Plan v3 (single user):** Microsoft Administrator is a member of every site above except **Caldova Deal Desk**, so floor prices can never reach an answer. The persona access gaps below are kept but no longer demonstrated:
 - Daniella is **not** in Deal Desk.
 - Kian is **not** in KA - Annterra Pharma.
 

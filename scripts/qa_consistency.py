@@ -16,7 +16,7 @@ SKIP_DIRS = {".venv", "build", "__pycache__", "internal"}  # internal/ is refere
 PERSONAS = {
     "Cassandra Dunn", "David Power", "Daniella Booker", "Kian Lambert",
     "Serena Ribeiro", "Charlotte Waltson", "Katri Ahokas", "Karin Blair", "Daisy Phillips",
-    "Aisha West", "Kim Ralls", "Ed Banti",
+    "Aisha West", "Kim Ralls", "Ed Banti", "Microsoft Administrator",
 }
 # Restricted Deal desk figures: may only appear in these places.
 RESTRICTED = [r"4\.5\s?%", r"4,224", r"\b4224\b", r"1,035", r"\b1035\b", r"68\s?%", r"61\s?%"]

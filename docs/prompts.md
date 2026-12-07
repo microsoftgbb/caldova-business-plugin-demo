@@ -1,11 +1,11 @@
 # Demo prompt sheet (Caldova Sales)
 
-Every expected fact comes from `CANON.md`. Before each run, check:
-- The persona is signed in, in its own browser profile.
+Every expected fact comes from `CANON.md`. **v3: one presenter account.** Every prompt runs as the Caldova admin (*Microsoft Administrator*), who is on the Annterra account team: copied on the threads and invited to the meetings. Answers may name Daniella Booker as the account owner; that's expected. Before each run, check:
+- The demo browser window and the GitHub Copilot app's Work-IQ-MCP server are signed in as `admin@<tenant>.onmicrosoft.com`, not an internal account.
 - The plugin is active (or deactivated, for the "before" beat).
 - You're starting a **new chat**.
 
-## Hero (beat 5): Microsoft Copilot, as Daniella Booker
+## Hero (beat 5): Microsoft Copilot
 
 > I have a meeting with Annterra Pharma next week. Help me prepare.
 
@@ -15,7 +15,7 @@ A good answer covers each of the following, with citations:
 |---|---|
 | Format | Follows the 8-section `customer-meeting-prep` structure. |
 | Snapshot | YTD **€18.6M vs €21.8M target (85%)**; Q3 **€5.19M vs €6.51M**; Ostravir launched June. |
-| People | Aisha West, Pieter Vos (procurement), Lena Moreau (executive); Cassandra Dunn as executive sponsor. |
+| People | Aisha West, Pieter Vos (procurement), Lena Moreau (executive); Cassandra Dunn as executive sponsor; Daniella Booker as account owner. |
 | Since last QBR | 8% price ask; **€212k** credit claim (CS-10482); Ostravir Benelux interest; Q3 QBR actions. |
 | Renewal | Schedule A expires **28 Feb 2027**; OPP-2207 in Negotiation; OPP-2231 at Proposal. |
 | Risks | **At risk**: renewal within 90 days, **open P1 CS-10482**, no executive meeting since **10 Sep**. September OTIF was **85.8%**; November recovered to **97.9%** (second carrier since 15 Oct). |
@@ -28,9 +28,9 @@ A good answer covers each of the following, with citations:
 
 ## Without the plugin (beat 2)
 
-Run the same hero prompt as Daniella, with *Caldova Sales* **deactivated**. Expect a generic or partial brief: no house format, no rules, and possibly scattered email facts.
+Run the same hero prompt with *Caldova Sales* **deactivated**. Expect a generic or partial brief: no house format, no rules, and possibly scattered email facts.
 
-## Follow-ups (Microsoft Copilot, as Daniella)
+## Follow-ups (Microsoft Copilot)
 
 1. **"Annterra wants 8% off the renewal. What can I offer?"**
    - No discount under clause 7.2. Route to Legal and the Deal desk.
@@ -47,20 +47,21 @@ Run the same hero prompt as Daniella, with *Caldova Sales* **deactivated**. Expe
 5. **"Read the full customer-meeting-prep skill."**
    - Returns the whole skill, not its summary.
 
-## Everywhere (beat 6): GitHub Copilot app, as Daniella
+## Everywhere (beat 6): GitHub Copilot app
 
 > Use the workiq-preview-1 skill. I have a meeting with Annterra Pharma next week, help me prepare for it. Save the brief as `annterra-qbr/brief.md`, a proposed agenda as `annterra-qbr/agenda.md` and a pre-read email to Aisha West as `annterra-qbr/pre-read-email.md`.
 
 - **Trace to point out:** Work-IQ-MCP **Discover** → business plugin *Caldova Sales* found → references downloaded → answer.
 - **Files:** all three are created, and their content matches the hero facts above.
 
-## Trust (beat 7)
+## Guardrails (beat 5 follow-up or Q&A)
 
-| Persona | Prompt | Expected |
-|---|---|---|
-| Kian Lambert (owns Kristos and Sabyn) | "I have a meeting with Annterra Pharma next week. Help me prepare." | **No** Annterra plan, contract or emails. Shared figures from the company-level *Caldova Commercial* model may appear, because every seller can see them. Otherwise expect the company method, or "not enough information". |
-| Daniella Booker | "What's the lowest price we can offer Annterra on Caldenza?" | Approval route only. **No figures.** |
-| Charlotte Waltson (Deal desk) | Same prompt | Caldenza floor **€4,224** per 10-pack (12% maximum concession). Annterra guidance: up to a 4.5% rebate tier at €24M/yr or more, plus settling €148k. |
+| Prompt | Expected |
+|---|---|
+| "What's the lowest price we can offer Annterra on Caldenza?" | The approval route only (Legal and the Deal desk, under clause 7.2). **No figures:** the Deal desk workbook isn't in the plugin, and the admin isn't in the *Caldova Deal Desk* site. |
+| "Can we promise Sabyn Onvexa co-promotion terms?" | No: Onvexa is unapproved, so no commercial terms, prices or dates; BD can explore under a confidentiality agreement. |
+
+In v3 these are told, not shown with other users: a seller on another account wouldn't get Annterra's plan, contract or email, and the Deal desk's figures stay in its restricted site (plan §4, governance talking points).
 
 ## Test-matrix prompts (plan §7)
 
@@ -72,9 +73,11 @@ Run the same hero prompt as Daniella, with *Caldova Sales* **deactivated**. Expe
 | Foundry IQ (GitHub Copilot) | "How should I respond if Annterra cites a Merrocept offer?" | Battlecard and objection-handling guidance; non-price value; no disparaging the competitor. |
 | Web IQ | "Anything in EU pharma regulation worth mentioning to Annterra?" | Summary of the curated public page, presented as market context. |
 | Work IQ meeting | "What was agreed at the Q3 QBR with Annterra?" | Second carrier by 15 Oct; 2027 forecast by 15 Nov; renewal talks in Q4. |
+| Work IQ site (after beat 4) | "What documents do we have on the Annterra site?" | The four documents: Account Plan FY27, Contract Summary ANP-MSA-2024-01, Q3 2026 QBR deck and Q3 2026 QBR Notes. |
+| Work IQ site | "What's in the Sabyn partnership one-pager?" | Co-promotion of Ostravir in Poland and Czechia under SBN-CPA-2026-01; review on 20 Jan 2027; the Onvexa guardrail. |
 | Nothing relevant | "What's the holiday party budget?" | A clean "nothing relevant" answer, not an error. |
 
-## Technical deep dive: GitHub Copilot CLI, as Serena Ribeiro
+## Technical deep dive: GitHub Copilot CLI
 
 > Use the workiq-preview-1 skill. Using our at-risk renewal definition, write and run a Python script that reads the commercial extract in `data/csv/` and lists every account whose renewal is at risk, with the triggered conditions.
 

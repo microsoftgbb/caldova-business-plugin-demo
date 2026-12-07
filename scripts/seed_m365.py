@@ -580,13 +580,28 @@ def has_subject(graph: Graph, user: dict, subject: str) -> bool:
     }, max_pages=1))
 
 
-def count_sent_replies(graph: Graph, user: dict, subject: str) -> int:
-    """Replies (RE:/AW:/SV: ...) to `subject` in the user's Sent Items, newest 200 messages."""
+def _when(value: str | None) -> datetime | None:
+    return datetime.fromisoformat(value.replace("Z", "+00:00")) if value else None
+
+
+def latest_original(graph: Graph, user: dict, subject: str) -> datetime | None:
+    """When the newest copy of the thread's first message (exact subject) reached or left the user's mailbox."""
+    items = graph.get_all(f"/users/{user['id']}/messages", {
+        "$filter": f"subject eq '{odata(subject)}'", "$select": "receivedDateTime,sentDateTime", "$top": "25",
+    }, max_pages=2)
+    stamps = [_when(i.get("receivedDateTime") or i.get("sentDateTime")) for i in items]
+    return max((t for t in stamps if t), default=None)
+
+
+def count_sent_replies(graph: Graph, user: dict, subject: str, since: datetime | None = None) -> int:
+    """Replies (RE:/AW:/SV: ...) to `subject` in the user's Sent Items (newest 200), optionally only those sent
+    at or after `since`, so a thread that was sent again counts only the replies to its newest copy."""
     items = graph.get_all(f"/users/{user['id']}/mailFolders/sentitems/messages", {
-        "$select": "subject", "$orderby": "sentDateTime desc", "$top": "50",
+        "$select": "subject,sentDateTime", "$orderby": "sentDateTime desc", "$top": "50",
     }, max_pages=4)
     return sum(1 for i in items
-               if core_subject(i.get("subject")) == subject and (i.get("subject") or "").strip() != subject)
+               if core_subject(i.get("subject")) == subject and (i.get("subject") or "").strip() != subject
+               and (since is None or (_when(i.get("sentDateTime")) or since) >= since))
 
 
 def wait_for_message(ctx: Context, user: dict, subject: str, sender: dict, since: datetime | None) -> dict:
@@ -655,13 +670,17 @@ def seed_thread(ctx: Context, thread: dict, tz_name: str) -> None:
     if not first.get("from") or not first.get("to"):
         raise SeedError("the first message (lowest seq) needs 'from' and at least one 'to'")
     sender = users.user(first["from"])
-    recipient = users.user(first["to"][0])
     to_names, cc_names = first["to"], first.get("cc") or []
+    recipients = [users.user(n) for n in to_names + cc_names]
+    lacking = [r["displayName"] for r in recipients if not has_subject(graph, r, subject)]
 
     sent_at: datetime | None = None
-    if has_subject(graph, recipient, subject):
-        log("mail", f"{key}: #{first.get('seq', 1)} already in {recipient['displayName']}'s mailbox; not re-sent")
+    if not lacking:
+        log("mail", f"{key}: #{first.get('seq', 1)} already in every recipient's mailbox; not re-sent")
     else:
+        if len(lacking) < len(recipients):
+            log("mail", f"{key}: sending again because {', '.join(lacking)} doesn't have it yet "
+                        f"(the other recipients get a second copy)")
         graph.post(f"/users/{sender['id']}/sendMail", {
             "message": {
                 "subject": subject,
@@ -684,11 +703,12 @@ def seed_thread(ctx: Context, thread: dict, tz_name: str) -> None:
             raise SeedError(f"message seq {message.get('seq')} needs 'replyAllFrom'")
         replier = users.user(name)
         replies_by[replier["id"]] += 1
-        if count_sent_replies(graph, replier, subject) >= replies_by[replier["id"]]:
+        anchor = sent_at or latest_original(graph, replier, subject)
+        if count_sent_replies(graph, replier, subject, anchor) >= replies_by[replier["id"]]:
             log("mail", f"{key}: #{message.get('seq')} reply-all from {name} already sent; skipped")
             previous, sent_at = replier, None
             continue
-        target = wait_for_message(ctx, replier, subject, previous, sent_at)
+        target = wait_for_message(ctx, replier, subject, previous, anchor)
         content = message["bodyHtml"]
         if not ctx.args.no_quote:
             content += "<br>" + quoted_history(ctx, replier, target["id"], tz_name)
@@ -727,7 +747,7 @@ def cmd_mail(ctx: Context) -> None:
 def find_events(graph: Graph, user: dict, subject: str, tz_name: str) -> list[dict]:
     return graph.get_all(f"/users/{user['id']}/events", {
         "$filter": f"subject eq '{odata(subject)}'",
-        "$select": "id,subject,start,end,isOnlineMeeting",
+        "$select": "id,subject,start,end,isOnlineMeeting,attendees",
         "$top": "10",
     }, headers={"Prefer": f'outlook.timezone="{graph_tz(tz_name)}"'}, max_pages=2)
 
@@ -747,13 +767,23 @@ def upsert_event(ctx: Context, ev: dict, tz_name: str, today: date, week_offset:
         current = existing[0]
         same = (current["start"]["dateTime"][:16] == start.strftime("%Y-%m-%dT%H:%M")
                 and current["end"]["dateTime"][:16] == end.strftime("%Y-%m-%dT%H:%M"))
-        if same:
+        have = {((a.get("emailAddress") or {}).get("address") or "").lower() for a in current.get("attendees") or []}
+        missing = [n for n in ev.get("attendees", []) if users.address(n).lower() not in have]
+        update: dict = {} if same else {"start": graph_time(start, tz_name), "end": graph_time(end, tz_name)}
+        if missing:
+            # Graph replaces the whole attendee list, so send everyone (existing attendees keep their place).
+            keep = [{"emailAddress": a.get("emailAddress"), "type": a.get("type") or "required"}
+                    for a in current.get("attendees") or []
+                    if ((a.get("emailAddress") or {}).get("address") or "").lower()
+                    not in {users.address(n).lower() for n in missing}]
+            update["attendees"] = keep + [{**users.recipient(n), "type": "required"} for n in missing]
+        if not update:
             log("events", f"{key}: already at {when}")
             return "unchanged"
-        graph.patch(f"/users/{organizer['id']}/events/{current['id']}",
-                    {"start": graph_time(start, tz_name), "end": graph_time(end, tz_name)})
-        log("events", f"{key}: moved to {when}")
-        return "moved"
+        graph.patch(f"/users/{organizer['id']}/events/{current['id']}", update)
+        done = ([] if same else [f"moved to {when}"]) + ([f"added {', '.join(missing)}"] if missing else [])
+        log("events", f"{key}: {'; '.join(done)}")
+        return "moved" if not same else "updated"
     if not create:
         if graph.dry_run:
             graph.request("PATCH", f"/users/{organizer['id']}/events/<event:{key}>",

@@ -63,3 +63,5 @@ build/
 # Local material that stays out of git
 internal/source/
 internal/workiq-preview-1/
+# Playwright MCP snapshots, console logs and screenshots
+.playwright-mcp/

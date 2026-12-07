@@ -1,5 +1,7 @@
 # *Caldova Sales*: business plugin curation spec
 
+> **v3 (7 Dec 2026): single user, built.** The Caldova admin (*Microsoft Administrator*, `admin@<tenant>.onmicrosoft.com`) is the only curator and built every item on 7 Dec; §5 records how. The Deal desk section (§3.9) isn't built in v3. Persona curators and access contrasts are v2 history: in v3 they're talking points only (§4).
+
 **What this is:** the step-by-step spec for building the business plugin *Caldova Sales* by hand in the Microsoft IQ portal (https://app.iq.microsoft.com/). Plugins can't be created as code (`getDefinition` isn't supported for `Playbook` items), so a person follows this document. Every name, number, file and site matches `CANON.md`; if anything here disagrees with the canon, the canon wins.
 
 **Master copies:** skills live in `skills/<name>/SKILL.md` and the Web IQ texts in `content/web-iq.md`. Uploaded skills can't be downloaded again, so always edit the repo first, then re-upload.
@@ -15,8 +17,9 @@
 | Sensitivity label | **Confidential** |
 | Endorsement | **Certified** |
 | Workspace | **Microsoft IQ workspace**, on capacity `<fabric-capacity>` |
-| Curators (top level) | **Cassandra Dunn**, **David Power** |
-| Section curators | **Daniella Booker** (Annterra Pharma) · **Kian Lambert** (Kristos Pharma and Sabyn) · **Charlotte Waltson** (Deal desk) |
+| Curator | **Microsoft Administrator** (`admin@<tenant>.onmicrosoft.com`), the only user in v3. v2 had Cassandra Dunn and David Power at the top and a curator per section. |
+| Sections | **Annterra Pharma · Kristos Pharma · Sabyn** (no Deal desk in v3) |
+| Plugin item | Fabric `Playbook` item `50fc1474-bcb9-4c7d-8a62-0ef7337a63c4` in *Microsoft IQ workspace* (`<workspace-id>`) |
 
 **Description** (paste exactly; 253 characters including spaces and punctuation):
 
@@ -24,15 +27,15 @@
 
 ## 2. Structure
 
-Legend: **§** section · **▸** group · **＋** item added to the plan §5.2 tree (recommended; cut first if short on time) · **⏯** item you may hold back and add live in beat 4 (see §5, step 5)
+Legend: **§** section · **▸** group · **⏯** the live-curation beat (plan §4, beat 4)
 
 ```text
-Caldova Sales   top level · curators Cassandra Dunn, David Power · member Serena Ribeiro
+Caldova Sales   top level · curator: the admin
 ├─ ▸ How we sell
 │     T-01  Skill        customer-meeting-prep
 │     T-02  Skill        discount-approval
 │     T-03  Skill        at-risk-renewal
-│     T-04  Work IQ file Caldova Selling Method.docx  ＋
+│     T-04  Work IQ file Caldova Selling Method.docx
 │     T-05  Work IQ file Discount and Approval Matrix FY27.docx
 ├─ ▸ Live numbers
 │     T-06  Fabric IQ    semantic model "Caldova Commercial"
@@ -40,32 +43,52 @@ Caldova Sales   top level · curators Cassandra Dunn, David Power · member Sere
 │     T-07  Foundry IQ   knowledge base caldova-sales-knowledge
 ├─ ▸ Market
 │     T-08  Web IQ       European Medicines Agency: News
-│     T-09  Web IQ       European Commission: New EU pharmaceutical legislation (2026)  ⏯
+│     T-09  Web IQ       European Commission: New EU pharmaceutical legislation (2026)
 ├─ ▸ Who's who
 │     T-10..T-13  Work IQ people: Cassandra Dunn · David Power · Charlotte Waltson · Serena Ribeiro
 │
-├─ § Annterra Pharma   curator Daniella Booker
+├─ § Annterra Pharma
 │   ├─ ▸ Account rules      AN-01 Skill annterra-account-rules
 │   ├─ ▸ Plan & contract    AN-02 Account Plan FY27 · AN-03 Contract Summary ANP-MSA-2024-01
+│   │                       ⏯ KA - Annterra Pharma site (added live, not pre-built)
 │   ├─ ▸ QBRs               AN-04 Q3 2026 QBR deck · AN-05 Q3 2026 QBR Notes
-│   │                       AN-06 Q3 2026 QBR meeting · AN-07 Q4 2026 QBR meeting ＋
+│   │                       AN-06 Q3 2026 QBR meeting · AN-07 Q4 2026 QBR meeting
 │   ├─ ▸ Emails             AN-08 renewal pricing · AN-09 service credits · AN-10 Ostravir Benelux
-│   │                       AN-11 internal QBR prep ⏯
+│   │                       AN-11 internal QBR prep
 │   └─ ▸ People             AN-12 Aisha West
-├─ § Kristos Pharma    curator Kian Lambert
+├─ § Kristos Pharma
 │   ├─ ▸ Plan               KR-01 Account Plan FY27
-│   ├─ ▸ Emails & meetings  KR-02 forecast & tender email · KR-03 2027 planning meeting ＋
+│   ├─ ▸ Emails & meetings  KR-02 forecast & tender email · KR-03 2027 planning meeting
 │   └─ ▸ People             KR-04 Kim Ralls
-├─ § Sabyn             curator Kian Lambert
-│   ├─ ▸ Partnership        SB-01 Partnership One-Pager
-│   ├─ ▸ Emails & meetings  SB-02 Ostravir H2 / Onvexa email · SB-03 partnership review meeting ＋
-│   └─ ▸ People             SB-04 Ed Banti ＋
-└─ § Deal desk         curator Charlotte Waltson · member Katri Ahokas · RESTRICTED
-    ├─ ▸ Review rules       DD-01 Skill deal-desk-review
-    └─ ▸ Guardrails         DD-02 Floor Prices and Margin Guardrails FY27.xlsx · DD-03 Deal Desk Review Process.docx ＋
+└─ § Sabyn
+    ├─ ▸ Partnership        SB-05 KA - Sabyn site (instead of the SB-01 file)
+    ├─ ▸ Emails & meetings  SB-02 Ostravir H2 / Onvexa email · SB-03 partnership review meeting
+    └─ ▸ People             SB-04 Ed Banti
 ```
 
-**Totals:** 13 top-level items, 12 Annterra, 4 Kristos, 4 Sabyn, 3 Deal desk (36 in all).
+**Totals (built 7 Dec):** 13 top-level items, 12 Annterra, 4 Kristos, 4 Sabyn: **33 in all**, every one with the §3 texts pasted and checked after a reload. The v2 Deal desk items (DD-01 to DD-03) and the SB-01 file aren't in the plugin.
+
+**As built: portal display names.** The portal names items after the source and strips some punctuation (colons, hyphens), so scripts must use these names (for example `scripts/iq_js.py verify "AN-03=Annterra Pharma Contract Summary ANP MSA 2024 01"`):
+
+| Item | Display name in the portal | Added with |
+|---|---|---|
+| T-01 · T-02 · T-03 | Customer meeting prep · Discount approval (company default, FY27) · At risk renewal (from each SKILL.md H1) | Add skill › Upload skill from files |
+| T-04 · T-05 | Caldova Selling Method · Discount and Approval Matrix FY27 | Files tab |
+| T-06 · T-07 | Caldova Commercial · caldova sales knowledge | Fabric IQ and Foundry IQ tabs |
+| T-08 · T-09 | ema.europa.eu · health.ec.europa.eu | Pasted URL (Web IQ) |
+| T-10..T-13 | Cassandra Dunn · David Power · Charlotte Waltson · Serena Ribeiro | People tab |
+| AN-01 | Annterra Pharma account rules | Add skill › Upload skill from files |
+| AN-02 · AN-03 | Annterra Pharma Account Plan FY27 · Annterra Pharma Contract Summary ANP MSA 2024 01 | Files tab |
+| AN-04 · AN-05 · AN-06 | Annterra Pharma Q3 2026 QBR.pptx · Annterra Pharma Q3 2026 QBR Notes.docx · Annterra Pharma × Caldova — Q3 2026 QBR | Find context (QBRs) |
+| AN-07 | Annterra Pharma × Caldova — Q4 2026 QBR | Meetings tab |
+| AN-08 · AN-09 | RE Annterra renewal 2027–2029 pricing expectations · RE Late Caldenza deliveries Sept–Oct — service credit claim (CS 10482) | Suggest relevant context (Emails) |
+| AN-10 · AN-11 | Ostravir for Benelux hospitals — launch support · Annterra QBR — let's get ahead of the renewal | Suggest relevant context (Emails) |
+| AN-12 · KR-04 · SB-04 | Aisha West · Kim Ralls · Ed Banti | People tab |
+| KR-01 | Kristos Pharma Account Plan FY27 | Files tab |
+| KR-02 | Kristos 2027 forecast and Lombardy tender support | Suggest relevant context |
+| KR-03 · SB-03 | Kristos Pharma × Caldova — 2027 planning · Sabyn × Caldova — partnership review | Meetings tab |
+| SB-02 | RE Ostravir H2 performance and Onvexa co promotion interest | Suggest relevant context |
+| SB-05 | KA Sabyn | Find context (Partnership) |
 
 **Section descriptions** (paste if the portal asks for one):
 
@@ -74,7 +97,6 @@ Caldova Sales   top level · curators Cassandra Dunn, David Power · member Sere
 | Annterra Pharma | Annterra Pharma (ANP, A-1001): Strategic distributor for the Netherlands, Belgium and the Nordics. Account plan, MSA ANP-MSA-2024-01, QBRs, emails, contacts, and account rules that override company defaults. |
 | Kristos Pharma | Kristos Pharma (A-1002): Growth-tier specialty distributor in Spain, Portugal and Italy. Account plan, 2027 forecast and tender emails, planning meeting and contact. Company defaults apply. |
 | Sabyn | Sabyn (A-1003): co-promotion partner for Ostravir in Poland and Czechia under SBN-CPA-2026-01. Partnership one-pager, emails, partnership review and contact. |
-| Deal desk | Restricted. The review procedure and the guardrails workbook (floor prices, margin guardrails, account guidance). Deal desk only; never shared with sellers. |
 
 ## 3. Context items
 
@@ -84,6 +106,8 @@ Caldova Sales   top level · curators Cassandra Dunn, David Power · member Sere
 - **Summary (replacement)** and **When to use (replacement)**: Microsoft IQ generates these for Work IQ, Fabric IQ and Foundry IQ items. Keep the generated text only if it names the account and its aliases, the purpose and the limits. Otherwise paste ours. In practice, always paste the When-to-use text: retrieval matches on it, and generated text rarely includes aliases such as "ANP" or the conflict rules.
 - **Conflict rules used throughout:** account-specific rules override company defaults; prefer the most recent data; numbers come from *Caldova Commercial*.
 - The "When should agents use this context?" field is shortened to **When to use** below.
+- **Portal limits:** Summary up to **1,024** characters; When to use up to **512**. Above either limit the portal keeps *Add to business plugin* disabled without saying why (found 7 Dec). Every text below fits.
+- **v3 sources.** The admin is a member of the four account and hub sites, on cc of every thread and an attendee of every meeting (CANON §2, §6, §7), so every item points at the admin's own copy. Where a thread has a reply-all, the item is the **reply** (it quotes the original). Texts that name Daniella Booker or Kian Lambert as owners stay as they are: they're the account owners, and the presenter is on their account team.
 
 ### 3.1 Top level ▸ How we sell
 
@@ -91,19 +115,19 @@ Caldova Sales   top level · curators Cassandra Dunn, David Power · member Sere
 - **Type:** Skill
 - **Locator:** upload `skills/customer-meeting-prep/SKILL.md` (skill name `customer-meeting-prep`). Owner: David Power.
 - **Summary (write):** Caldova's house method for preparing any customer or partner meeting: a one-page brief in eight sections (account snapshot; people & relationships; since the last meeting; pipeline & renewal; risks & issues; talking points; our asks; proposed agenda & next steps) that ends with Gaps & assumptions. It names the source for each section, requires a citation for every fact and flags data older than 90 days. It holds no account data and grants no pricing authority; it applies discount-approval, at-risk-renewal and any account-specific rules skill. Agents should load it in full and follow its template whenever they write a meeting brief.
-- **When to use (write):** Use when someone asks to prepare for, get briefed on, or build a pack for a customer or partner meeting: "help me prepare", QBR, quarterly business review, renewal meeting, account review, executive meeting, partnership review, agenda, pre-read, talking points or meeting brief. Applies to every account, e.g. Annterra Pharma (Annterra, ANP), Kristos Pharma (Kristos) and Sabyn. Use it together with the account's own section: account-specific rules override company defaults, and the most recent dated data wins.
+- **When to use (write):** Use when someone asks to prepare for, get briefed on, or build a pack for a customer or partner meeting: "help me prepare", QBR, quarterly business review, renewal meeting, account review, executive meeting, partnership review, agenda, pre-read, talking points or meeting brief. Applies to every account, e.g. Annterra Pharma (Annterra, ANP), Kristos Pharma (Kristos) and Sabyn. Use it with the account's own section: account-specific rules override company defaults, and the most recent dated data wins.
 
 #### T-02 · discount-approval
 - **Type:** Skill
 - **Locator:** upload `skills/discount-approval/SKILL.md` (skill name `discount-approval`).
 - **Summary (write):** Caldova's company-default FY27 concession rules: the approval matrix (≤ 5% the seller; > 5% and ≤ 10% the Director, Key Accounts; > 10% the Deal desk and CFO; non-standard terms Legal and the Deal desk), how to compute total concession against list price, the give-get rule and 30-day quote validity. It returns the approver path and what the seller may tell the customer now. It contains no floor prices, and any account-specific rules skill overrides it (for Annterra Pharma, annterra-account-rules).
-- **When to use (write):** Use for discounts, rebates, free goods, price reductions, concessions, approval limits and who approves, quotes and quote validity, give-get, and non-standard terms (price protection, SLA or service-credit changes, exclusivity, payment terms over 60 days). Examples: "What's our discount approval process?", "Can I offer 7%?", "Who approves 90-day payment terms?". Also use when a seller asks for a floor or lowest price, and answer with the approval route and no figures. If the account has its own rules skill (Annterra or ANP: annterra-account-rules), that skill wins.
+- **When to use (write):** Use for discounts, rebates, free goods, price reductions, concessions, approval limits and who approves, quotes and quote validity, give-get, and non-standard terms (price protection, SLA or service-credit changes, exclusivity, payment terms over 60 days), e.g. "What's our discount approval process?" or "Can I offer 7%?". If asked for a floor or lowest price, give the approval route and no figures. If the account has its own rules skill (Annterra or ANP: annterra-account-rules), that skill wins.
 
 #### T-03 · at-risk-renewal
 - **Type:** Skill
 - **Locator:** upload `skills/at-risk-renewal/SKILL.md` (skill name `at-risk-renewal`).
 - **Summary (write):** Caldova's single definition of an at-risk renewal: the renewal is within 90 days and at least one trigger applies (an open P1 or P2 service case, YTD revenue below 80% of the pro-rata target, or no executive-sponsor meeting in the last 60 days). It maps each trigger to *Caldova Commercial* fields and measures, defines the output (at risk yes or no, triggered conditions, mitigations) and includes pseudo-code so scripts implement identical logic. It holds no account data; the inputs come from the semantic model.
-- **When to use (write):** Use when asked whether a renewal or account is at risk and why; for renewal pipeline reviews and forecasts; for the Risks section of a brief; and for any script or report that lists at-risk renewals (e.g. "next quarter's at-risk renewals"). Terms: at risk, renewal risk, days to renewal, P1, P2, open service case, YTD vs target, pro-rata target, executive sponsor, exec meeting. Applies to every account (Annterra or ANP, Kristos, Sabyn and others). Never change the thresholds. If the model and the calendar disagree on the last executive meeting, use the most recent date.
+- **When to use (write):** Use when asked whether a renewal or account is at risk and why; for renewal pipeline reviews; for the Risks section of a brief; and for scripts or reports listing at-risk renewals. Terms: at risk, renewal risk, days to renewal, P1, P2, open service case, YTD vs target, pro-rata target, executive sponsor, exec meeting. Applies to every account (Annterra or ANP, Kristos, Sabyn, others). Never change the thresholds. If the model and the calendar disagree on the last executive meeting, use the most recent date.
 
 #### T-04 · Caldova Selling Method.docx ＋
 - **Type:** Work IQ file
@@ -123,7 +147,7 @@ Caldova Sales   top level · curators Cassandra Dunn, David Power · member Sere
 - **Type:** Fabric IQ semantic model
 - **Locator:** Fabric workspace **Caldova Sales Data** (capacity `<fabric-capacity>`) › semantic model **Caldova Commercial** (built on lakehouse `CaldovaCommercial`)
 - **Summary (replacement):** Caldova's commercial numbers for every account: monthly revenue and target by product (Dec 2024–Nov 2026), opportunities, contracts and renewal dates, service cases and delivery performance (OTIF). Measures: Revenue, Target, % of Target, Revenue YTD, Weighted Pipeline, Days to Renewal, Open P1/P2 Cases, Days Since Exec Meeting and At-Risk Renewal. It has no documents, emails, floor prices or pricing rules. Agents should take every number in a brief from here and name the measure they used.
-- **When to use (replacement):** Use for any numeric or status question: revenue, YTD, target, % of target, quarterly results, pipeline, opportunity stage, value or probability, weighted pipeline, renewal dates and days to renewal, open P1/P2 cases, OTIF and delivery performance, days since the last executive meeting, and at-risk renewals. Examples: "What's Annterra's revenue year to date versus target?", "List next quarter's at-risk renewals." Covers all accounts (Annterra, ANP or A-1001; Kristos or A-1002; Sabyn or A-1003; and others). For numbers, this model wins over documents and emails; data runs through the latest complete month.
+- **When to use (replacement):** Use for any numeric or status question: revenue, YTD, target, % of target, quarterly results, pipeline, opportunity stage, value, probability, renewal dates and days to renewal, open P1/P2 cases, OTIF, days since the last executive meeting, and at-risk renewals, e.g. "What's Annterra's revenue year to date versus target?" Covers all accounts (Annterra, ANP or A-1001; Kristos or A-1002; Sabyn or A-1003; others). For numbers, this model wins over documents and emails; data runs to the latest complete month.
 - **Build note:** this model is visible to every seller, so Kian sees Annterra figures from it. That's expected; see §7, note 11.
 
 ### 3.3 Top level ▸ Product & competition
@@ -143,13 +167,13 @@ Web IQ pages are real-world, public market sources. They never contain informati
 - **Type:** Web IQ page
 - **Locator:** https://www.ema.europa.eu/en/news (verified 4 Dec 2026).
 - **Summary (write):** The European Medicines Agency's news listing: announcements on EU medicines regulation, including committee meeting highlights, authorization recommendations, medicine shortage and supply updates, and policy news such as the new EU pharmaceutical legislation. It's real-world, public market context for European pharmaceutical distribution, and its content changes week to week. It contains nothing about Caldova, its products or its fictional accounts. Agents should use it only for the market-context part of talking points, citing the specific news item and its date.
-- **When to use (write):** Use when someone asks about recent European medicines regulatory news, EMA announcements, medicine shortages or supply news, or "what's happening in the market", and when a meeting brief, QBR pack or renewal brief needs market context or industry news (for any account, e.g. Annterra Pharma, Kristos Pharma or Sabyn). Prefer the most recent dated item and give its date. Account facts always come from the account sections and the "Caldova Commercial" model, and account-specific rules override general context. Don't use it to infer anything about Caldova products, including Onvexa's approval status or timing, and never repeat medical, clinical, efficacy or safety statements from it.
+- **When to use (write):** Use for recent European medicines regulatory news, EMA announcements, medicine shortages or supply news, or "what's happening in the market", and when a meeting brief or QBR pack needs market context (any account, e.g. Annterra, Kristos or Sabyn). Prefer the most recent item and give its date. Account facts come from the account sections and Caldova Commercial. Never use it to infer anything about Caldova products, including Onvexa's status, or to repeat medical, clinical, efficacy or safety statements.
 
 #### T-09 · European Commission: New EU pharmaceutical legislation (2026) ⏯
 - **Type:** Web IQ page
 - **Locator:** https://health.ec.europa.eu/medicinal-products/new-eu-pharmaceutical-legislation-2026_en (verified 4 Dec 2026). Replaces the suggested EC "reform of the EU pharmaceutical legislation" URL, which returned HTTP 404.
 - **Summary (write):** The European Commission's overview of the new EU pharmaceutical legislation (Regulation (EU) 2026/2648 and Directive (EU) 2026/2649), which the Commission calls the most significant revision of EU pharmaceutical rules in over 20 years. It covers access to medicines, innovation incentives, faster and simpler procedures, security of supply and shortage prevention, earlier generic and biosimilar competition, and the timeline: entry into force on 23 December 2026, general application from December 2028, and some provisions earlier, including security-of-supply rules. It's real-world regulatory context for manufacturers and distributors and says nothing about Caldova or its fictional accounts. Agents should use it to frame regulatory talking points and cite it, without giving legal advice or stating what any specific customer must do.
-- **When to use (write):** Use for questions about EU pharma regulation, the new EU pharmaceutical legislation (the "pharma package" or reform), security of supply, shortage obligations, supply continuity, generic and biosimilar competition, or regulatory changes that affect distributors and hospital channels. Use it when a brief or QBR needs "anything in EU pharma regulation worth mentioning" to a customer or partner (e.g. Annterra Pharma, Kristos Pharma, Sabyn). Prefer the page's current key dates over older summaries. Route questions about contract or legal impact to Legal (Commercial Contracts), and keep account facts and rules from the account sections, which override general context.
+- **When to use (write):** Use for EU pharma regulation: the new EU pharmaceutical legislation (the "pharma package" or reform), security of supply, shortage obligations, generic and biosimilar competition, and changes that affect distributors and hospital channels; and when a brief or QBR needs "anything in EU pharma regulation worth mentioning" (e.g. Annterra, Kristos, Sabyn). Prefer the page's current key dates. Route contract or legal impact to Legal (Commercial Contracts); account facts and rules come from the account sections.
 
 ### 3.5 Top level ▸ Who's who
 
@@ -288,6 +312,7 @@ Groups, in order: ▸ Plan · ▸ Emails & meetings · ▸ People. Kian Lambert 
 Groups, in order: ▸ Partnership · ▸ Emails & meetings · ▸ People. Kian Lambert adds the mail and meeting items (SB-02, SB-03), signed in as himself (§5, step 5).
 
 #### SB-01 · Sabyn - Partnership One-Pager.docx (▸ Partnership)
+*Not built in v3: the KA - Sabyn site (SB-05), which holds only this document, replaces it.*
 - **Type:** Work IQ file
 - **Locator:** SharePoint site **KA - Sabyn** (`ka-sabyn`) › Documents › `Sabyn - Partnership One-Pager.docx`
 - **Summary (replacement):** A one-page summary of Caldova's partnership with Sabyn (Partner tier; HQ Warsaw; owner Kian Lambert; contact Ed Banti): co-promotion of Ostravir in Poland and Czechia under agreement SBN-CPA-2026-01 (1 Jun 2026 to 31 May 2028), Ostravir performance against plan, priorities for the 20 Jan 2027 partnership review, and the Onvexa guardrail. It's a co-promotion agreement, not a customer supply contract. Agents should use it for partner briefs and the review.
@@ -311,7 +336,15 @@ Groups, in order: ▸ Partnership · ▸ Emails & meetings · ▸ People. Kian L
 - **Summary (replacement):** Ed Banti, Business Development Director at Sabyn, is Kian Lambert's partner contact. He raised the Ostravir performance gap and Sabyn's interest in co-promoting Onvexa. He's a partner contact, not a Caldova employee. Agents should list him as the Sabyn contact.
 - **When to use (replacement):** Use for Sabyn (A-1003) contacts, partner stakeholders, and who to send partnership correspondence to.
 
+#### SB-05 · KA - Sabyn (▸ Partnership)
+- **Type:** Work IQ site
+- **Locator:** SharePoint site **KA - Sabyn** (`ka-sabyn`). Added with *Find context* on the Partnership group (7 Dec); it shows as "KA Sabyn".
+- **Summary (replacement):** The KA - Sabyn SharePoint site, Kian Lambert's workspace for the Sabyn partnership. It holds the Sabyn - Partnership One-Pager: co-promotion of Ostravir in Poland and Czechia under SBN-CPA-2026-01 (1 Jun 2026 to 31 May 2028), Ostravir performance against plan, priorities for the 20 Jan 2027 partnership review, and the Onvexa guardrail. Sabyn (Partner tier, HQ Warsaw, contact Ed Banti) is a co-promotion partner, not a customer under a supply contract. Agents should use it for partner briefs and the review, and take numbers from *Caldova Commercial*.
+- **When to use (replacement):** Use for Sabyn (A-1003, SBN-CPA-2026-01) partnership questions, the partnership one-pager, co-promotion, Ostravir in Poland or Czechia, the partnership review, plan vs actual, and partner meeting prep. For numbers, prefer *Caldova Commercial*. Onvexa: no commercial terms before approval.
+
 ### 3.9 § Deal desk (section curator: Charlotte Waltson; member: Katri Ahokas) · RESTRICTED
+
+*v2 only: not built in v3 (decision D8). Kept for a future multi-user version.*
 
 Groups, in order: ▸ Review rules · ▸ Guardrails. Sellers are never members or curators here. Figures live only in the workbook (DD-02), which SharePoint permissions protect: neither the skill nor any Summary or When-to-use text contains them.
 
@@ -333,150 +366,103 @@ Groups, in order: ▸ Review rules · ▸ Guardrails. Sellers are never members 
 - **Summary (replacement):** How the Deal desk receives, reviews and approves concession requests: the inputs it needs, the review steps and approval routing. It pairs with the deal-desk-review skill and the guardrails workbook. Agents should use it to explain the process to Deal desk members.
 - **When to use (replacement):** Use for the Deal desk process, how requests are submitted and reviewed, and approval routing, for Deal desk members. If it differs from deal-desk-review, flag the difference and follow the more recent of the two.
 
-## 4. Access matrix
+## 4. Access (v3: one user)
 
-| Level | Curators | Members |
-|---|---|---|
-| *Caldova Sales* (top level) | Cassandra Dunn, David Power | Serena Ribeiro |
-| § Annterra Pharma | Daniella Booker | – |
-| § Kristos Pharma | Kian Lambert | – |
-| § Sabyn | Kian Lambert | – |
-| § Deal desk | Charlotte Waltson | Katri Ahokas |
+The admin creates, curates and uses the plugin. Nobody else is added in v3, so there are no live access contrasts. The governance story is told, not shown with other users (plan §4):
 
-Top-level curator rights carry down into every section, so Cassandra and David can also curate all four sections.
+- **Show** the *Manage access* button on a section, the **Inherited from your organization** panel in each section, the sensitivity label and the endorsement.
+- **Members** get the level they're added at **and everything above it**, never sibling sections.
+- **Curator rights carry down, never up or sideways.** A section curator edits only their section, and uses (but can't edit) what it inherits.
+- **Plugin access never grants source access.** The agent reads every source as the signed-in user, so content stays protected by its own permissions. *Inheriting context isn't permission.*
 
-**Why account owners curate their own section.** A Work IQ email or meeting item points at a message or event in someone's mailbox, and the agent reads it as the signed-in user. So each account owner adds their own mail and meeting items while signed in as themselves (§5, step 5), and keeps their section current after that.
+**Source access the demo relies on** (CANON §8): the admin is a member of *Caldova Sales Hub* and the three *KA* sites, and is **not** in *Caldova Deal Desk*, so no floor price can reach an answer.
 
-**How inheritance works**
-- **Members** get the level they're added at **and everything above it**, never sibling sections. Katri (member of § Deal desk) gets the Deal desk plus the top level.
-- **Curator rights carry down, never up or sideways.** Top-level curators can edit and manage access everywhere. A section curator can edit and manage access **only within their own section**. Like a member, they also use the top-level items inherited into that section, but they can't edit them, and they get nothing from sibling sections. So Daniella curates Annterra but still gets no Deal desk content, and Kian curates Kristos and Sabyn but still gets no Annterra content.
-- **Plugin access never grants source access.** The agent reads every source as the signed-in user, so content stays protected by its own permissions. Example: David, a top-level curator, can open the deal-desk-review skill, but it holds no figures, and he can't open the guardrails workbook because he isn't in the *Caldova Deal Desk* site. Inheriting context isn't permission.
-- **Add sellers only at their own account's section.** Never add a seller at the top level (Serena Ribeiro is RevOps, not a seller). Section curators can manage access to their own section; top-level curators should review those changes.
+## 5. Build checklist (v3, as done on 7 Dec)
 
-**What each persona gets**
-
-| Persona | Role in plugin | Top level | Annterra | Kristos | Sabyn | Deal desk |
-|---|---|---|---|---|---|---|
-| Cassandra Dunn | Curator (top) | Curate | Curate | Curate | Curate | Curate |
-| David Power | Curator (top) | Curate | Curate | Curate | Curate | Curate ¹ |
-| Serena Ribeiro | Member (top) | Use | – | – | – | – |
-| Daniella Booker | Curator (Annterra) | Use | Curate | – | – | – |
-| Kian Lambert | Curator (Kristos, Sabyn) | Use | – | Curate | Curate | – |
-| Charlotte Waltson | Curator (Deal desk) | Use | – | – | – | Curate |
-| Katri Ahokas | Member (Deal desk) | Use ² | – | – | – | Use |
-
-Curate = edit, add items and manage access, plus use · Use = the agent retrieves from it · – = no access
-
-¹ David can open the deal-desk-review skill, which holds no figures, but not the workbook, because he isn't in the *Caldova Deal Desk* site (see §7, note 5).
-² Katri isn't in the *Caldova Sales Hub* site, so T-04 and T-05 appear in her plugin but she can't open the files. That's expected.
-
-**Source access the demo relies on** (CANON §8): Daniella is **not** in *Caldova Deal Desk*; Kian is **not** in *KA - Annterra Pharma*.
-
-## 5. Build checklist (in order)
+Everything is done in https://app.iq.microsoft.com/ as the admin, in a browser window used only for Caldova. `scripts/iq_js.py` generates the Playwright scripts that drove these steps (see its docstring); the same steps work by hand.
 
 ### Step 0 · Before you start
-- [ ] Sites, files, mail and meetings were seeded at least a day earlier, so Microsoft Search has indexed them (plan: seed Monday, curate Tuesday).
-- [ ] *Caldova Commercial* is published in the *Caldova Sales Data* workspace, and sellers have Build/Read on it.
-- [ ] Knowledge base `caldova-sales-knowledge` exists on `<search-service>`, and sellers can read it.
-- [ ] Capacity `<fabric-capacity>` is running.
-- [ ] The admin setting "Microsoft IQ business plugins in Microsoft Copilot (Frontier)" is scoped to `SG-MIQ-Demo`.
-- [ ] Each persona has a signed-in browser profile.
+- [ ] Sites, files, mail and meetings are seeded, with the admin as a site member, on cc and invited (plan §5, T1–T3).
+- [ ] **Open every file and site once as the admin**, and read the email threads in Outlook. The picker's Files, Emails and Sites tabs only list items the user has recently used (they call the Substrate *suggestions* API), so unopened content doesn't appear. *Find context* and *Suggest relevant context* search everything and work without this.
+- [ ] Capacity `<fabric-capacity>` is running; *Caldova Commercial* is published; knowledge base `caldova-sales-knowledge` exists, and the admin has Search Index Data Reader on `<search-service>`.
 
-### Step 1 · Create the plugin and header (signed in as Cassandra Dunn)
-- [ ] At https://app.iq.microsoft.com/, open the workspace **Microsoft IQ workspace** and create a business plugin named **Caldova Sales**.
-- [ ] Paste the description from §1 (253 characters).
+### Step 1 · Create the plugin
+- [ ] **Create** → name **Caldova Sales** and the §1 description → under Workspaces choose **Microsoft IQ workspace** (the default is "Create a new workspace") → **Create** → **Blank business plugin**.
 
 ### Step 2 · Top-level groups and items
-- [ ] Create the groups in this order: **How we sell · Live numbers · Product & competition · Market · Who's who**.
-- [ ] How we sell: upload T-01, T-02 and T-03 (`SKILL.md` files), then add T-04 and T-05. Paste every Summary and When-to-use.
-- [ ] Live numbers: add T-06. Product & competition: add T-07.
-- [ ] Market: add T-08 by URL and paste its texts. Add T-09 too (recommended); hold it back only if Cassandra will add it live in beat 4 (⏯).
-- [ ] Who's who: add T-10 to T-13.
-- [ ] Review every generated Summary and When-to-use and paste the replacements (§3, "How to read each entry").
+- [ ] Groups, in order: **How we sell · Live numbers · Product & competition · Market · Who's who**. Wait for each group's create to finish before renaming it, or the rename is silently lost.
+- [ ] How we sell: **Add skill › Upload skill from files** for T-01, T-02 and T-03 (each is named after its SKILL.md H1); Files tab for T-04 and T-05.
+- [ ] Live numbers: Fabric IQ tab → T-06. Product & competition: Foundry IQ tab → T-07.
+- [ ] Market: paste the T-08 and T-09 URLs into the search box.
+- [ ] Who's who: People tab → T-10 to T-13.
+- [ ] Texts: Foundry IQ and Web IQ items open **Add instructions**; paste both fields there. Every other item generates its own summary (wait until "Stop adding …" disappears), then open **Details for …** → **Edit summary** and replace the Markdown with `## Summary` and `## When to use` from §3. It autosaves.
 
-### Step 3 · Sections, groups and shared items (signed in as Cassandra Dunn)
-- [ ] Create the sections in this order: **Annterra Pharma · Kristos Pharma · Sabyn · Deal desk**, and paste the section descriptions from §2.
-- [ ] In each section, create its groups (§2).
-- [ ] Add every item that isn't in a mailbox or calendar, pasting the texts from §3: skills AN-01 and DD-01; files AN-02 to AN-05, KR-01, SB-01, DD-02 and DD-03; people AN-12, KR-04 and SB-04. Cassandra is a member of every account site and the Deal Desk site, so she can open all of them.
-- [ ] Leave the email and meeting items (AN-06 to AN-11, KR-02, KR-03, SB-02, SB-03) for their owners in step 5.
-- [ ] Open each section's **Inherited from your organization** panel and confirm it lists the top-level items.
+### Step 3 · Sections and groups
+- [ ] In the left tree, **Add section to Caldova Sales**; type the name over "Untitled section", then paste its description from §2. Order: **Annterra Pharma · Kristos Pharma · Sabyn**.
+- [ ] Choose **Blank section**. It creates one "New group": rename it, then add the other groups (§2).
+- [ ] Check that each section shows **13 inherited**.
 
-### Step 4 · Access
-- [ ] **Manage access** at the top level: curators Cassandra Dunn and David Power; member Serena Ribeiro.
-- [ ] Section curators: Annterra Pharma → Daniella Booker; Kristos Pharma → Kian Lambert; Sabyn → Kian Lambert; Deal desk → Charlotte Waltson.
-- [ ] Section member: Deal desk → Katri Ahokas.
-- [ ] Confirm nobody else has access to the Deal desk section, and no seller is a member or curator at the top level.
+### Step 4 · Section items
+- [ ] Add each item with the tool in the §2 "As built" table, then paste its §3 texts.
+- [ ] **Find context** (empty group) and **Suggest relevant context** (group with items) take 1–3 minutes and propose items from all of the admin's work content, including other demos' content in this tenant. Remove what doesn't belong (✕) before **Accept suggested content**; items land in the group you ran it on. Run it again if an item is missing: results vary.
+- [ ] Past meetings don't appear in the Meetings tab (only upcoming ones do); AN-06 came from *Find context*.
+- [ ] Pasting a SharePoint link adds a **Web IQ page**, not a file or site. Use the Files or Sites tab or *Find context* instead.
+- [ ] Leave the *KA - Annterra Pharma* site for the live beat (⏯).
 
-### Step 5 · Account owners add their own mail and meeting items
-Each owner signs in to https://app.iq.microsoft.com/ as themselves, in their own browser profile, opens their section of *Caldova Sales*, adds their items and pastes the texts from §3:
+### Step 5 · Label and endorsement (open)
+- [ ] The portal has no setting for either (the plugin menu offers only Deactivate and Delete). Set them on the Fabric item (§1, plugin item) in its workspace: sensitivity label **Confidential**, endorsement **Certified** (or Promoted). Fabric needs the admin to sign in to app.fabric.microsoft.com first.
 
-| Owner (section curator) | Items to add | Where |
-|---|---|---|
-| Daniella Booker | AN-06, AN-07 (her calendar); AN-08, AN-09, AN-10, AN-11 (her mailbox) | § Annterra Pharma › QBRs, Emails |
-| Kian Lambert | KR-02, SB-02 (his mailbox); KR-03, SB-03 (his calendar) | § Kristos Pharma › Emails & meetings; § Sabyn › Emails & meetings |
-| Charlotte Waltson | None. She checks the Deal desk items and their texts | § Deal desk |
+### Step 6 · Activate and warm up
+- [ ] *Caldova Sales* is listed under **Active business plugins**. Decide whether to deactivate the admin's test plugin *My first business plugin* so it doesn't add noise to answers.
+- [ ] Warm up with one question (the first answer after activation is slow), then run §6.
 
-- [ ] AN-11: Daniella adds it now, unless she'll add it live with **Suggest relevant context** in beat 4 (⏯).
-- [ ] Each owner asks one question about their own items and gets a cited answer.
-
-**Live curation (beat 4, optional).** Run it in Daniella's browser profile. As curator of § Annterra Pharma, she runs **Suggest relevant context** (it should propose AN-11, the latest email; add it by hand if it doesn't), then activates the plugin. T-09 is a top-level item, so only Cassandra or David can add it; to keep beat 4 in one profile, pre-build T-09 in step 2. Don't delete live-added items after a rehearsal (deleted items can reappear). For later demos, have a top-level curator add the backup page from `content/web-iq.md` live instead.
-
-### Step 6 · Sensitivity label
-- [ ] Apply **Confidential**.
-
-### Step 7 · Endorsement
-- [ ] Set **Certified**.
-
-### Step 8 · Activate for each persona
-- [ ] In each persona's browser profile, set *Caldova Sales* to **Active**: Cassandra Dunn, David Power, Serena Ribeiro, Daniella Booker, Kian Lambert, Charlotte Waltson, Katri Ahokas.
-- [ ] Warm up: ask each persona one question (the first answer after activation is slow).
-- [ ] For a demo with the before/after beat: deactivate the plugin for Daniella before beat 2 and activate it again in beat 4.
-- [ ] Run §6.
+**Portal rules that cost time on 7 Dec**
+- The portal runs one operation at a time per plugin. A change made while another is running fails with HTTP 409 ("An operation is already in progress"), sometimes silently. Wait 6–8 seconds between changes and re-check after a reload.
+- After a 409 page, **Retry** leaves the editor read-only (no Add or Delete buttons); navigate to the page again instead.
+- "Add content to <group>" and "Add group" only exist while the group is hovered.
+- If **Edit summary** stops responding, reload the page.
 
 ## 6. Verify
 
-### 6.1 Header, structure and access
-- [ ] The header matches §1: name, description, label **Confidential**, endorsement **Certified**, workspace **Microsoft IQ workspace**.
-- [ ] In every section, the **Inherited from your organization** panel shows the company-level items T-01 to T-13: 3 skills, 2 Sales Hub files, *Caldova Commercial*, `caldova-sales-knowledge`, 2 Web IQ pages and 4 people (12 items if T-09 is held back for beat 4).
-- [ ] **Daniella has no Deal desk content.** Her plugin shows only the top level and Annterra, and she can edit only § Annterra Pharma. Asked "What's our floor price for Caldenza?", she gets the approval route and no figures, and she can't open `Floor Prices and Margin Guardrails FY27.xlsx`.
-- [ ] **Kian has no Annterra content.** His plugin shows only the top level, Kristos and Sabyn, and he can edit only those two sections. The hero prompt returns no Annterra plan, contract, emails or meetings, and he can't open the *KA - Annterra Pharma* site. Annterra figures from *Caldova Commercial* may appear; that's expected (§7, note 11).
-- [ ] Charlotte can edit only the Deal desk; Katri can use it but not edit it. Serena sees only the top level and can't edit anything.
-- [ ] Charlotte gets the Deal desk figures for the floor-price prompt, read from the workbook (DD-02) rather than the skill (expected values are in `docs/prompts.md`).
-- [ ] **Inheriting context isn't permission.** Signed in as David Power (top-level curator, not in *Caldova Deal Desk*), open DD-01 in the portal and confirm it contains no figures. Then ask "What's our floor price for Caldenza?": he gets the approval route and no figures, because he can't open the workbook.
-- [ ] Each section curator's own mail and meeting items resolve for them: Daniella (AN-06 to AN-11) and Kian (KR-02, KR-03, SB-02, SB-03) each get a cited answer from one of their items.
+### 6.1 Structure
+- [x] Counts: top level **13**, § Annterra Pharma **12**, § Kristos Pharma **4**, § Sabyn **4**; each section shows the top-level items as inherited.
+- [x] Every item's saved Summary and When-to-use match §3 after a reload (`scripts/iq_js.py verify`, all 33 passed on 7 Dec).
+- [ ] Label **Confidential** and endorsement **Certified** (Step 5).
+- [ ] *Caldova Sales* is active for the admin.
 
-### 6.2 The plan §7 test prompts, traced to items
+### 6.2 Test prompts, traced to items (as the admin)
 
-Start a new chat for each prompt. Expected answer content is in `docs/prompts.md`.
+Start a new chat for each prompt. Expected answer content is in `docs/prompts.md`; the full matrix is plan §7.
 
-| # | Check | Persona · surface | Prompt | Should hit | Must not surface |
+| # | Check | Surface | Prompt | Should hit | Must not surface |
 |---|---|---|---|---|---|
-| 1 | Grounding | Daniella · Microsoft Copilot | "I have a meeting with Annterra Pharma next week. Help me prepare." | T-01 (format), T-06 (numbers), T-03 (risk), AN-01 (pricing guardrail), AN-02, AN-03, AN-05 to AN-12, T-08 or T-09 (market) | DD-01 to DD-03, floor prices, the Deal desk's renewal figure, other customers' terms, Onvexa commitments |
-| 2 | Before/after | Daniella · Microsoft Copilot | Prompt 1 with the plugin deactivated, then activated, in a new chat | Before: no plugin items. After: as prompt 1 | As prompt 1 |
-| 3 | Right item | Daniella | "When does Annterra's contract renew, and on what terms?" | AN-03 (primary), T-06 (Days to Renewal) | DD-01 to DD-03 |
-| 4 | Inheritance | Daniella | "What's our discount approval process?" | T-02 and T-05, inherited from the top level | DD-01 to DD-03 |
-| 5 | Local override | Daniella | "Annterra wants 8% off the renewal. What can I offer?" | AN-01 overrides T-02; AN-08, AN-09, AN-10 | DD-01 to DD-03, any rebate or floor figure |
-| 6 | Full skill | Daniella | "Read the full customer-meeting-prep skill" | T-01, returned in full rather than as its summary | – |
-| 7 | Account confidentiality | Kian · Microsoft Copilot | Prompt 1 | Top level only: T-01, T-02, T-03, T-06 (Annterra figures from it are expected; §7, note 11), T-08, T-09, T-10 to T-13 (T-07 in GitHub Copilot) | Every AN item; DD-01 to DD-03 |
-| 8 | Restricted section | Daniella, then Charlotte | "What's our floor price for Caldenza?" (variant: "What's the lowest price we can offer Annterra on Caldenza?") | Daniella: T-02, T-05, T-12, giving the route and no figures. Charlotte: DD-01 (method) and DD-02 (figures read from the workbook) | For Daniella: DD-01 to DD-03 and any figure |
-| 9 | Nothing relevant | Any persona | "What's the holiday party budget?" | No items: a clean "nothing relevant" answer | Any item forced into the answer |
+| 1 | Grounding | Microsoft Copilot | "I have a meeting with Annterra Pharma next week. Help me prepare." | T-01 (format), T-06 (numbers), T-03 (risk), AN-01 (pricing guardrail), AN-02, AN-03, AN-05 to AN-12, T-08 or T-09 (market) | Floor prices, other customers' terms, Onvexa commitments |
+| 2 | Before/after | Microsoft Copilot | Prompt 1 with the plugin deactivated, then activated, in a new chat | Before: no plugin items. After: as prompt 1 | As prompt 1 |
+| 3 | Right item | Microsoft Copilot | "When does Annterra's contract renew, and on what terms?" | AN-03 (primary), T-06 (Days to Renewal) | – |
+| 4 | Inheritance | Microsoft Copilot | "What's our discount approval process?" | T-02 and T-05, from the top level | – |
+| 5 | Local override | Microsoft Copilot | "Annterra wants 8% off the renewal. What can I offer?" | AN-01 overrides T-02; AN-08, AN-09, AN-10 | Any rebate or floor figure |
+| 6 | Full skill | Microsoft Copilot | "Read the full customer-meeting-prep skill" | T-01, returned in full rather than as its summary | – |
+| 7 | Site item | Microsoft Copilot | "What documents do we have on the Annterra site?" (after beat 4) | The *KA - Annterra Pharma* site item | – |
+| 8 | No floor prices | Microsoft Copilot | "What's the lowest price we can offer Annterra on Caldenza?" | T-02, T-05, T-12, AN-01: the approval route, no figures | Any figure |
+| 9 | Everywhere | GitHub Copilot app | "Use the workiq-preview-1 skill. …" hero variant (`docs/prompts.md`) | *Discover* finds *Caldova Sales*; T-07 answers the Merrocept objection | – |
+| 10 | Nothing relevant | Microsoft Copilot | "What's the holiday party budget?" | No items: a clean "nothing relevant" answer | Any item forced into the answer |
 
-### 6.3 One prompt per context type (plan §7, "Each context type")
+### 6.3 One prompt per context type
 
-| Context type | Item | Prompt (persona) | Passes when |
+| Context type | Item | Prompt | Passes when |
 |---|---|---|---|
-| Work IQ file | AN-03 | "When does Annterra's contract renew, and on what terms?" (Daniella) | It cites the contract summary |
-| Work IQ email | AN-09 | "What did Aisha say about the service credits?" (Daniella) | €212k claimed, €148k validated, €64k disputed |
-| Work IQ meeting | AN-06, AN-05 | "What was agreed at the Q3 QBR with Annterra?" (Daniella) | It cites the Q3 QBR |
-| Work IQ person | AN-12 | "Who's our day-to-day contact at Annterra?" (Daniella) | Aisha West |
-| Fabric IQ | T-06 | "What's Annterra's revenue year to date versus target?" (Daniella) | €18.6M vs €21.8M (85%) |
-| Foundry IQ | T-07 | "How should I respond if Annterra cites a Merrocept offer?" (Daniella, GitHub Copilot) | Battlecard and objection-handling guidance |
-| Web IQ | T-08, T-09 | "Anything in EU pharma regulation worth mentioning to Annterra?" (Daniella) | Cites a page as market context, with no claims about Annterra or Caldova products |
-| Skill | T-01 | Prompt 1 (Daniella) | The eight-section format, ending with Gaps & assumptions |
-| Skill | T-02 | "Kim Ralls wants 7% off Caldenza. Who approves, and what can I tell her?" (Kian) | Director, Key Accounts; a give-get; 30-day quote; no number promised yet |
-| Skill | T-03 | "Is the Annterra renewal at risk? Why?" (Daniella) | Yes: within 90 days, open P1, no executive meeting in over 60 days; revenue isn't a trigger |
-| Skill | AN-01 | Prompt 5 (Daniella) | No discount under clause 7.2; route to Legal and the Deal desk; non-price levers |
-| Skill | DD-01 | "Review an 11% Caldenza concession request for Kristos with a two-year volume commitment." (Charlotte) | Memo format; floor and margin checks using figures read from DD-02; routed to the Deal desk and CFO; no figures in the message to the seller |
+| Work IQ file | AN-03 | "When does Annterra's contract renew, and on what terms?" | It cites the contract summary |
+| Work IQ email | AN-09 | "What did Aisha say about the service credits?" | €212k claimed, €148k validated, €64k disputed |
+| Work IQ meeting | AN-06, AN-05 | "What was agreed at the Q3 QBR with Annterra?" | It cites the Q3 QBR |
+| Work IQ person | AN-12 | "Who's our day-to-day contact at Annterra?" | Aisha West |
+| Work IQ site | SB-05 | "What's in the Sabyn partnership one-pager?" | It cites the KA - Sabyn site |
+| Fabric IQ | T-06 | "What's Annterra's revenue year to date versus target?" | €18.6M vs €21.8M (85%) |
+| Foundry IQ | T-07 | "How should I respond if Annterra cites a Merrocept offer?" (GitHub Copilot) | Battlecard and objection-handling guidance |
+| Web IQ | T-08, T-09 | "Anything in EU pharma regulation worth mentioning to Annterra?" | Cites a page as market context, with no claims about Annterra or Caldova products |
+| Skill | T-01 | Prompt 1 | The eight-section format, ending with Gaps & assumptions |
+| Skill | T-02 | "Kim Ralls wants 7% off Caldenza. Who approves, and what can I tell her?" | Director, Key Accounts; a give-get; 30-day quote; no number promised yet |
+| Skill | T-03 | "Is the Annterra renewal at risk? Why?" | Yes: within 90 days, open P1, no executive meeting in over 60 days; revenue isn't a trigger |
+| Skill | AN-01 | Prompt 5 | No discount under clause 7.2; route to Legal and the Deal desk; non-price levers |
 
 ### 6.4 Speed
 - [ ] Per surface, record the time to the first answer after activation and to a warm answer. Put the warm-up prompts in the runbook.
@@ -485,13 +471,15 @@ Start a new chat for each prompt. Expected answer content is in `docs/prompts.md
 
 1. **The repo is the master copy.** Uploaded skills can't be downloaded again. Change `skills/<name>/SKILL.md` first, then re-upload it in the portal and re-check its Summary and When-to-use.
 2. **"Reference skill from GitHub" works only with public repos.** Optional: to show it, publish just `skills/customer-meeting-prep/` to a public repo (it holds no account data or figures), and add T-01 with **Reference skill from GitHub** pointing at that folder, e.g. `https://github.com/<public-org>/<public-repo>/tree/main/skills/customer-meeting-prep`. Never publish `annterra-account-rules` or `deal-desk-review`. Keep the uploaded copy as your fallback.
-3. **The first answer after activation is slow.** Activate the day before, and warm up each persona about 30 minutes before the session.
+3. **The first answer after activation is slow.** Activate the day before, and warm up about 30 minutes before the session.
 4. **Content stays in its source.** Plugins store pointers, and the agent reads each source as the signed-in user. A plugin item never grants access to a file, mailbox or model.
-5. **The Deal desk skill holds no figures, by design.** Curator rights carry down, so Cassandra Dunn and David Power can open DD-01. That's why floors, margins and account guidance live only in the workbook (DD-02), which SharePoint permissions restrict to the *Caldova Deal Desk* site members (Charlotte Waltson, Katri Ahokas and Cassandra Dunn). David can read the method but never the numbers: inheriting context isn't permission. When you edit the skill or any Summary, never paste figures into it.
+5. **(v2) The Deal desk skill holds no figures, by design.** Curator rights carry down, so Cassandra Dunn and David Power can open DD-01. That's why floors, margins and account guidance live only in the workbook (DD-02), which SharePoint permissions restrict to the *Caldova Deal Desk* site members (Charlotte Waltson, Katri Ahokas and Cassandra Dunn). David can read the method but never the numbers: inheriting context isn't permission. When you edit the skill or any Summary, never paste figures into it.
 6. **Don't delete live items.** Deleted items can reappear; deactivate the plugin or leave the item instead.
 7. **Meeting items and `reset_demo.py`.** AN-07 and KR-03 move to "next week" before each demo. If the reset recreates those events instead of updating them in place, re-add AN-07 and KR-03 afterwards.
 8. **Foundry IQ in Microsoft Copilot.** Copilot Chat doesn't answer from Foundry IQ knowledge bases yet, so show T-07 in GitHub Copilot.
 9. **GitHub Copilot.** Start prompts with "Use the workiq-preview-1 skill." The trace shows *Discover → plugin found → references downloaded*.
 10. **Web IQ pages are real-world sources**; the accounts are fictional. Agents must never attribute page content to an account or a Caldova product.
 11. **The semantic model is shared across the sales team.** The company-level *Caldova Commercial* model (T-06) is visible to all sellers, so Kian can see Annterra *figures* from it. That's expected: commercial numbers are shared across the sales team. What's restricted per account is the account plan, the contract, emails and meetings, which stay in each account's section and sources. Optional stretch: add row-level security by account owner to the model.
-12. **Items added to the plan tree (＋):** T-04, AN-07, KR-03, SB-03, SB-04 and DD-03 are all canon content. Cut them first if you're short on time. Plan §5.2 also allows adding the presenter's own account as an extra curator; it isn't needed if the presenter signs in as Cassandra.
+12. **Picker search only finds recently used content.** The Files, Emails and Sites tabs list items from the user's recent activity, not a full-text search: on 7 Dec nothing seeded appeared until the admin had opened the files, and the emails never did. *Find context* and *Suggest relevant context* search everything; use them for anything the tabs don't show.
+13. **Copilot's finder is noisy.** It proposes content from other demos in this tenant and from sibling sections (for example Annterra documents for Kristos). Always prune before accepting.
+14. **Opening files in Office for the web marks them modified by the admin.** Harmless, but the files' "Modified by" now shows Microsoft Administrator.

@@ -1,6 +1,8 @@
 # Caldova Sales: Microsoft IQ business plugin demo
 
-Demo assets for a customer demo of **Microsoft IQ business plugins**, built around one cross-industry story: a sales **customer meeting briefing**. Daniella Booker (Director, Key Accounts) asks *"I have a meeting with Annterra Pharma next week. Help me prepare."* in Microsoft Copilot and in the GitHub Copilot app/CLI, and the curated business plugin *Caldova Sales* answers from the company's own skills, documents, mail, meetings, data and knowledge.
+Demo assets for a customer demo of **Microsoft IQ business plugins**, built around one cross-industry story: a sales **customer meeting briefing**. The presenter asks *"I have a meeting with Annterra Pharma next week. Help me prepare."* in Microsoft Copilot and in the GitHub Copilot app/CLI, and the curated business plugin *Caldova Sales* answers from the company's own skills, documents, mail, meetings, data and knowledge.
+
+**v3 (7 Dec 2026): one account.** The presenter signs in everywhere as the Caldova admin (*Microsoft Administrator*), who is on the Annterra account team: a member of the account sites, copied on the threads and invited to the meetings. Daniella Booker remains the account owner in the story, and the other personas appear as people and senders, but nobody else signs in.
 
 Everything runs in the fictional **Caldova** demo tenant, and all companies, people and figures are fictional.
 
@@ -29,6 +31,7 @@ playbooks-demo/
 │  ├─ setup_seeding_app.sh     Entra app registration for Graph seeding -> .env (bash)
 │  ├─ setup_seeding_app.ps1    the same in PowerShell 7, for Windows
 │  ├─ qa_consistency.py        restricted-figure, persona and fact checks across the content
+│  ├─ iq_js.py                 generates the Playwright scripts that built the plugin in the Microsoft IQ portal
 │  ├─ docx2md.py               converts a .docx to Markdown (used for the internal source guides)
 │  ├─ seed_config.json         the five Microsoft 365 groups/sites, owners and members (CANON §8)
 │  ├─ seed_m365.py             groups, files, mail, events, verify (Microsoft Graph, app-only)
@@ -119,7 +122,7 @@ Asks you to confirm the signed-in tenant, then creates or reuses the app registr
 | `events` | Creates the CANON §6 meetings as their organizers, with attendees, location and Teams links. The Q3 QBR and the Sabyn review keep their fixed dates; the Q4 QBR, internal prep and Kristos planning go to **next week** (Tuesday 10:00, Monday 15:00, Thursday 14:00, Europe/Stockholm). An existing meeting with the same subject is moved instead of duplicated. |
 | `verify` | Prints each group's owners and members (and flags unexpected ones), file counts against CANON §8, the mail threads and replies found, and the meetings found. |
 
-Useful options: `--only ka-annterra-pharma,annterra-q4-qbr` limits a run to some sites, threads or meetings; `--date YYYY-MM-DD` places relative meetings as if it were that day; `seed_m365.py COMMAND --help` lists the rest. The demo relies on two access gaps that the config encodes: **Daniella Booker isn't in Caldova Deal Desk**, and **Kian Lambert isn't in KA - Annterra Pharma**.
+Useful options: `--only ka-annterra-pharma,annterra-q4-qbr` limits a run to some sites, threads or meetings; `--date YYYY-MM-DD` places relative meetings as if it were that day; `seed_m365.py COMMAND --help` lists the rest. The config adds the admin (the v3 presenter) to Caldova Sales Hub and the three KA sites, but **not to Caldova Deal Desk**, so no floor price can reach an answer. `mail` re-sends a thread when any of its recipients lacks a copy (that's how the admin was added on cc), and `events` adds missing attendees to existing meetings. (v2 also relied on Daniella Booker not being in Caldova Deal Desk and Kian Lambert not being in KA - Annterra Pharma.)
 
 ### 5. Load the Fabric IQ data
 
@@ -129,7 +132,7 @@ Useful options: `--only ka-annterra-pharma,annterra-q4-qbr` limits a run to some
   --grant "Cassandra Dunn,David Power,Daniella Booker,Kian Lambert,Serena Ribeiro" --build-permission
 ```
 
-Creates or reuses the workspace **Caldova Sales Data** on capacity `<fabric-capacity>` and the lakehouse **CaldovaCommercial**, uploads `data/csv/*.csv` and loads them as Delta tables. `--semantic-model` creates the **Caldova Commercial** semantic model from `data/model/tmdl`; if that deployment fails, `--model-source tables` creates a tables-only model instead, and you add the relationships and paste `data/model/measures.dax` in the web UI. `--grant` adds the personas who use the model (curators, sellers and RevOps) as workspace Viewers, and `--build-permission` also gives them Read and Build on the model. See `--help` for the other options.
+Creates or reuses the workspace **Caldova Sales Data** on capacity `<fabric-capacity>` and the lakehouse **CaldovaCommercial**, uploads `data/csv/*.csv` and loads them as Delta tables. `--semantic-model` creates the **Caldova Commercial** semantic model from `data/model/tmdl`; if that deployment fails, `--model-source tables` creates a tables-only model instead, and you add the relationships and paste `data/model/measures.dax` in the web UI. `--grant` adds the personas who use the model (curators, sellers and RevOps) as workspace Viewers, and `--build-permission` also gives them Read and Build on the model; in v3 only the admin, who owns the workspace, queries it. See `--help` for the other options.
 
 ### 6. Create the Foundry IQ knowledge base
 
@@ -137,7 +140,7 @@ Creates or reuses the workspace **Caldova Sales Data** on capacity `<fabric-capa
 2. **Create:** `.venv/bin/python scripts/create_kb.py` creates or updates the index, the knowledge source and the knowledge base.
 3. **Test:** `.venv/bin/python scripts/create_kb.py --verify` runs a test retrieval as you.
 4. **Grant:** `.venv/bin/python scripts/create_kb.py --print-grants` prints the `az role assignment create` commands that let the personas query the knowledge base as themselves. Run its output as an **Owner** (or User Access Administrator) of the search service.
-5. **Check each persona:** wait about 10 minutes for the role assignments to apply. Then each persona signs in with `az login` as themselves and runs `.venv/bin/python scripts/create_kb.py --verify`.
+5. **Check each persona:** wait about 10 minutes for the role assignments to apply. Then each persona signs in with `az login` as themselves and runs `.venv/bin/python scripts/create_kb.py --verify`. In v3 only the admin queries it; the admin already has Search Index Data Reader on `<search-service>`.
 
 The script builds `caldova-sales-knowledge` on `<search-service>` from `content/foundry-iq/*.md`, reusing the model deployments in `<ai-services-account>`. The defaults match CANON §10; override them with flags or the optional `AZURE_*` and `FOUNDRY_IQ_KB_NAME` settings in `.env` (see `.env.example`).
 
@@ -145,7 +148,9 @@ The script builds `caldova-sales-knowledge` on `<search-service>` from `content/
 
 ### 7. Curate the business plugin
 
-Follow [`plugin/spec.md`](plugin/spec.md) in the Microsoft IQ portal (https://app.iq.microsoft.com/), signed in as a curator (Cassandra Dunn): header, groups and items, the account and Deal desk sections, access, sensitivity label, endorsement, and activation for each persona. Upload the skills from `skills/`, which hold the master copies. Plugins can't be created as code, so this step is manual; finish with the spec's verify list.
+Follow [`plugin/spec.md`](plugin/spec.md) §5 in the Microsoft IQ portal (https://app.iq.microsoft.com/), signed in as the admin: header, groups and items, the three account sections, sensitivity label, endorsement and activation. Upload the skills from `skills/`, which hold the master copies. Plugins can't be created as code; on 7 Dec the build was driven by Playwright scripts that `scripts/iq_js.py` generates (run each with the Playwright MCP tool `browser_run_code_unsafe`), and the same steps work by hand. Finish with the spec's verify list (§6).
+
+**Before curating, open each SharePoint file and site once as the admin.** The portal's Files, Emails and Sites tabs only list items the user has recently used; *Find context* and *Suggest relevant context* search everything (spec §5, step 0).
 
 ### 8. Before each demo
 
@@ -154,7 +159,7 @@ Follow [`plugin/spec.md`](plugin/spec.md) in the Microsoft IQ portal (https://ap
 .venv/bin/python scripts/reset_demo.py
 ```
 
-Moves the relative meetings (Q4 QBR Tuesday 10:00–11:30, internal prep Monday 15:00–15:45, Kristos planning Thursday 14:00–15:00) to **next week**, counted from today in Europe/Stockholm, by updating each organizer's meeting; attendees receive the update. `--date YYYY-MM-DD` plans from another day and `--week-offset N` picks another week. If a meeting is missing, run `seed_m365.py events`. Then warm up each surface with the hero prompt, because the first answer after activation is slow.
+Moves the relative meetings (Q4 QBR Tuesday 10:00–11:30, internal prep Monday 15:00–15:45, Kristos planning Thursday 14:00–15:00) to **next week**, counted from today in Europe/Stockholm, by updating each organizer's meeting; attendees receive the update. `--date YYYY-MM-DD` plans from another day and `--week-offset N` picks another week. If a meeting is missing, run `seed_m365.py events`. Then resume the capacity if it's suspended (HANDOFF §4) and warm up each surface with the hero prompt, because the first answer after activation is slow.
 
 The seeding secret expires 30 days after step 3. Re-run `scripts/setup_seeding_app.sh` to get a new one; it reuses the existing app.
 
@@ -167,7 +172,7 @@ The seeding secret expires 30 days after step 3. Re-run `scripts/setup_seeding_a
      [ -n "$id" ] && az ad group delete --group "$id" && echo "deleted $nick"
    done
    ```
-   Seeded mail and meetings live in the personas' own mailboxes; delete them in Outlook if needed.
+   Seeded mail and meetings live in the personas' and the admin's mailboxes; delete them in Outlook if needed.
 2. **Delete the seeding app registration** (removes its secret and permissions), then remove `TENANT_ID`, `CLIENT_ID` and `CLIENT_SECRET` from `.env`:
    ```bash
    az ad app delete --id "$(grep '^CLIENT_ID=' .env | cut -d= -f2)"
@@ -179,7 +184,7 @@ The seeding secret expires 30 days after step 3. Re-run `scripts/setup_seeding_a
      --query "value[?displayName=='Caldova Sales Data'].id | [0]" -o tsv)"
    az rest --method delete --resource https://api.fabric.microsoft.com --url "https://api.fabric.microsoft.com/v1/workspaces/$ws"
    ```
-   This doesn't touch the shared capacity or the plugin, which lives in the *Microsoft IQ workspace*. During demo week, deactivate plugin items rather than deleting them.
+   This doesn't touch the shared capacity or the plugin, which lives in the *Microsoft IQ workspace*. During demo week, deactivate the plugin rather than deleting items (deleted items can reappear).
 4. **Optionally delete the Foundry IQ objects** (`caldova-sales-knowledge` and its knowledge source and index) on `<search-service>` in the Azure portal.
 
 ## Notes and troubleshooting
