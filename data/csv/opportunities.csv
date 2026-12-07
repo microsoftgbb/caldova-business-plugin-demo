@@ -1,0 +1,62 @@
+opportunity_id,account_id,opportunity_name,product_id,stage,annual_value_eur,probability,close_date,next_step,owner
+OPP-2104,A-1004,Lamna – Caldenza vendor-managed inventory (three warehouses),P-CAL,Closed Won,2200000,1.00,2025-02-14,,Daniella Booker
+OPP-2106,A-1011,Wide World – Caldenza volume tier upgrade 2025,P-CAL,Closed Won,1500000,1.00,2025-03-31,,Daniella Booker
+OPP-2108,A-1005,Northwind – Caldenza regional hospital tender 2025,P-CAL,Closed Won,1800000,1.00,2025-09-30,,Daniella Booker
+OPP-2109,A-1019,Humongous – Caldenza Saxony hospital tender 2025,P-CAL,Closed Lost,1400000,0.00,2025-11-28,,Kian Lambert
+OPP-2111,A-1018,A. Datum – Caldenza Lower Austria tender 2026,P-CAL,Closed Lost,800000,0.00,2026-03-31,,Kian Lambert
+OPP-2113,A-1007,Contoso – Caldenza Hauts-de-France tender 2026,P-CAL,Closed Lost,1600000,0.00,2026-04-30,,Daniella Booker
+OPP-2114,A-1011,Wide World – Ostravir launch listing (Germany),P-OST,Closed Won,4000000,1.00,2026-05-15,,Daniella Booker
+OPP-2116,A-1008,Tailspin – Ostravir clinic network launch,P-OST,Closed Won,2400000,1.00,2026-05-20,,Kian Lambert
+OPP-2117,A-1022,Alpine – Ostravir launch listing (Switzerland),P-OST,Closed Won,2000000,1.00,2026-05-27,,Kian Lambert
+OPP-2119,A-1010,Proseware – Ostravir pharmacy launch,P-OST,Closed Won,1400000,1.00,2026-05-28,,Ray Tanaka
+OPP-2121,A-1005,Northwind – Ostravir onboarding phase 1,P-OST,Closed Won,3100000,1.00,2026-05-29,,Daniella Booker
+OPP-2123,A-1025,Blue Lake – Caldenza Baden-Württemberg tender 2026,P-CAL,Closed Lost,900000,0.00,2026-05-29,,Kian Lambert
+OPP-2124,A-1019,Humongous – Ostravir distribution (Hesse),P-OST,Closed Won,1100000,1.00,2026-06-05,,Kian Lambert
+OPP-2126,A-1015,Wingtip – Ostravir pharmacy launch,P-OST,Closed Won,800000,1.00,2026-06-10,,Kian Lambert
+OPP-2127,A-1009,Litware – Ostravir wholesale listing (Northern England),P-OST,Closed Won,1500000,1.00,2026-06-12,,Ray Tanaka
+OPP-2128,A-1023,Margie's – Ostravir store rollout (phase 1),P-OST,Closed Won,450000,1.00,2026-06-19,,Ray Tanaka
+OPP-2130,A-1007,Contoso – Ostravir pilot listing (three hospitals),P-OST,Closed Won,1000000,1.00,2026-06-26,,Daniella Booker
+OPP-2132,A-1020,Lucerne – Ostravir clinic network launch,P-OST,Closed Won,1300000,1.00,2026-06-26,,Kian Lambert
+OPP-2133,A-1017,VanArsdel – Ostravir listing (Styria),P-OST,Closed Won,350000,1.00,2026-06-30,,Kian Lambert
+OPP-2135,A-1004,Lamna – Ostravir listing (three warehouses),P-OST,Closed Won,1800000,1.00,2026-07-15,,Daniella Booker
+OPP-2137,A-1024,Fourth Street – Ostravir clinic network launch,P-OST,Closed Won,900000,1.00,2026-07-24,,Kian Lambert
+OPP-2139,A-1012,Adventure Works – Ostravir hospital listing,P-OST,Closed Won,700000,1.00,2026-07-31,,Ray Tanaka
+OPP-2201,A-1024,Fourth Street – Ostravir rollout to Cork clinics,P-OST,Proposal,400000,0.40,2027-03-31,Agree onboarding plan,Kian Lambert
+OPP-2202,A-1023,Margie's – Ostravir store rollout (phase 2),P-OST,Qualification,300000,0.20,2027-05-31,Review phase 1 sell-out data with category team,Ray Tanaka
+OPP-2204,A-1015,Wingtip – Caldenza homecare dispensing pilot,P-CAL,Qualification,300000,0.15,2027-06-30,Validate pilot scope with operations,Kian Lambert
+OPP-2205,A-1007,Contoso – Ostravir expansion to Paris-region hospitals,P-OST,Negotiation,2200000,0.60,2027-02-26,Pharmacy committee decision expected in February,Daniella Booker
+OPP-2207,A-1001,Annterra – MSA volume renewal 2027–2029,P-CAL,Negotiation,24000000,0.60,2027-02-28,Agree renewal terms at Q4 QBR; Legal to draft Schedule A amendment,Daniella Booker
+OPP-2208,A-1011,Wide World – Caldenza hospital tender support (North Rhine-Westphalia),P-CAL,Proposal,3200000,0.45,2027-05-31,Prepare tender dossier inputs,Daniella Booker
+OPP-2209,A-1022,Alpine – Distribution agreement renewal 2027–2030,P-CAL,Proposal,9000000,0.55,2027-06-30,Share draft term sheet,Kian Lambert
+OPP-2211,A-1012,Adventure Works – Caldenza Auvergne-Rhône-Alpes tender,P-CAL,Proposal,2400000,0.40,2027-03-31,Resolve Lyon delivery issue before tender submission,Ray Tanaka
+OPP-2213,A-1007,Contoso – Master supply agreement renewal 2027–2030,P-CAL,Qualification,12500000,0.20,2027-11-30,Map decision-makers for the renewal,Daniella Booker
+OPP-2214,A-1004,Lamna – Distribution agreement renewal 2027–2030,P-CAL,Qualification,7800000,0.20,2027-09-30,Agree renewal timeline with procurement in Q1,Daniella Booker
+OPP-2216,A-1018,A. Datum – Caldenza Vienna hospital tender 2027,P-CAL,Qualification,1100000,0.20,2027-06-30,Await tender publication,Kian Lambert
+OPP-2218,A-1014,Trey Research – Ostravir expansion to London hospital sites,P-OST,Proposal,600000,0.30,2027-04-30,Await pharmacy committee date,Ray Tanaka
+OPP-2219,A-1002,Kristos – Caldenza regional hospital tender (Lombardy),P-CAL,Qualification,2100000,0.25,2027-04-30,Send tender dossier and supply-guarantee letter to Kim Ralls by 15 Jan 2027,Kian Lambert
+OPP-2220,A-1014,Trey Research – Hospital supply renewal 2027–2029,P-CAL,Negotiation,3600000,0.50,2027-01-31,Resolve invoice pricing dispute before renewal sign-off,Ray Tanaka
+OPP-2222,A-1009,Litware – Distribution agreement renewal 2027–2028,P-CAL,Negotiation,6000000,0.85,2026-12-31,Final terms agreed; awaiting signature,Ray Tanaka
+OPP-2224,A-1017,VanArsdel – Hospital supply renewal 2027–2029,P-CAL,Negotiation,2900000,0.75,2027-03-15,Agree final volume tiers with procurement,Kian Lambert
+OPP-2226,A-1010,Proseware – Ostravir pharmacist training programme,P-OST,Qualification,450000,0.20,2027-05-31,Scope training needs with regional managers,Ray Tanaka
+OPP-2228,A-1020,Lucerne – Ostravir rollout to Romandy clinics,P-OST,Proposal,700000,0.40,2027-04-30,Confirm clinic list and go-live dates,Kian Lambert
+OPP-2230,A-1013,Relecloud – Ostravir expansion (Occitanie hospitals),P-OST,Proposal,500000,0.35,2027-03-31,Present formulary dossier,Ray Tanaka
+OPP-2231,A-1001,Annterra – Ostravir hospital-channel expansion (Benelux),P-OST,Proposal,3200000,0.40,2027-03-31,,Daniella Booker
+OPP-2232,A-1005,Northwind – Distribution agreement renewal 2027–2030,P-CAL,Proposal,4500000,0.50,2027-06-30,Send draft renewal terms to procurement,Daniella Booker
+OPP-2233,A-1008,Tailspin – Ostravir rollout to 12 additional clinics,P-OST,Proposal,1300000,0.45,2027-02-15,Agree rollout plan with clinic operations lead,Kian Lambert
+OPP-2235,A-1013,Relecloud – Hospital supply renewal 2027–2029,P-CAL,Qualification,3200000,0.30,2027-05-31,Schedule renewal kick-off with procurement,Ray Tanaka
+OPP-2236,A-1025,Blue Lake – Hospital supply renewal 2027–2029,P-CAL,Proposal,2600000,0.35,2027-02-15,Recover volume shortfall; book executive meeting,Kian Lambert
+OPP-2238,A-1016,Coho – Ostravir expansion (Scotland),P-OST,Proposal,400000,0.35,2027-04-30,Submit formulary application,Ray Tanaka
+OPP-2240,A-1011,Wide World – Master supply agreement renewal 2028–2030,P-CAL,Qualification,19000000,0.25,2027-12-31,Kick off renewal planning in Q2,Daniella Booker
+OPP-2242,A-1006,Fabrikam – Ostravir home-delivery service expansion,P-OST,Proposal,900000,0.40,2027-04-30,Share service-level proposal with pharmacy operations,Ray Tanaka
+OPP-2244,A-1019,Humongous – Caldenza volume recovery plan,P-CAL,Proposal,1200000,0.40,2027-03-31,Agree quarterly volume plan with purchasing,Kian Lambert
+OPP-2246,A-1006,Fabrikam – Supply agreement renewal 2027–2029,P-CAL,Negotiation,7200000,0.80,2027-01-15,Terms agreed; countersignature pending with Fabrikam legal,Ray Tanaka
+OPP-2247,A-1005,Northwind – Ostravir onboarding phase 2 (remaining hospital pharmacies),P-OST,Negotiation,2600000,0.65,2027-01-29,Agree follow-up plan for hospitals not yet ordering,Daniella Booker
+OPP-2249,A-1022,Alpine – Ostravir pharmacy-channel expansion (Zurich and Bern),P-OST,Negotiation,1600000,0.65,2027-02-15,Agree launch-support budget split,Kian Lambert
+OPP-2250,A-1004,Lamna – Ostravir added to vendor-managed inventory,P-OST,Proposal,900000,0.45,2027-03-31,Run VMI readiness review with logistics in January,Daniella Booker
+OPP-2251,A-1016,Coho – Hospital supply renewal 2027–2029,P-CAL,Qualification,2600000,0.30,2027-07-31,Confirm renewal timeline with procurement,Ray Tanaka
+OPP-2252,A-1021,Woodgrove – Hospital supply renewal 2027–2029,P-CAL,Proposal,2700000,0.70,2027-03-31,Send renewal proposal by mid-January,Kian Lambert
+OPP-2253,A-1007,Contoso – Caldenza Île-de-France regional tender 2027,P-CAL,Proposal,3800000,0.50,2027-03-15,Submit tender clarification questions by 15 Jan,Daniella Booker
+OPP-2254,A-1011,Wide World – Ostravir pharmacy-channel expansion (Bavaria),P-OST,Negotiation,2800000,0.70,2027-01-31,Agree promotional calendar for Q1,Daniella Booker
+OPP-2256,A-1010,Proseware – Caldenza specialty dispensing extension,P-CAL,Proposal,600000,0.35,2027-04-15,Send volume scenarios to category manager,Ray Tanaka
+OPP-2257,A-1015,Wingtip – Ostravir regional pharmacy expansion (Munster),P-OST,Proposal,650000,0.40,2027-03-31,Confirm store list and launch dates,Kian Lambert
+OPP-2258,A-1021,Woodgrove – Ostravir expansion to Dublin hospitals,P-OST,Negotiation,450000,0.60,2027-01-29,Finalise listing paperwork,Kian Lambert

@@ -1,0 +1,115 @@
+// Caldova Commercial: measures (CANON.md section 9)
+//
+// How to use (web modeling fallback):
+//   1. Open the "Caldova Commercial" semantic model, then open the DAX query view.
+//   2. Paste this whole file and select Run to preview the per-account check at the bottom.
+//   3. Select "Update model with changes" to add every DEFINE MEASURE to its home table.
+//   4. Set format strings as listed in data/model/README.md (the TMDL definition already has them).
+//
+// Conventions:
+//   - YTD = the calendar year of the latest month in revenue_monthly (data cut-off 30 Nov 2026), Jan to that month.
+//   - "% of Target" is pro-rata: YTD revenue / YTD target (sum of the monthly targets for the same months).
+//   - Days to Renewal, Days Since Exec Meeting and At-Risk Renewal use TODAY() (UTC in the Power BI service).
+//   - At-Risk Renewal follows CANON section 3 exactly: renewal within 90 days AND at least one of
+//     (open P1/P2 case, YTD revenue below 80% of the pro-rata target, no executive-sponsor meeting in 60 days).
+//   - Keep these expressions identical to data/model/tmdl (scripts/load_fabric.py --dry-run checks parity).
+
+DEFINE
+    // ---- Revenue (home table: revenue_monthly) ----
+    MEASURE revenue_monthly[Revenue] =
+        SUM ( revenue_monthly[revenue_eur] )
+
+    MEASURE revenue_monthly[Target] =
+        SUM ( revenue_monthly[target_eur] )
+
+    MEASURE revenue_monthly[Revenue YTD] =
+        VAR _asOf = CALCULATE ( MAX ( revenue_monthly[month] ), REMOVEFILTERS () )
+        RETURN
+            CALCULATE (
+                [Revenue],
+                REMOVEFILTERS ( revenue_monthly[month], revenue_monthly[year] ),
+                revenue_monthly[year] = YEAR ( _asOf ),
+                revenue_monthly[month] <= _asOf
+            )
+
+    MEASURE revenue_monthly[Target YTD] =
+        VAR _asOf = CALCULATE ( MAX ( revenue_monthly[month] ), REMOVEFILTERS () )
+        RETURN
+            CALCULATE (
+                [Target],
+                REMOVEFILTERS ( revenue_monthly[month], revenue_monthly[year] ),
+                revenue_monthly[year] = YEAR ( _asOf ),
+                revenue_monthly[month] <= _asOf
+            )
+
+    MEASURE revenue_monthly[% of Target] =
+        DIVIDE ( [Revenue YTD], [Target YTD] )
+
+    // ---- Pipeline (home table: opportunities) ----
+    MEASURE opportunities[Weighted Pipeline] =
+        CALCULATE (
+            SUMX ( opportunities, opportunities[annual_value_eur] * opportunities[probability] ),
+            NOT opportunities[stage] IN { "Closed Won", "Closed Lost" }
+        )
+
+    // ---- Renewals and risk ----
+    MEASURE contracts[Days to Renewal] =
+        VAR _today = TODAY ()
+        VAR _nextRenewal =
+            CALCULATE ( MIN ( contracts[renewal_date] ), contracts[renewal_date] >= _today )
+        RETURN
+            IF ( NOT ISBLANK ( _nextRenewal ), DATEDIFF ( _today, _nextRenewal, DAY ) )
+
+    MEASURE service_cases[Open P1/P2 Cases] =
+        CALCULATE (
+            COUNTROWS ( service_cases ),
+            service_cases[status] = "Open",
+            service_cases[priority] IN { "P1", "P2" }
+        ) + 0
+
+    MEASURE accounts[Days Since Exec Meeting] =
+        VAR _lastMeeting = MAX ( accounts[last_exec_meeting_date] )
+        RETURN
+            IF (
+                HASONEVALUE ( accounts[account_id] ) && NOT ISBLANK ( _lastMeeting ),
+                DATEDIFF ( _lastMeeting, TODAY (), DAY )
+            )
+
+    MEASURE accounts[At-Risk Renewal] =
+        VAR _daysToRenewal = [Days to Renewal]
+        VAR _openP1P2 = [Open P1/P2 Cases]
+        VAR _pctOfTarget = CALCULATE ( [% of Target], REMOVEFILTERS ( products ) )
+        VAR _daysSinceExec = [Days Since Exec Meeting]
+        VAR _renewalDue = NOT ISBLANK ( _daysToRenewal ) && _daysToRenewal <= 90
+        VAR _triggered =
+            _openP1P2 > 0
+                || ( NOT ISBLANK ( _pctOfTarget ) && _pctOfTarget < 0.8 )
+                || ISBLANK ( _daysSinceExec )
+                || _daysSinceExec > 60
+        RETURN
+            IF ( HASONEVALUE ( accounts[account_id] ), IF ( _renewalDue && _triggered, "At risk", "OK" ) )
+
+    // Helper: number of accounts whose renewal is at risk (works at any level, including totals).
+    MEASURE accounts[At-Risk Accounts] =
+        COUNTROWS ( FILTER ( VALUES ( accounts[account_id] ), [At-Risk Renewal] = "At risk" ) ) + 0
+
+    // ---- Delivery (home table: delivery_performance) ----
+    // Helper: order-weighted on-time-in-full rate (Annterra: Sep 2026 = 85.8%, Q3 2026 = 94.1%).
+    MEASURE delivery_performance[OTIF %] =
+        DIVIDE ( SUM ( delivery_performance[on_time_in_full] ), SUM ( delivery_performance[orders] ) )
+
+// Check: one row per account. Expect Annterra Pharma = "At risk" (85.3% of target, open P1, 80+ days since the
+// 10 Sep 2026 QBR); Kristos Pharma and Sabyn = "OK"; at most two other accounts "At risk" in December 2026.
+EVALUATE
+    SUMMARIZECOLUMNS (
+        accounts[account_name],
+        "Revenue YTD", [Revenue YTD],
+        "Target YTD", [Target YTD],
+        "% of Target", [% of Target],
+        "Weighted Pipeline", [Weighted Pipeline],
+        "Days to Renewal", [Days to Renewal],
+        "Open P1/P2 Cases", [Open P1/P2 Cases],
+        "Days Since Exec Meeting", [Days Since Exec Meeting],
+        "At-Risk Renewal", [At-Risk Renewal]
+    )
+    ORDER BY accounts[account_name]

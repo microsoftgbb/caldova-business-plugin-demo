@@ -1,191 +1,192 @@
-# Fabric + Foundry IQ template
+# Caldova Sales: Microsoft IQ business plugin demo
 
-A starter for independent **Fabric + Foundry IQ** projects: Terraform infrastructure, Git-versioned Fabric items, two Microsoft Foundry prompt agents (one with native IQ tools, one without), a Node.js web app on Azure Container Apps that asks them as the signed-in user, and guided Copilot deployment. Derived projects add their scenario workflow; they do not redesign this shell.
+Demo assets for a customer demo of **Microsoft IQ business plugins**, built around one cross-industry story: a sales **customer meeting briefing**. Daniella Booker (Director, Key Accounts) asks *"I have a meeting with Annterra Pharma next week. Help me prepare."* in Microsoft Copilot and in the GitHub Copilot app/CLI, and the curated business plugin *Caldova Sales* answers from the company's own skills, documents, mail, meetings, data and knowledge.
 
-> [!IMPORTANT]
-> This template is provided as is, without warranty or support, and you use it at your own risk.
-> Deploying it creates billable Azure and Fabric resources, registers Entra applications and uses
-> preview features. Read the [disclaimer](#disclaimer) before you deploy.
+Everything runs in the fictional **Caldova** demo tenant, and all companies, people and figures are fictional.
 
-Fabric bootstrap uses native APIs by default: **no GitHub PAT required**.
-Set `fabric_git_enabled = true` to opt into Fabric GitHub synchronization.
+> **[`CANON.md`](CANON.md) is the single source of truth.** Every name, number, date, file name, site and rule in this repo must match it. Change the canon first, then the content.
 
-## What gets created
+## Folder layout
 
-- **Azure:** resource group, Fabric capacity, container registry, Log Analytics and Application Insights (Entra ID only, no ingestion key), and a Container Apps environment with the web app.
-- **Identity/access:** Entra deployment app/service principal, delegated scopes, authorized clients, the web app's single-page sign-in registration, the Work IQ registration only with Work IQ, managed identities and role assignments.
-- **Fabric:** DEV/TEST workspaces and DEV-to-TEST deployment pipeline; GitHub credentials connection only with Git synchronization enabled.
-- **DEV items:** `Scenario` lakehouse, `ScenarioOntology`, `SeedScenario`, `BindScenario` and `Bootstrap` deployment plan.
-- **Seed data:** `dbo.demo_sites` (2 rows), `dbo.demo_assets` (3 rows) and `Files/documents/starter.txt`.
-- **Foundry:** account, project, `agent`/`chat`/`embedding` model deployments, and Search, knowledge-base, public-context, Fabric IQ, Application Insights and, only with Work IQ, Work IQ connections.
-- **Search:** service, one indexed OneLake source per knowledge folder with its generated ingestion assets, the agents' knowledge base, a check-only knowledge base with the live ontology source, and the Web IQ public-context source and knowledge base.
-- **Web IQ:** global G3 account; portal AppID/key setup is manual.
-- **Prompt agents:** `<project>-with-iq`, with the Fabric IQ, Foundry IQ, Web IQ and, opt-in, Work IQ mail tools, and `<project>-without-iq`, with none, published by the deployment runner.
-- **Web app:** the React page and its Node server in one container, at a public HTTPS URL.
-- **Tracing:** one Application Insights operation per question, from the web app's server through the agent run to each tool call; Foundry's message content goes only to a protected table the deployer can read.
-
-## What is where
-
-| Path | Contains |
-| --- | --- |
-| [`infra/`](infra/) | Terraform: Entra, Fabric, Foundry, Search, Web IQ, optional Work IQ, knowledge registration, the agents' connections and the app's hosting. |
-| [`workspace/`](workspace/) | Fabric items: lakehouse, seed and bind notebooks, ontology and bootstrap plan. |
-| [`agents/`](agents/README.md) | The two Foundry prompt agent variants: shared `agent.json` and `instructions.md`, and the with-IQ variant's `tools/`. |
-| [`app/`](app/README.md) | The Container Apps web app: the React page, the Node server that verifies each user's token and asks the agents, and its image. |
-| `scenario/` | Added by your project: data contracts, documents, workflow rules and evaluations ([contract](docs/scenario-authoring.md)). |
-| [`cicd/`](cicd/README.md) | Native Fabric bootstrap and promotion. |
-| [`docs/`](docs/getting-started.md) | Guides, starting with getting started. |
-| [`.github/skills/`](.github/skills/) | Copilot skills that run each workflow. |
-
-The devcontainer includes the [official Azure/Foundry IQ, Work IQ/M365 Agents
-Toolkit and Fabric/Fabric IQ Copilot packages](docs/copilot-tooling.md).
-Installation does not sign in, grant consent or enable optional runtime integrations.
-
-**Before deployment:** complete the [manual preparation checklist](preparation.md)
-for permissions, tenant settings, licenses, sign-ins and approvals.
-[Web IQ runtime details](docs/runtime-integration.md#web-iq) cover the account,
-public-search probe and the agents' public-context tool.
-
-## Platform at a glance
-
-[![Platform overview showing authoring, Fabric, Azure resources with Web IQ, and the two Foundry prompt agents with their Container Apps web app, with separate document, public-context, live-fact and optional Work IQ mail routes.](docs/diagrams/platform-architecture.svg)](docs/diagrams/platform-architecture.svg)
-
-[Components and ownership](docs/architecture.md) | [All diagrams and editable sources](docs/diagrams/README.md)
-
-The app reaches DEV through the [prompt agent route](docs/runtime-integration.md):
-browser sign-in -> the Container App's server, which verifies the user's token ->
-a Foundry prompt agent -> the Fabric IQ ontology and, opt-in, Work IQ mail as the
-signed-in user, and the Foundry IQ documents and Web IQ public context as the project.
-
-Explore the focused views: [agent runtime and identity](docs/runtime-integration.md#runtime-at-a-glance),
-[indexed vs. live knowledge](docs/ontology-knowledge.md#two-retrieval-paths),
-and [Fabric bootstrap and promotion](cicd/README.md).
-
-For domain changes, follow the [scenario authoring contract](docs/scenario-authoring.md):
-one discoverable layout, complete native artifact inventories and fixed
-seed/bind/publish/readiness steps. Derived projects supply the scenario rather
-than redesigning the platform.
-
-## Get started
-
-1. Select **Use this template** to create your own repository; it can be private. Don't fork this repository for a project: forks of a public repository are public, and they inherit the template setting, so the deployment runner refuses to deploy from them.
-2. Open its **Codespace** for the prepared toolchain, or follow [developer setup](docs/development.md) for a local environment.
-3. Tell Copilot **"Deploy the platform"**. When using Copilot App with Codespaces, name the Codespace to keep deployment in that checkout and state. It finishes with both agents published and the web app running at its Container Apps URL. To deploy without Copilot, run the same [deterministic runner](docs/development.md#deploy-deterministically) yourself: `python3 .github/skills/deploy-platform/scripts/deploy.py up`. It stops to ask for any missing choice, such as the subscription.
-
-Review [prerequisites and manual steps](docs/getting-started.md) before deploying. You choose the target, complete every sign-in once at the start and approve the plans. The runner assumes you are an administrator, grants consent as you, and names a specific grant only if an API refuses. For **configuration only**, use **/initialize-project**.
-
-Optional inputs, such as `work_iq_enabled`, `knowledge_folders`, `agent_model`
-and `app`, are listed under [configuration keys](docs/getting-started.md#configuration-keys).
-
-Use one explicit region by default. `location` is also the Foundry and app region,
-so it must offer Foundry with the agent, chat and embedding models, Azure Container
-Apps and Container Registry. Check Fabric CU quota first; the default
-serverless Search tier is offered in fewer regions than dedicated tiers, which
-also have new-service capacity limits. Approved `fabric_location` /
-`search_location` overrides can retain working Foundry resources when a service
-is unavailable in that region.
-
-[![Ten stages from a derived repository through verified DEV readiness to publishing the Foundry prompt agents and building and deploying the Container Apps web app, with explicit approvals: four saved-plan approvals, and separate approvals to publish the agents and build the image.](docs/diagrams/deployment-flow.svg)](docs/diagrams/deployment-flow.svg)
-
-[Deployment stages and approval gates](docs/deployment-flow.md) | [Single-prompt setup](docs/development.md#deploy-from-one-prompt)
-
-## Delete the environment
-
-From the original derived checkout, with its tfvars, backend and deployment receipts:
-
-```sh
-python3 .github/skills/deploy-platform/scripts/deploy.py down --non-interactive
+```
+playbooks-demo/
+├─ HANDOFF.md                  current status, tenant inventory and next steps (start here on a new machine)
+├─ CANON.md                    scenario canon: people, accounts, rules, sites, mail, meetings
+├─ README.md                   this runbook
+├─ internal/                   plan and agent brief (internal, private details); source guides and preview skill stay out of git
+├─ .env.example                credential/settings template (copy to .env; .env is gitignored)
+├─ requirements.txt            python-docx, python-pptx, openpyxl, msal, requests (+ tzdata on Windows)
+├─ content/
+│  ├─ sharepoint/<site>/       sources for the SharePoint files: *.docx.md, *.pptx.md, *.xlsx/ (CANON §8, §11)
+│  ├─ mail/                    threads.json (CANON §7) and events.json (CANON §6)
+│  ├─ foundry-iq/              Foundry IQ knowledge-base documents (CANON §10)
+│  └─ web-iq.md                public market-context pages for Web IQ
+├─ data/                       synthetic commercial data: generate.py, check_anchors.py, csv/, model/ (CANON §9)
+├─ skills/<name>/SKILL.md      master copies of the five plugin skills (uploaded skills can't be downloaded)
+├─ plugin/spec.md              click-by-click curation spec for the "Caldova Sales" plugin
+├─ scripts/
+│  ├─ build_office.py          content/sharepoint -> build/office (.docx, .pptx, .xlsx)
+│  ├─ setup_seeding_app.sh     Entra app registration for Graph seeding -> .env (bash)
+│  ├─ setup_seeding_app.ps1    the same in PowerShell 7, for Windows
+│  ├─ qa_consistency.py        restricted-figure, persona and fact checks across the content
+│  ├─ docx2md.py               converts a .docx to Markdown (used for the internal source guides)
+│  ├─ seed_config.json         the five Microsoft 365 groups/sites, owners and members (CANON §8)
+│  ├─ seed_m365.py             groups, files, mail, events, verify (Microsoft Graph, app-only)
+│  ├─ reset_demo.py            moves the "next week" meetings before each demo
+│  ├─ load_fabric.py           Fabric workspace, lakehouse, Delta tables and semantic model
+│  └─ create_kb.py             Foundry IQ knowledge base caldova-sales-knowledge
+├─ build/office/<site>/        generated Office files (gitignored)
+└─ docs/, deck/                prompts.md (test prompts and expected facts); demo script, runbook and slides to come
 ```
 
-Review the saved destroy plan, then approve the reported hash and native deletions:
+## Prerequisites
 
-```sh
-python3 .github/skills/deploy-platform/scripts/deploy.py down --non-interactive \
-  --allow-delete --approve "destroy=<sha256-prefix>" --approve purge-foundry
+- **Azure CLI signed in to the Caldova tenant**, as an administrator who can grant admin consent (Global Administrator or Privileged Role Administrator):
+  ```bash
+  az login --tenant <caldova-tenant-id> --allow-no-subscriptions
+  az account show --query "{tenant:tenantId, user:user.name}"   # check before every scripted step
+  ```
+  `load_fabric.py` and `create_kb.py` also need the subscription that holds `<resource-group>` and the Fabric capacity `<fabric-capacity>`, which must be **running**. A principal outside the Caldova directory (likely subscription cost governance) suspends that capacity every night at about 23:36 UTC, so resume it first: `az resource invoke-action --action resume --ids $(az resource show -g <resource-group> -n <fabric-capacity> --resource-type Microsoft.Fabric/capacities --query id -o tsv)`. Fabric can report it as inactive for a minute after Azure shows it running.
+- **Python virtual environment** with the packages in `requirements.txt`. Run every script with `.venv/bin/python`:
+  ```bash
+  python3 -m venv .venv && .venv/bin/pip install -r requirements.txt   # only if .venv doesn't exist yet
+  ```
+- **PowerShell 7** for the GitHub Copilot preview skill (`workiq-preview-1`), which the GitHub Copilot app and CLI use with the Work IQ MCP server:
+  ```bash
+  brew install --cask powershell && pwsh --version
+  ```
+  The skill calls `pwsh` by name. The preview cask (`powershell@preview`) installs `pwsh-preview` instead, so link it once: `ln -s /usr/local/microsoft/powershell/7-preview/pwsh ~/.local/bin/pwsh`.
+
+### On Windows
+
+The scripts run on Windows too. Differences from the commands in this README:
+- Run Python as `.venv\Scripts\python` instead of `.venv/bin/python`, and create the venv with `py -3.13 -m venv .venv`.
+- Set Python's UTF-8 mode once: `$env:PYTHONUTF8 = 1; setx PYTHONUTF8 1` (then restart the GitHub Copilot app so it inherits it).
+- Create the seeding app or a new secret with `pwsh scripts\setup_seeding_app.ps1 -ConfirmTenant <caldova-tenant-id>`. Add `-DryRun` for a read-only check. Don't run the bash version in Git Bash: `az` output there carries CR characters.
+- Install PowerShell 7 with `winget install --id Microsoft.PowerShell`. The preview skill finds `pwsh` on PATH.
+- Keep the working copy outside OneDrive, so `.venv/` and `build/` don't sync.
+
+[`HANDOFF.md`](HANDOFF.md) §5–§6 has the full Windows and GitHub Copilot app setup.
+
+Every script is idempotent (safe to re-run). The Python scripts that change the tenant or Azure (`seed_m365.py`, `reset_demo.py`, `load_fabric.py`, `create_kb.py`) have a `--dry-run` that needs no network access or credentials. The setup scripts ask you to confirm the tenant instead, or take it as an argument.
+
+## End-to-end runbook
+
+Run from the project root, in this order. Seed Microsoft 365 a day before curating the plugin, so search has time to index the files, mail and meetings.
+
+### 1. Generate and check the commercial data
+
+```bash
+.venv/bin/python data/generate.py
+.venv/bin/python data/check_anchors.py      # every CANON §4 anchor and the at-risk rule must pass
 ```
 
-One reviewed Terraform destroy plan deletes every Terraform resource, including the
-container app, its registry and sign-in registration, the Foundry project with both
-agents, Application Insights and the Search ingestion assets; the runner then purges
-the Foundry account. **Both Fabric workspaces and all their contents are deleted.**
-`--yes` cannot approve teardown. Rerun `down` to resume.
+### 2. Build the SharePoint Office files
 
-Remaining cleanup:
+```bash
+.venv/bin/python scripts/build_office.py --src content/sharepoint --out build/office --clean
+```
 
-- **Fabric tenant admin:** permanently delete the retained DEV/TEST workspaces; [retention still applies](https://learn.microsoft.com/en-us/fabric/admin/workspace-retention).
-- **Microsoft Entra:** deleted app registrations stay under **Deleted applications** for 30 days; restore or permanently delete them there.
-- **Web IQ portal:** revoke keys and remove the AppID/profile.
-- **Preserved:** GitHub repository, local files/state, backend storage, tenant settings, licenses and external source data.
+Converts each `*.docx.md` to Word, each `*.pptx.md` to a 16:9 PowerPoint deck (speaker notes after `Notes:`), and each `*.xlsx/` folder of `NN-Sheet Name.csv` files to an Excel workbook, following CANON §11. It prints every file it builds plus any convention warnings with line numbers; add `--strict` to fail on warnings. `--clean` first removes Office files left over from earlier builds, so renamed documents aren't uploaded twice.
 
-[Teardown details](docs/development.md#delete-the-environment)
+### 3. Create the Graph seeding app
 
-## Scope and boundaries
+```bash
+bash scripts/setup_seeding_app.sh
+# without an interactive terminal, pin the tenant instead of answering the prompt:
+# bash scripts/setup_seeding_app.sh --confirm-tenant <caldova-tenant-id>
+# Windows: pwsh scripts\setup_seeding_app.ps1 -ConfirmTenant <caldova-tenant-id>   (-DryRun: read-only check)
+```
 
-- **Development baseline:** billable resources, authenticated public endpoints (including the web app), and preview ontology, deployment-plan, Foundry IQ, Fabric IQ tool and Web IQ features.
-- **Separate next steps:** TEST starts empty; [native promotion](cicd/README.md) is a separate workflow. PROD, production ingestion, the scenario workflow, granting other users access, and hardening such as private networking belong to your derived project.
-- **Runtime identity:** live ontology retrieval needs an end-user token; managed identity alone is insufficient. The with-IQ agent's Fabric IQ tool, and its optional Work IQ mail tool, run as the signed-in user; its Foundry IQ and Web IQ tools read their knowledge bases with the project's managed identity. See [runtime authentication](docs/ontology-knowledge.md#supply-the-end-users-identity-at-query-time) and the [access model](docs/runtime-integration.md#access-model).
-- **Work IQ is opt-in:** `work_iq_enabled = false` by default. It needs a mailbox per user, a Copilot Credits spending policy that covers the Work IQ API, administrator consent and each user's one-time consent; see [Work IQ](docs/getting-started.md#work-iq). Without such a tenant it stays unverified.
+Asks you to confirm the signed-in tenant, then creates or reuses the app registration **Caldova Demo Seeder** with Microsoft Graph application permissions (Group.ReadWrite.All, Sites.ReadWrite.All, Files.ReadWrite.All, Mail.ReadWrite, Mail.Send, Calendars.ReadWrite, User.Read.All), grants admin consent, and writes `TENANT_ID`, `CLIENT_ID` and a 30-day `CLIENT_SECRET` to `.env` (mode 600; the secret is never printed). It ends by printing the `az ad app delete` cleanup command. These permissions cover every mailbox and site in the tenant. `reset_demo.py` uses the app to move the meetings before each demo, so keep it through demo week, then delete it.
 
-## Contributing
+### 4. Seed Microsoft 365 (Work IQ sources)
 
-This project welcomes contributions and suggestions through pull requests from forks; start with
-[CONTRIBUTING.md](CONTRIBUTING.md). Most contributions require you to agree to a Contributor License
-Agreement (CLA) declaring that you have the right to, and actually do, grant us the rights to use
-your contribution. For details, visit [Contributor License Agreements](https://cla.opensource.microsoft.com).
+```bash
+.venv/bin/python scripts/seed_m365.py --dry-run all   # optional: print every planned Graph call
+.venv/bin/python scripts/seed_m365.py groups          # then wait: it polls until each site exists
+.venv/bin/python scripts/seed_m365.py files
+.venv/bin/python scripts/seed_m365.py mail
+.venv/bin/python scripts/seed_m365.py events
+.venv/bin/python scripts/seed_m365.py verify
+```
 
-This project has adopted the [Microsoft Open Source Code of Conduct](https://opensource.microsoft.com/codeofconduct/).
-For more information see the [Code of Conduct FAQ](https://opensource.microsoft.com/codeofconduct/faq/) or
-contact [opencode@microsoft.com](mailto:opencode@microsoft.com) with any additional questions or comments.
-Report security issues as described in [SECURITY.md](SECURITY.md); for help, see [SUPPORT.md](SUPPORT.md).
+| Step | What it does |
+|---|---|
+| `groups` | Creates or reuses the five private Microsoft 365 groups from `scripts/seed_config.json` (Caldova Sales Hub, KA - Annterra Pharma, KA - Kristos Pharma, KA - Sabyn, Caldova Deal Desk) with their owners and members, then waits (up to `--wait-minutes`, default 15) until each group's SharePoint document library exists. Site provisioning can take several minutes; if it times out, run `groups` again later. Users are resolved by exact display name (CANON §2). `--prune` removes owners and members who aren't in the config. |
+| `files` | Uploads `build/office/<folder>/*` to the root of each group's document library, overwriting existing files. Fails with a clear message if `build/office` is missing (run step 2). |
+| `mail` | Sends the CANON §7 threads from `content/mail/threads.json` in order: the first message with `sendMail`, then each reply as a real reply-all from the replier's mailbox once the message has arrived (Karin Blair is added as cc on Daisy Phillips's reply). Threads that already exist are skipped, so a re-run resumes where it stopped. Messages carry real send dates. |
+| `events` | Creates the CANON §6 meetings as their organizers, with attendees, location and Teams links. The Q3 QBR and the Sabyn review keep their fixed dates; the Q4 QBR, internal prep and Kristos planning go to **next week** (Tuesday 10:00, Monday 15:00, Thursday 14:00, Europe/Stockholm). An existing meeting with the same subject is moved instead of duplicated. |
+| `verify` | Prints each group's owners and members (and flags unexpected ones), file counts against CANON §8, the mail threads and replies found, and the meetings found. |
 
-Maintainers follow [AGENTS.md](AGENTS.md) and keep **Template repository** enabled in GitHub
-**Settings > General**.
+Useful options: `--only ka-annterra-pharma,annterra-q4-qbr` limits a run to some sites, threads or meetings; `--date YYYY-MM-DD` places relative meetings as if it were that day; `seed_m365.py COMMAND --help` lists the rest. The demo relies on two access gaps that the config encodes: **Daniella Booker isn't in Caldova Deal Desk**, and **Kian Lambert isn't in KA - Annterra Pharma**.
 
-## Disclaimer
+### 5. Load the Fabric IQ data
 
-This template is a sample for development and evaluation. It is not supported under any Microsoft
-standard support program or service, and it is provided AS IS without warranty of any kind.
-Microsoft further disclaims all implied warranties including, without limitation, any implied
-warranties of merchantability or of fitness for a particular purpose. The entire risk arising out
-of the use or performance of the template and its documentation remains with you. In no event
-shall Microsoft, its authors, or anyone else involved in the creation, production, or delivery of
-the template be liable for any damages whatsoever (including, without limitation, damages for loss
-of business profits, business interruption, loss of business information, or other pecuniary loss)
-arising out of the use of or inability to use the template or its documentation, even if Microsoft
-has been advised of the possibility of such damages.
+```bash
+.venv/bin/python scripts/load_fabric.py --dry-run
+.venv/bin/python scripts/load_fabric.py --semantic-model \
+  --grant "Cassandra Dunn,David Power,Daniella Booker,Kian Lambert,Serena Ribeiro" --build-permission
+```
 
-You use the template at your own risk. In particular, you are responsible for:
+Creates or reuses the workspace **Caldova Sales Data** on capacity `<fabric-capacity>` and the lakehouse **CaldovaCommercial**, uploads `data/csv/*.csv` and loads them as Delta tables. `--semantic-model` creates the **Caldova Commercial** semantic model from `data/model/tmdl`; if that deployment fails, `--model-source tables` creates a tables-only model instead, and you add the relationships and paste `data/model/measures.dax` in the web UI. `--grant` adds the personas who use the model (curators, sellers and RevOps) as workspace Viewers, and `--build-permission` also gives them Read and Build on the model. See `--help` for the other options.
 
-- **Costs:** deployment creates billable Azure and Fabric resources, such as Fabric capacity,
-  Azure AI Search, Foundry models, Container Apps, the container registry, Application Insights,
-  Web IQ and, when enabled, Work IQ's Copilot Credits, that can incur charges until you
-  [delete the environment](#delete-the-environment). Check pricing and quota first.
-- **Preview features:** Fabric ontology, deployment plans, Foundry IQ, the Fabric IQ agent tool,
-  serverless Search and Web IQ are previews. They are subject to the
-  [Supplemental Terms of Use for Microsoft Azure Previews](https://azure.microsoft.com/support/legal/preview-supplemental-terms/)
-  and their own terms, and may change or stop working without notice.
-- **Your tenant and data:** deployment registers Entra applications, needs administrator consent,
-  assigns roles and processes the data you add. Review every plan and permission before you
-  approve it, and follow your organization's policies and applicable law.
-- **Security and production use:** this is a development baseline with authenticated public
-  endpoints, not a hardened production system. Complete your own security, privacy, compliance
-  and Responsible AI reviews before any production use.
-- **AI output and automation:** AI models and agents, including Copilot, can produce inaccurate or
-  inappropriate output, and Copilot can run deployment commands for you. Check their output and
-  every plan before you approve it.
-- **Third-party components:** the tools, packages, plugins and services that the template
-  installs or calls have their own licenses, terms and privacy statements, and some collect
-  usage data.
+### 6. Create the Foundry IQ knowledge base
 
-## License
+1. **Preview:** `.venv/bin/python scripts/create_kb.py --dry-run` prints every planned call and payload.
+2. **Create:** `.venv/bin/python scripts/create_kb.py` creates or updates the index, the knowledge source and the knowledge base.
+3. **Test:** `.venv/bin/python scripts/create_kb.py --verify` runs a test retrieval as you.
+4. **Grant:** `.venv/bin/python scripts/create_kb.py --print-grants` prints the `az role assignment create` commands that let the personas query the knowledge base as themselves. Run its output as an **Owner** (or User Access Administrator) of the search service.
+5. **Check each persona:** wait about 10 minutes for the role assignments to apply. Then each persona signs in with `az login` as themselves and runs `.venv/bin/python scripts/create_kb.py --verify`.
 
-This project is licensed under the [MIT License](LICENSE). Third-party icons in the architecture
-diagrams have their own terms; see [docs/diagrams/LICENSE](docs/diagrams/LICENSE).
+The script builds `caldova-sales-knowledge` on `<search-service>` from `content/foundry-iq/*.md`, reusing the model deployments in `<ai-services-account>`. The defaults match CANON §10; override them with flags or the optional `AZURE_*` and `FOUNDRY_IQ_KB_NAME` settings in `.env` (see `.env.example`).
 
-## Trademarks
+> The knowledge base is demoed in **GitHub Copilot**, because Microsoft Copilot doesn't answer from Foundry IQ knowledge bases yet.
 
-This project may contain trademarks or logos for projects, products, or services. Authorized use of Microsoft
-trademarks or logos is subject to and must follow
-[Microsoft's Trademark & Brand Guidelines](https://www.microsoft.com/legal/intellectualproperty/trademarks/usage/general).
-Use of Microsoft trademarks or logos in modified versions of this project must not cause confusion or imply Microsoft sponsorship.
-Any use of third-party trademarks or logos are subject to those third-party's policies.
+### 7. Curate the business plugin
+
+Follow [`plugin/spec.md`](plugin/spec.md) in the Microsoft IQ portal (https://app.iq.microsoft.com/), signed in as a curator (Cassandra Dunn): header, groups and items, the account and Deal desk sections, access, sensitivity label, endorsement, and activation for each persona. Upload the skills from `skills/`, which hold the master copies. Plugins can't be created as code, so this step is manual; finish with the spec's verify list.
+
+### 8. Before each demo
+
+```bash
+.venv/bin/python scripts/reset_demo.py --dry-run
+.venv/bin/python scripts/reset_demo.py
+```
+
+Moves the relative meetings (Q4 QBR Tuesday 10:00–11:30, internal prep Monday 15:00–15:45, Kristos planning Thursday 14:00–15:00) to **next week**, counted from today in Europe/Stockholm, by updating each organizer's meeting; attendees receive the update. `--date YYYY-MM-DD` plans from another day and `--week-offset N` picks another week. If a meeting is missing, run `seed_m365.py events`. Then warm up each surface with the hero prompt, because the first answer after activation is slow.
+
+The seeding secret expires 30 days after step 3. Re-run `scripts/setup_seeding_app.sh` to get a new one; it reuses the existing app.
+
+## Cleanup
+
+1. **Delete the Microsoft 365 groups.** This also deletes their SharePoint sites and files; deleted groups stay restorable for 30 days.
+   ```bash
+   for nick in sales-hub ka-annterra-pharma ka-kristos-pharma ka-sabyn deal-desk; do
+     id="$(az ad group list --filter "mailNickname eq '$nick'" --query '[0].id' -o tsv)"
+     [ -n "$id" ] && az ad group delete --group "$id" && echo "deleted $nick"
+   done
+   ```
+   Seeded mail and meetings live in the personas' own mailboxes; delete them in Outlook if needed.
+2. **Delete the seeding app registration** (removes its secret and permissions), then remove `TENANT_ID`, `CLIENT_ID` and `CLIENT_SECRET` from `.env`:
+   ```bash
+   az ad app delete --id "$(grep '^CLIENT_ID=' .env | cut -d= -f2)"
+   ```
+3. **Optionally delete the Fabric workspace** *Caldova Sales Data* (lakehouse and semantic model). In the Fabric portal: workspace settings → *Remove this workspace*. Or:
+   ```bash
+   ws="$(az rest --method get --resource https://api.fabric.microsoft.com \
+     --url https://api.fabric.microsoft.com/v1/workspaces \
+     --query "value[?displayName=='Caldova Sales Data'].id | [0]" -o tsv)"
+   az rest --method delete --resource https://api.fabric.microsoft.com --url "https://api.fabric.microsoft.com/v1/workspaces/$ws"
+   ```
+   This doesn't touch the shared capacity or the plugin, which lives in the *Microsoft IQ workspace*. During demo week, deactivate plugin items rather than deleting them.
+4. **Optionally delete the Foundry IQ objects** (`caldova-sales-knowledge` and its knowledge source and index) on `<search-service>` in the Azure portal.
+
+## Notes and troubleshooting
+
+- **Time zone.** Meeting times are computed in Europe/Stockholm (`TIMEZONE` in `.env`). Graph receives the equivalent Windows zone, `W. Europe Standard Time`, because its calendar API doesn't list the IANA name `Europe/Stockholm`.
+- **403 Authorization_RequestDenied** from `seed_m365.py`: admin consent is missing or still replicating. Re-run `scripts/setup_seeding_app.sh`, wait a minute and retry.
+- **"site isn't ready"** from `files`: SharePoint is still provisioning the group's site. Run `seed_m365.py groups` again; it waits for the library.
+- **Mail timeout**: a reply waits up to `--mail-timeout` seconds (default 300) for the previous message to arrive. Re-run `mail`; sent messages are skipped and the thread resumes.
+- **Throttling**: Graph 429/503 responses are retried after the `Retry-After` interval.
+- **Secrets**: credentials only come from `.env` or environment variables. `.env` is gitignored; never commit it or paste the secret anywhere.

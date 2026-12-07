@@ -1,0 +1,86 @@
+{
+  "timezone": "Europe/Stockholm",
+  "events": [
+    {
+      "key": "annterra-q3-qbr",
+      "subject": "Annterra Pharma × Caldova — Q3 2026 QBR",
+      "organizer": "Aisha West",
+      "attendees": [
+        "Daniella Booker",
+        "Cassandra Dunn",
+        "Karin Blair"
+      ],
+      "start": "2026-09-10T10:00:00",
+      "end": "2026-09-10T11:30:00",
+      "location": "Annterra HQ, Rotterdam + Microsoft Teams",
+      "isOnlineMeeting": false,
+      "bodyHtml": "<p>Hi all,</p><p>Here's the agenda for our Q3 2026 quarterly business review. Lena Moreau and Pieter Vos will join me from Annterra. We'll meet at our Rotterdam office, with Microsoft Teams for anyone joining remotely.</p><p><strong>Agenda</strong></p><ol><li>Q3 2026 performance vs target</li><li>Delivery performance (OTIF)</li><li>Ostravir launch update</li><li>Renewal timeline: Schedule A</li><li>Joint actions and next QBR</li></ol><p>Note for the Caldova team: the QBR deck, <em>Annterra Pharma - Q3 2026 QBR</em>, is in the KA - Annterra Pharma site.</p><p>Kind regards,<br>Aisha West<br>Sales Manager<br>Annterra Pharma</p>"
+    },
+    {
+      "key": "annterra-q4-qbr",
+      "subject": "Annterra Pharma × Caldova — Q4 2026 QBR",
+      "organizer": "Aisha West",
+      "attendees": [
+        "Daniella Booker",
+        "Cassandra Dunn",
+        "Karin Blair"
+      ],
+      "relative": {
+        "weekOffset": 1,
+        "weekday": "Tuesday",
+        "start": "10:00",
+        "durationMinutes": 90
+      },
+      "location": "Microsoft Teams",
+      "isOnlineMeeting": true,
+      "bodyHtml": "<p>Hi all,</p><p>Here's the agenda for our Q4 2026 quarterly business review.</p><p><strong>Agenda</strong></p><ol><li>Renewal 2027–2029 and pricing</li><li>Delivery performance and service credits</li><li>Ostravir Benelux expansion</li><li>2027 forecast</li></ol><p>I'll confirm who joins from Annterra for the renewal item. Please send me any other topics before the meeting.</p><p>Kind regards,<br>Aisha West<br>Sales Manager<br>Annterra Pharma</p>"
+    },
+    {
+      "key": "annterra-prep",
+      "subject": "Annterra QBR — internal prep",
+      "organizer": "Daniella Booker",
+      "attendees": [
+        "Cassandra Dunn"
+      ],
+      "relative": {
+        "weekOffset": 1,
+        "weekday": "Monday",
+        "start": "15:00",
+        "durationMinutes": 45
+      },
+      "location": "Microsoft Teams",
+      "isOnlineMeeting": true,
+      "bodyHtml": "<p>Hi Cassandra,</p><p>Our internal prep for tomorrow's Annterra Q4 QBR. I'll share the brief beforehand.</p><p><strong>Agenda</strong></p><ol><li>Walk through the brief: performance, renewal and risks</li><li>Our renewal position and what we can put on the table</li><li>Service-credit claim CS-10482</li><li>Re-engaging Lena Moreau</li><li>Who covers what in the QBR</li></ol><p>Thanks,<br>Daniella Booker<br>Director, Key Accounts<br>Caldova</p>"
+    },
+    {
+      "key": "kristos-2027",
+      "subject": "Kristos Pharma × Caldova — 2027 planning",
+      "organizer": "Kian Lambert",
+      "attendees": [
+        "Kim Ralls"
+      ],
+      "relative": {
+        "weekOffset": 1,
+        "weekday": "Thursday",
+        "start": "14:00",
+        "durationMinutes": 60
+      },
+      "location": "Microsoft Teams",
+      "isOnlineMeeting": true,
+      "bodyHtml": "<p>Hi Kim,</p><p>Here's the agenda for our 2027 planning session.</p><p><strong>Agenda</strong></p><ol><li>2026 review: performance and delivery</li><li>2027 forecast (Caldenza +6%) and phasing by country</li><li>Lombardy hospital tender: tender dossier and supply-guarantee letter (due 15 January 2027)</li><li>Next steps</li></ol><p>Best regards,<br>Kian Lambert<br>Senior Director, Field Sales<br>Caldova</p>"
+    },
+    {
+      "key": "sabyn-review",
+      "subject": "Sabyn × Caldova — partnership review",
+      "organizer": "Kian Lambert",
+      "attendees": [
+        "Ed Banti"
+      ],
+      "start": "2027-01-20T10:00:00",
+      "end": "2027-01-20T11:30:00",
+      "location": "Microsoft Teams",
+      "isOnlineMeeting": true,
+      "bodyHtml": "<p>Hi Ed,</p><p>Here's the agenda for our partnership review under SBN-CPA-2026-01.</p><p><strong>Agenda</strong></p><ol><li>Ostravir performance June–December vs plan, by country</li><li>2027 Ostravir plan for Poland and Czechia</li><li>Partnership governance and the next review date</li></ol><p>Best regards,<br>Kian Lambert<br>Senior Director, Field Sales<br>Caldova</p>"
+    }
+  ]
+}

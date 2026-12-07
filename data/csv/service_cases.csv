@@ -1,0 +1,41 @@
+case_id,account_id,opened_date,closed_date,priority,status,category,subject,owner,amount_claimed_eur
+CS-10124,A-1007,2025-02-05,2025-02-12,P1,Closed,Delivery,Missed delivery window for Paris tender lot,Karin Blair,
+CS-10143,A-1001,2025-03-11,2025-03-14,P3,Closed,Documentation,Certificates of analysis for Q1 Caldenza batches,Daisy Phillips,
+CS-10166,A-1011,2025-04-22,2025-05-06,P2,Closed,Delivery,Temperature logger data missing for two Caldenza pallets,Karin Blair,
+CS-10181,A-1021,2025-05-20,2025-05-23,P4,Closed,Ordering,New ship-to address set-up,Daisy Phillips,
+CS-10189,A-1004,2025-06-03,2025-06-10,P3,Closed,Inventory,VMI stock report mismatch at one regional warehouse,Karin Blair,
+CS-10215,A-1014,2025-07-21,2025-07-25,P4,Closed,Ordering,Portal access for new procurement user,Daisy Phillips,
+CS-10228,A-1018,2025-08-12,2025-08-19,P3,Closed,Ordering,Order confirmation delays,Daisy Phillips,
+CS-10247,A-1006,2025-09-17,2025-09-24,P3,Closed,Returns,Return authorization for damaged outer cartons,Karin Blair,6240
+CS-10258,A-1012,2025-10-07,2025-10-15,P3,Closed,Documentation,Batch certificates for tender audit,Daisy Phillips,
+CS-10274,A-1009,2025-11-04,2025-11-12,P2,Closed,Delivery,Short shipment on two Caldenza orders,Karin Blair,
+CS-10289,A-1016,2025-12-02,2025-12-09,P3,Closed,Delivery,Customs documents missing on two shipments,Karin Blair,
+CS-10312,A-1022,2026-01-13,2026-01-22,P2,Closed,Delivery,Customs clearance delay at Basel (two shipments),Karin Blair,
+CS-10331,A-1013,2026-02-17,2026-02-27,P3,Closed,Billing,Credit note for returned short-dated stock,Daisy Phillips,4800
+CS-10339,A-1011,2026-03-03,2026-03-10,P3,Closed,Billing,FY25 rebate statement query,Charlotte Waltson,
+CS-10351,A-1025,2026-03-24,2026-04-02,P3,Closed,Billing,Price list version query,Charlotte Waltson,
+CS-10362,A-1004,2026-04-14,2026-04-16,P4,Closed,Documentation,Updated product data sheet for formulary file,Daisy Phillips,
+CS-10374,A-1017,2026-05-06,2026-05-08,P4,Closed,Documentation,Supplier registration documents update,Daisy Phillips,
+CS-10378,A-1002,2026-05-12,2026-05-19,P3,Closed,Ordering,EDI order confirmations delayed for Madrid warehouse,Daisy Phillips,
+CS-10394,A-1007,2026-06-10,2026-06-24,P2,Closed,Billing,Tender price not applied on May invoices,Charlotte Waltson,31600
+CS-10401,A-1008,2026-06-23,2026-06-26,P3,Closed,Ordering,Minimum order quantity for smaller clinics,Daisy Phillips,
+CS-10409,A-1005,2026-07-08,2026-07-15,P3,Closed,Ordering,First Ostravir orders from new hospital accounts,Daisy Phillips,
+CS-10412,A-1019,2026-07-14,2026-07-30,P2,Closed,Billing,H1 2026 rebate accrual dispute,Charlotte Waltson,22500
+CS-10420,A-1015,2026-07-29,2026-08-03,P3,Closed,Delivery,Delivery slot change for Dublin pharmacy hub,Karin Blair,
+CS-10428,A-1020,2026-08-11,2026-08-14,P3,Closed,Ordering,Order portal onboarding for six clinics,Daisy Phillips,
+CS-10432,A-1009,2026-08-19,2026-08-21,P4,Closed,Billing,Duplicate invoice copy request,Daisy Phillips,
+CS-10435,A-1023,2026-08-25,2026-08-28,P4,Closed,Ordering,Minimum order value query,Daisy Phillips,
+CS-10443,A-1024,2026-09-08,2026-09-11,P3,Closed,Ordering,Account set-up for two new clinic sites,Daisy Phillips,
+CS-10447,A-1010,2026-09-15,,P3,Open,Ordering,Ostravir order forecast for Q1 2027,Daisy Phillips,
+CS-10455,A-1016,2026-09-30,2026-10-09,P2,Closed,Delivery,Shipment held at customs (commercial invoice missing),Karin Blair,
+CS-10458,A-1022,2026-10-06,2026-10-08,P4,Closed,Billing,Remittance advice mismatch,Daisy Phillips,
+CS-10462,A-1025,2026-10-13,,P3,Open,Delivery,Request for consolidated monthly delivery schedule,Karin Blair,
+CS-10463,A-1006,2026-10-14,2026-10-20,P3,Closed,Ordering,Ostravir orders rejected by wholesaler portal,Daisy Phillips,
+CS-10467,A-1005,2026-10-21,,P3,Open,Billing,Purchase-order reference missing on Ostravir invoices,Daisy Phillips,
+CS-10470,A-1019,2026-10-27,,P3,Open,Billing,Credit limit review holding new orders,Daisy Phillips,
+CS-10473,A-1012,2026-11-02,,P2,Open,Delivery,Repeated late deliveries to Lyon hospital pharmacy,Karin Blair,18900
+CS-10477,A-1014,2026-11-09,,P2,Open,Billing,Q3 invoices billed at superseded tender price,Charlotte Waltson,46300
+CS-10479,A-1011,2026-11-12,,P3,Open,Ordering,EDI price file update for 2027,Daisy Phillips,
+CS-10482,A-1001,2026-11-18,,P1,Open,Delivery,Late Caldenza deliveries Sept–Oct and service credit claim,Daisy Phillips,212000
+CS-10485,A-1007,2026-11-24,,P3,Open,Documentation,Supply-continuity statement for 2027 tender file,Daisy Phillips,
+CS-10486,A-1009,2026-11-26,,P4,Open,Ordering,New delivery point set-up (Leeds),Daisy Phillips,

@@ -1,0 +1,84 @@
+/// Customer contracts (fact), one row per contract, with renewal date and key commercial clauses.
+table contracts
+
+	/// Days from today to the next contract renewal date (uses TODAY()).
+	measure 'Days to Renewal' =
+			VAR _today = TODAY ()
+			VAR _nextRenewal =
+				CALCULATE ( MIN ( contracts[renewal_date] ), contracts[renewal_date] >= _today )
+			RETURN
+				IF ( NOT ISBLANK ( _nextRenewal ), DATEDIFF ( _today, _nextRenewal, DAY ) )
+		formatString: 0
+		displayFolder: Renewals and risk
+
+	/// Contract key, for example ANP-MSA-2024-01.
+	column contract_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: contract_id
+
+	column account_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: account_id
+
+	/// Agreement type.
+	column contract_type
+		dataType: string
+		summarizeBy: none
+		sourceColumn: contract_type
+
+	column start_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: start_date
+
+	/// Renewal date: the date the current term (or volume schedule) expires.
+	column renewal_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: renewal_date
+
+	/// Annual contract value in EUR.
+	column annual_value_eur
+		dataType: int64
+		formatString: \€#,0
+		summarizeBy: sum
+		sourceColumn: annual_value_eur
+
+	/// Prices are fixed until this date (blank = no price protection).
+	column price_protected_until
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: price_protected_until
+
+	/// Annual volume rebate in percent (3.0 = 3%).
+	column rebate_pct
+		dataType: double
+		formatString: 0.0
+		summarizeBy: none
+		sourceColumn: rebate_pct
+
+	/// Annual purchases in EUR needed to earn the rebate.
+	column rebate_threshold_eur
+		dataType: int64
+		formatString: \€#,0
+		summarizeBy: none
+		sourceColumn: rebate_threshold_eur
+
+	/// Contracted monthly on-time-in-full service level in percent.
+	column sla_otif_pct
+		dataType: double
+		formatString: 0.0
+		summarizeBy: none
+		sourceColumn: sla_otif_pct
+
+	partition contracts = entity
+		mode: directLake
+		source
+			entityName: contracts
+			schemaName: dbo
+			expressionSource: DatabaseQuery

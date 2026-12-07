@@ -1,0 +1,53 @@
+/// Caldova products (dimension). Onvexa is in registration: not approved, no price, no launch date.
+table products
+
+	/// Product key: P-CAL (Caldenza), P-OST (Ostravir), P-ONV (Onvexa).
+	column product_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: product_id
+
+	/// Product name.
+	column product_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: product_name
+
+	/// Therapy area.
+	column therapy_area
+		dataType: string
+		summarizeBy: none
+		sourceColumn: therapy_area
+
+	/// Marketed or In registration.
+	column status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: status
+
+	/// Launch date (Caldenza: year only, 2019; Ostravir: June 2026; Onvexa: none).
+	column launch_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: launch_date
+
+	/// Pack description.
+	column pack
+		dataType: string
+		summarizeBy: none
+		sourceColumn: pack
+
+	/// List price in EUR per pack.
+	column list_price_eur
+		dataType: int64
+		formatString: \€#,0
+		summarizeBy: none
+		sourceColumn: list_price_eur
+
+	partition products = entity
+		mode: directLake
+		source
+			entityName: products
+			schemaName: dbo
+			expressionSource: DatabaseQuery

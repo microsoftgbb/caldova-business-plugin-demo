@@ -1,0 +1,70 @@
+{
+  "_comment": "Microsoft 365 group-connected team sites from CANON §8. Names are exact tenant display names (CANON §2). seed_m365.py also adds every owner as a member. Files are uploaded from build/office/<folder>/. Access gaps the demo relies on: Daniella Booker is NOT in deal-desk; Kian Lambert is NOT in ka-annterra-pharma.",
+  "sites": [
+    {
+      "folder": "sales-hub",
+      "displayName": "Caldova Sales Hub",
+      "mailNickname": "sales-hub",
+      "description": "Caldova Sales Hub: the Caldova selling method, the FY27 discount and approval matrix, and shared enablement material for the commercial sales team.",
+      "visibility": "Private",
+      "owners": ["David Power"],
+      "members": ["Cassandra Dunn", "Daniella Booker", "Kian Lambert", "Serena Ribeiro", "Charlotte Waltson"],
+      "expectedFiles": [
+        "Caldova Selling Method.docx",
+        "Discount and Approval Matrix FY27.docx"
+      ]
+    },
+    {
+      "folder": "ka-annterra-pharma",
+      "displayName": "KA - Annterra Pharma",
+      "mailNickname": "ka-annterra-pharma",
+      "description": "Key account site for Annterra Pharma (A-1001): account plan, contract summary and QBR material. Restricted to the Annterra account team.",
+      "visibility": "Private",
+      "owners": ["Daniella Booker"],
+      "members": ["Cassandra Dunn"],
+      "expectedFiles": [
+        "Annterra Pharma - Account Plan FY27.docx",
+        "Annterra Pharma - Q3 2026 QBR.pptx",
+        "Annterra Pharma - Contract Summary ANP-MSA-2024-01.docx",
+        "Annterra Pharma - Q3 2026 QBR Notes.docx"
+      ]
+    },
+    {
+      "folder": "ka-kristos-pharma",
+      "displayName": "KA - Kristos Pharma",
+      "mailNickname": "ka-kristos-pharma",
+      "description": "Key account site for Kristos Pharma (A-1002): account plan and planning material. Restricted to the Kristos account team.",
+      "visibility": "Private",
+      "owners": ["Kian Lambert"],
+      "members": ["Cassandra Dunn"],
+      "expectedFiles": [
+        "Kristos Pharma - Account Plan FY27.docx"
+      ]
+    },
+    {
+      "folder": "ka-sabyn",
+      "displayName": "KA - Sabyn",
+      "mailNickname": "ka-sabyn",
+      "description": "Partner site for Sabyn (A-1003), the Ostravir co-promotion partner for Poland and Czechia. Restricted to the partnership team.",
+      "visibility": "Private",
+      "owners": ["Kian Lambert"],
+      "members": ["Cassandra Dunn"],
+      "expectedFiles": [
+        "Sabyn - Partnership One-Pager.docx"
+      ]
+    },
+    {
+      "folder": "deal-desk",
+      "displayName": "Caldova Deal Desk",
+      "mailNickname": "deal-desk",
+      "description": "Restricted: Deal desk pricing guardrails and review process. Deal desk and Finance only; not shared with sellers.",
+      "visibility": "Private",
+      "owners": ["Charlotte Waltson"],
+      "members": ["Katri Ahokas", "Cassandra Dunn"],
+      "expectedFiles": [
+        "Floor Prices and Margin Guardrails FY27.xlsx",
+        "Deal Desk Review Process.docx"
+      ]
+    }
+  ]
+}

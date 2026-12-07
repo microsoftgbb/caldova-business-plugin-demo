@@ -1,0 +1,119 @@
+{
+  "timezone": "Europe/Stockholm",
+  "threads": [
+    {
+      "key": "annterra-renewal",
+      "subject": "Annterra renewal 2027–2029: pricing expectations",
+      "messages": [
+        {
+          "seq": 1,
+          "from": "Aisha West",
+          "to": [
+            "Daniella Booker"
+          ],
+          "cc": [
+            "Cassandra Dunn"
+          ],
+          "bodyHtml": "<p>Hi Daniella,</p><p>Ahead of our Q4 QBR, I want to give you a clear view of where Annterra stands on the Schedule A renewal for 2027–2029. I've copied Cassandra, as this concerns the renewal.</p><p>Pieter Vos and our procurement team have finished their review of our 2027 supply options. Their expectation is an <strong>8% price reduction on Caldenza from 1 March 2027</strong>. They point to two things: a competing offer we've received from Merrowind Biologics, and the late Caldenza deliveries we had in September and October.</p><p>We value the partnership with Caldova and would prefer to renew with you. But Pieter needs a concrete proposal he can take to our management team. Could you send us your proposal before the QBR, so we can use the meeting to agree the way forward?</p><p>Kind regards,<br>Aisha West<br>Sales Manager<br>Annterra Pharma</p>"
+        },
+        {
+          "seq": 2,
+          "replyAllFrom": "Daniella Booker",
+          "addCc": [],
+          "bodyHtml": "<p>Hi Aisha,</p><p>Thank you for the clear and early heads-up, and please thank Pieter for sharing procurement's position.</p><p>I know the September and October deliveries caused real disruption for your team, and we'll walk you through what we've changed since then.</p><p>Let me review your request internally and come back to you. I'd suggest we take the renewal as the first item on the Q4 QBR agenda, so we can go through it together and agree next steps.</p><p>Best regards,<br>Daniella Booker<br>Director, Key Accounts<br>Caldova</p>"
+        }
+      ]
+    },
+    {
+      "key": "annterra-credits",
+      "subject": "Late Caldenza deliveries Sept–Oct — service credit claim (CS-10482)",
+      "messages": [
+        {
+          "seq": 1,
+          "from": "Aisha West",
+          "to": [
+            "Daniella Booker"
+          ],
+          "cc": [
+            "Daisy Phillips"
+          ],
+          "bodyHtml": "<p>Hi Daniella,</p><p>Following up on case CS-10482, I'm writing to formally confirm Annterra's service credit claim for the late Caldenza deliveries in September and October.</p><p>Between 3 September and 14 October, <strong>14 of our orders arrived late</strong>. Under clause 11.4 of our Master Supply Agreement (ANP-MSA-2024-01), the service credit is 1% of the affected order value per late day, capped at 10% per order. All 14 were full refrigerated consignments, €2.12M in total order value, and each arrived at least 10 days late, so each reached the cap. On that basis, we are claiming <strong>€212,000</strong> in total. Daisy's team has our order-by-order calculation in the case.</p><p>These delays disrupted supply to our hospital and pharmacy customers, and our management team is following the claim closely.</p><p>Could you please confirm the credit by the end of the month?</p><p>Kind regards,<br>Aisha West<br>Sales Manager<br>Annterra Pharma</p>"
+        },
+        {
+          "seq": 2,
+          "replyAllFrom": "Daisy Phillips",
+          "addCc": [
+            "Karin Blair"
+          ],
+          "bodyHtml": "<p>Dear Aisha,</p><p>Thank you for the detailed claim. I've added Karin Blair, who manages our distribution and cold-chain logistics, so she can answer any questions about the carrier changes.</p><p>We've reviewed all 14 orders against clause 11.4. Here's where we are:</p><ul><li><strong>€148,000 validated.</strong> These 8 orders, delivered between 3 September and 8 October (€1.48M in order value), were late for reasons on our side, and we agree with your calculation for them.</li><li><strong>€64,000 disputed.</strong> The 6 orders delayed between 9 and 14 October (€0.64M) arrived while your Rotterdam receiving dock was closed, so we don't consider those delays attributable to Caldova. Customer Service will resolve this part with our Legal team under clause 11.4, and I'll send you the delivery records that support our position.</li></ul><p>On the root cause: the late deliveries came from a capacity shortfall at our cold-chain carrier in September. A second carrier has been in place since 15 October, and on-time-in-full (OTIF) delivery on your orders recovered to 97.9% in November.</p><p>Daniella will confirm the settlement of the validated €148,000 with you shortly. The case stays open until the disputed part is resolved.</p><p>Kind regards,<br>Daisy Phillips<br>Customer Service Lead<br>Caldova</p>"
+        }
+      ]
+    },
+    {
+      "key": "annterra-ostravir",
+      "subject": "Ostravir for Benelux hospitals — launch support?",
+      "messages": [
+        {
+          "seq": 1,
+          "from": "Aisha West",
+          "to": [
+            "Daniella Booker"
+          ],
+          "cc": [],
+          "bodyHtml": "<p>Hi Daniella,</p><p>Some positive news for a change. Our hospital-channel team is seeing growing demand for Ostravir from hospital pharmacies in the Netherlands and Belgium, and they'd like to build a proper Benelux hospital programme for 2027.</p><p>Before we plan, we have two questions:</p><ol><li><strong>Launch support:</strong> could Caldova support education events for hospital pharmacy teams, and provide co-marketing funds for the Benelux hospital launch?</li><li><strong>2027 supply allocation:</strong> what Ostravir volumes can you allocate to Annterra for 2027? Our team needs a firm allocation before it commits to hospital customers.</li></ol><p>I'm happy to set up a call with our hospital-channel lead, or we can pick this up at the QBR.</p><p>Kind regards,<br>Aisha West<br>Sales Manager<br>Annterra Pharma</p>"
+        }
+      ]
+    },
+    {
+      "key": "annterra-internal",
+      "subject": "Annterra QBR — let's get ahead of the renewal",
+      "messages": [
+        {
+          "seq": 1,
+          "from": "Cassandra Dunn",
+          "to": [
+            "Daniella Booker"
+          ],
+          "cc": [],
+          "bodyHtml": "<p>Hi Daniella,</p><p>With the Annterra Q4 QBR coming up, I'd like us to get ahead of the renewal rather than react to it.</p><p>Could you put together a brief before our internal prep? Please use our meeting-prep standard: where we are against target, the renewal and pipeline, the open service case, the risks, and what we want to get out of the meeting.</p><p>What worries me most is the relationship at the top. I haven't had any contact with Lena Moreau since the Q3 QBR in September, and she's gone quiet since she raised her reliability concerns. With Schedule A expiring at the end of February and procurement pushing on price, I want to protect this renewal.</p><p>Let's also agree in the prep how I re-engage Lena before the QBR.</p><p>Thanks,<br>Cassandra Dunn<br>VP, Commercial Sales<br>Caldova</p>"
+        }
+      ]
+    },
+    {
+      "key": "kristos-forecast",
+      "subject": "Kristos 2027 forecast and Lombardy tender support",
+      "messages": [
+        {
+          "seq": 1,
+          "from": "Kim Ralls",
+          "to": [
+            "Kian Lambert"
+          ],
+          "cc": [],
+          "bodyHtml": "<p>Hi Kian,</p><p>As promised, here's our 2027 forecast ahead of our planning session. We're planning for <strong>Caldenza volumes up 6% on 2026</strong>, driven mainly by our hospital business. I'll bring the phasing by country to the meeting.</p><p>On the Lombardy regional hospital tender: to prepare our submission, we need two things from Caldova by <strong>15 January 2027</strong>:</p><ol><li>The tender dossier for Caldenza</li><li>A supply-guarantee letter covering the tender volumes</li></ol><p>Could you confirm that you can meet that date?</p><p>Best regards,<br>Kim Ralls<br>Sales Manager<br>Kristos Pharma</p>"
+        }
+      ]
+    },
+    {
+      "key": "sabyn-review",
+      "subject": "Ostravir H2 performance and Onvexa co-promotion interest",
+      "messages": [
+        {
+          "seq": 1,
+          "from": "Ed Banti",
+          "to": [
+            "Kian Lambert"
+          ],
+          "cc": [],
+          "bodyHtml": "<p>Hi Kian,</p><p>A quick update ahead of our partnership review on 20 January.</p><p>Ostravir revenue in Poland and Czechia for June to November came in at <strong>€1.10M against the €1.20M plan</strong>. Momentum is building: every month has been better than the last, and November was our best month so far at €0.25M. We expect to close more of the gap in December.</p><p>Separately, our leadership team is very interested in co-promoting <strong>Onvexa</strong> in our markets once it's approved. We'd like to add it to the agenda for 20 January and start talking about what a partnership could look like.</p><p>Best regards,<br>Ed Banti<br>Business Development Director<br>Sabyn</p>"
+        },
+        {
+          "seq": 2,
+          "replyAllFrom": "Kian Lambert",
+          "addCc": [],
+          "bodyHtml": "<p>Hi Ed,</p><p>Thanks for the update, and it's good to see the steady month-on-month growth. I'm happy to review the Ostravir plan in detail on 20 January. Let's look at the gap to plan by country and agree the priorities for 2027.</p><p>On Onvexa, I appreciate the interest. Onvexa isn't approved yet, so we can't discuss commercial terms, including co-promotion, before approval. If it's helpful, our Business Development team can explore a potential collaboration with you under a confidentiality agreement, and I'll ask them to get in touch.</p><p>So for 20 January, let's keep the agenda on Ostravir.</p><p>Best regards,<br>Kian Lambert<br>Senior Director, Field Sales<br>Caldova</p>"
+        }
+      ]
+    }
+  ]
+}

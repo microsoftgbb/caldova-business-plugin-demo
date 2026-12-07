@@ -1,0 +1,48 @@
+/// Monthly delivery performance by account (fact): orders and orders delivered on time in full (OTIF).
+table delivery_performance
+
+	/// Share of orders delivered on time and in full (order-weighted).
+	measure 'OTIF %' =
+			DIVIDE ( SUM ( delivery_performance[on_time_in_full] ), SUM ( delivery_performance[orders] ) )
+		formatString: 0.0%
+		displayFolder: Delivery
+
+	/// First day of the month (YYYY-MM-01).
+	column month
+		dataType: dateTime
+		formatString: mmm yyyy
+		summarizeBy: none
+		sourceColumn: month
+
+	column account_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: account_id
+
+	/// Orders delivered in the month.
+	column orders
+		dataType: int64
+		formatString: #,0
+		summarizeBy: sum
+		sourceColumn: orders
+
+	/// Orders delivered on time and in full.
+	column on_time_in_full
+		dataType: int64
+		formatString: #,0
+		summarizeBy: sum
+		sourceColumn: on_time_in_full
+
+	/// Monthly OTIF in percent (97.9 = 97.9%), as reported.
+	column otif_pct
+		dataType: double
+		formatString: 0.0
+		summarizeBy: none
+		sourceColumn: otif_pct
+
+	partition delivery_performance = entity
+		mode: directLake
+		source
+			entityName: delivery_performance
+			schemaName: dbo
+			expressionSource: DatabaseQuery

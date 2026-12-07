@@ -1,0 +1,4 @@
+product_id,product_name,therapy_area,status,launch_date,pack,list_price_eur
+P-CAL,Caldenza,Immunology,Marketed,2019-01-01,"10-pack (refrigerated, 2–8 °C)",4800
+P-OST,Ostravir,Antiviral,Marketed,2026-06-01,28-tablet pack,1150
+P-ONV,Onvexa,Oncology,In registration,,,

@@ -1,0 +1,105 @@
+/// Customer and partner accounts, one row per account (dimension). Owner and executive sponsor are Caldova people.
+table accounts
+
+	/// Days since the last executive-sponsor meeting with the account (uses TODAY()). Blank above account level.
+	measure 'Days Since Exec Meeting' =
+			VAR _lastMeeting = MAX ( accounts[last_exec_meeting_date] )
+			RETURN
+				IF (
+					HASONEVALUE ( accounts[account_id] ) && NOT ISBLANK ( _lastMeeting ),
+					DATEDIFF ( _lastMeeting, TODAY (), DAY )
+				)
+		formatString: 0
+		displayFolder: Renewals and risk
+
+	/// "At risk" when the renewal is within 90 days AND at least one trigger applies: an open P1/P2 service case, YTD revenue below 80% of the pro-rata target, or no executive-sponsor meeting in the last 60 days. Otherwise "OK". Account level only.
+	measure 'At-Risk Renewal' =
+			VAR _daysToRenewal = [Days to Renewal]
+			VAR _openP1P2 = [Open P1/P2 Cases]
+			VAR _pctOfTarget = CALCULATE ( [% of Target], REMOVEFILTERS ( products ) )
+			VAR _daysSinceExec = [Days Since Exec Meeting]
+			VAR _renewalDue = NOT ISBLANK ( _daysToRenewal ) && _daysToRenewal <= 90
+			VAR _triggered =
+				_openP1P2 > 0
+					|| ( NOT ISBLANK ( _pctOfTarget ) && _pctOfTarget < 0.8 )
+					|| ISBLANK ( _daysSinceExec )
+					|| _daysSinceExec > 60
+			RETURN
+				IF ( HASONEVALUE ( accounts[account_id] ), IF ( _renewalDue && _triggered, "At risk", "OK" ) )
+		displayFolder: Renewals and risk
+
+	/// Number of accounts whose renewal is at risk (At-Risk Renewal = "At risk").
+	measure 'At-Risk Accounts' =
+			COUNTROWS ( FILTER ( VALUES ( accounts[account_id] ), [At-Risk Renewal] = "At risk" ) ) + 0
+		formatString: 0
+		displayFolder: Renewals and risk
+
+	/// Account key, for example A-1001 (Annterra Pharma).
+	column account_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: account_id
+
+	/// Account name, for example Annterra Pharma.
+	column account_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: account_name
+
+	/// Distributor, Hospital group, Specialty pharmacy, Clinic group or Co-promotion partner.
+	column segment
+		dataType: string
+		summarizeBy: none
+		sourceColumn: segment
+
+	/// Strategic, Growth or Partner (Caldova Selling Method).
+	column tier
+		dataType: string
+		summarizeBy: none
+		sourceColumn: tier
+
+	/// Headquarters country.
+	column country
+		dataType: string
+		dataCategory: Country
+		summarizeBy: none
+		sourceColumn: country
+
+	/// Sales region, for example Benelux & Nordics.
+	column region
+		dataType: string
+		summarizeBy: none
+		sourceColumn: region
+
+	/// Caldova account owner (seller).
+	column owner
+		dataType: string
+		summarizeBy: none
+		sourceColumn: owner
+
+	/// Named executive sponsor: a VP for Strategic accounts, the agreement owner for partners. Blank for Growth accounts, which escalate through the VP, Commercial Sales.
+	column exec_sponsor
+		dataType: string
+		summarizeBy: none
+		sourceColumn: exec_sponsor
+
+	/// Date of the last executive meeting with the account, as logged in CRM.
+	column last_exec_meeting_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: last_exec_meeting_date
+
+	/// Full-year FY26 (calendar 2026) revenue target in EUR, including December.
+	column fy26_target_eur
+		dataType: int64
+		formatString: \€#,0
+		summarizeBy: sum
+		sourceColumn: fy26_target_eur
+
+	partition accounts = entity
+		mode: directLake
+		source
+			entityName: accounts
+			schemaName: dbo
+			expressionSource: DatabaseQuery

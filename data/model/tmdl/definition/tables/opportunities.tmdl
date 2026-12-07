@@ -1,0 +1,79 @@
+/// Sales opportunities (fact). Values are annual (EUR per year); probability is a fraction (0.60 = 60%).
+table opportunities
+
+	/// Open pipeline in EUR per year weighted by probability; excludes Closed Won and Closed Lost.
+	measure 'Weighted Pipeline' =
+			CALCULATE (
+				SUMX ( opportunities, opportunities[annual_value_eur] * opportunities[probability] ),
+				NOT opportunities[stage] IN { "Closed Won", "Closed Lost" }
+			)
+		formatString: \€#,0
+		displayFolder: Pipeline
+
+	/// Opportunity key, for example OPP-2207.
+	column opportunity_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: opportunity_id
+
+	column account_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: account_id
+
+	/// Opportunity name.
+	column opportunity_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: opportunity_name
+
+	column product_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: product_id
+
+	/// Qualification, Proposal, Negotiation, Closed Won or Closed Lost.
+	column stage
+		dataType: string
+		summarizeBy: none
+		sourceColumn: stage
+
+	/// Annual value in EUR per year.
+	column annual_value_eur
+		dataType: int64
+		formatString: \€#,0
+		summarizeBy: sum
+		sourceColumn: annual_value_eur
+
+	/// Win probability as a fraction (0.60 = 60%).
+	column probability
+		dataType: double
+		formatString: 0%
+		summarizeBy: none
+		sourceColumn: probability
+
+	/// Expected (or actual) close date.
+	column close_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: close_date
+
+	/// Next step agreed for the opportunity.
+	column next_step
+		dataType: string
+		summarizeBy: none
+		sourceColumn: next_step
+
+	/// Opportunity owner (seller).
+	column owner
+		dataType: string
+		summarizeBy: none
+		sourceColumn: owner
+
+	partition opportunities = entity
+		mode: directLake
+		source
+			entityName: opportunities
+			schemaName: dbo
+			expressionSource: DatabaseQuery

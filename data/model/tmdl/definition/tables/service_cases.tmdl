@@ -1,0 +1,78 @@
+/// Customer service cases (fact). Priority P1 is the most severe. Status is Open or Closed.
+table service_cases
+
+	/// Number of open service cases with priority P1 or P2.
+	measure 'Open P1/P2 Cases' =
+			CALCULATE (
+				COUNTROWS ( service_cases ),
+				service_cases[status] = "Open",
+				service_cases[priority] IN { "P1", "P2" }
+			) + 0
+		formatString: 0
+		displayFolder: Renewals and risk
+
+	/// Case key, for example CS-10482.
+	column case_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: case_id
+
+	column account_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: account_id
+
+	column opened_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: opened_date
+
+	/// Blank while the case is open.
+	column closed_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: closed_date
+
+	/// P1 (highest) to P4.
+	column priority
+		dataType: string
+		summarizeBy: none
+		sourceColumn: priority
+
+	/// Open or Closed.
+	column status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: status
+
+	column category
+		dataType: string
+		summarizeBy: none
+		sourceColumn: category
+
+	column subject
+		dataType: string
+		summarizeBy: none
+		sourceColumn: subject
+
+	/// Caldova case owner.
+	column owner
+		dataType: string
+		summarizeBy: none
+		sourceColumn: owner
+
+	/// Amount the customer claims in EUR (service credits, price differences), if any.
+	column amount_claimed_eur
+		dataType: int64
+		formatString: \€#,0
+		summarizeBy: sum
+		sourceColumn: amount_claimed_eur
+
+	partition service_cases = entity
+		mode: directLake
+		source
+			entityName: service_cases
+			schemaName: dbo
+			expressionSource: DatabaseQuery

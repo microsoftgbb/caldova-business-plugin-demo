@@ -1,0 +1,91 @@
+/// Monthly revenue and target by account and product (fact), Dec 2024 to Nov 2026. Data cut-off: 30 Nov 2026.
+table revenue_monthly
+
+	/// Revenue in EUR (sum of monthly actuals).
+	measure Revenue =
+			SUM ( revenue_monthly[revenue_eur] )
+		formatString: \€#,0
+		displayFolder: Revenue
+
+	/// Revenue target in EUR (sum of monthly targets).
+	measure Target =
+			SUM ( revenue_monthly[target_eur] )
+		formatString: \€#,0
+		displayFolder: Revenue
+
+	/// Year-to-date revenue in EUR: January to the latest month with data, in that month's year (Jan-Nov 2026).
+	measure 'Revenue YTD' =
+			VAR _asOf = CALCULATE ( MAX ( revenue_monthly[month] ), REMOVEFILTERS () )
+			RETURN
+				CALCULATE (
+					[Revenue],
+					REMOVEFILTERS ( revenue_monthly[month], revenue_monthly[year] ),
+					revenue_monthly[year] = YEAR ( _asOf ),
+					revenue_monthly[month] <= _asOf
+				)
+		formatString: \€#,0
+		displayFolder: Revenue
+
+	/// Pro-rata year-to-date target in EUR: the monthly targets for the same months as Revenue YTD.
+	measure 'Target YTD' =
+			VAR _asOf = CALCULATE ( MAX ( revenue_monthly[month] ), REMOVEFILTERS () )
+			RETURN
+				CALCULATE (
+					[Target],
+					REMOVEFILTERS ( revenue_monthly[month], revenue_monthly[year] ),
+					revenue_monthly[year] = YEAR ( _asOf ),
+					revenue_monthly[month] <= _asOf
+				)
+		formatString: \€#,0
+		displayFolder: Revenue
+
+	/// Revenue YTD as a share of the pro-rata YTD target.
+	measure '% of Target' =
+			DIVIDE ( [Revenue YTD], [Target YTD] )
+		formatString: 0.0%
+		displayFolder: Revenue
+
+	/// First day of the month (YYYY-MM-01).
+	column month
+		dataType: dateTime
+		formatString: mmm yyyy
+		summarizeBy: none
+		sourceColumn: month
+
+	/// Calendar year (fiscal year = calendar year).
+	column year
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: year
+
+	column account_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: account_id
+
+	column product_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: product_id
+
+	/// Actual revenue in EUR for the month.
+	column revenue_eur
+		dataType: int64
+		formatString: \€#,0
+		summarizeBy: sum
+		sourceColumn: revenue_eur
+
+	/// Revenue target in EUR for the month.
+	column target_eur
+		dataType: int64
+		formatString: \€#,0
+		summarizeBy: sum
+		sourceColumn: target_eur
+
+	partition revenue_monthly = entity
+		mode: directLake
+		source
+			entityName: revenue_monthly
+			schemaName: dbo
+			expressionSource: DatabaseQuery

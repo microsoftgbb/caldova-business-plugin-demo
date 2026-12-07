@@ -58,3 +58,8 @@ scratch.md
 *~
 .DS_Store
 Thumbs.db
+# Demo project (playbooks-demo)
+build/
+# Local material that stays out of git
+internal/source/
+internal/workiq-preview-1/

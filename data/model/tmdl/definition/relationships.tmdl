@@ -1,0 +1,27 @@
+relationship revenue_monthly_accounts
+	fromColumn: revenue_monthly.account_id
+	toColumn: accounts.account_id
+
+relationship revenue_monthly_products
+	fromColumn: revenue_monthly.product_id
+	toColumn: products.product_id
+
+relationship opportunities_accounts
+	fromColumn: opportunities.account_id
+	toColumn: accounts.account_id
+
+relationship opportunities_products
+	fromColumn: opportunities.product_id
+	toColumn: products.product_id
+
+relationship contracts_accounts
+	fromColumn: contracts.account_id
+	toColumn: accounts.account_id
+
+relationship service_cases_accounts
+	fromColumn: service_cases.account_id
+	toColumn: accounts.account_id
+
+relationship delivery_performance_accounts
+	fromColumn: delivery_performance.account_id
+	toColumn: accounts.account_id

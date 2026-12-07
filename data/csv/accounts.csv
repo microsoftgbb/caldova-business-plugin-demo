@@ -1,0 +1,26 @@
+account_id,account_name,segment,tier,country,region,owner,exec_sponsor,last_exec_meeting_date,fy26_target_eur
+A-1001,Annterra Pharma,Distributor,Strategic,Netherlands,Benelux & Nordics,Daniella Booker,Cassandra Dunn,2026-09-10,24000000
+A-1002,Kristos Pharma,Distributor,Growth,Spain,Southern Europe,Kian Lambert,,2026-11-05,9000000
+A-1003,Sabyn,Co-promotion partner,Partner,Poland,Central & Eastern Europe,Kian Lambert,Kian Lambert,2026-11-12,1480000
+A-1004,Lamna Healthcare,Distributor,Growth,Germany,DACH,Daniella Booker,,2026-11-17,6585000
+A-1005,Northwind Health,Distributor,Growth,United Kingdom,UK & Ireland,Daniella Booker,,2026-10-29,7125000
+A-1006,Fabrikam Specialty Pharmacy,Specialty pharmacy,Growth,United Kingdom,UK & Ireland,Ray Tanaka,,2026-11-23,5363000
+A-1007,Contoso Hospital Group,Hospital group,Strategic,France,France,Daniella Booker,Cassandra Dunn,2026-09-22,10995000
+A-1008,Tailspin Clinics,Clinic group,Growth,Germany,DACH,Kian Lambert,,2026-10-07,2003000
+A-1009,Litware Medical Supply,Distributor,Growth,United Kingdom,UK & Ireland,Ray Tanaka,,2026-11-19,4481000
+A-1010,Proseware Pharmacy,Specialty pharmacy,Growth,France,France,Ray Tanaka,,2026-07-14,3362000
+A-1011,Wide World Health Supply,Distributor,Strategic,Germany,DACH,Daniella Booker,Cassandra Dunn,2026-11-24,15804000
+A-1012,Adventure Works Hospitals,Hospital group,Growth,France,France,Ray Tanaka,,2026-10-20,5565000
+A-1013,Relecloud Health,Hospital group,Growth,France,France,Ray Tanaka,,2026-06-30,2697000
+A-1014,Trey Research Hospitals,Hospital group,Growth,United Kingdom,UK & Ireland,Ray Tanaka,,2026-11-03,3153000
+A-1015,Wingtip Pharmacy,Specialty pharmacy,Growth,Ireland,UK & Ireland,Kian Lambert,,2026-08-12,2222000
+A-1016,Coho Health,Hospital group,Growth,United Kingdom,UK & Ireland,Ray Tanaka,,2026-09-08,2168000
+A-1017,VanArsdel Medical,Hospital group,Growth,Austria,DACH,Kian Lambert,,2026-11-26,2573000
+A-1018,A. Datum Health,Hospital group,Growth,Austria,DACH,Kian Lambert,,2026-05-19,2062000
+A-1019,Humongous Health,Distributor,Growth,Germany,DACH,Kian Lambert,,2026-07-02,5201000
+A-1020,Lucerne Clinics,Clinic group,Growth,Switzerland,DACH,Kian Lambert,,2026-09-29,1155000
+A-1021,Woodgrove Health Partners,Hospital group,Growth,Ireland,UK & Ireland,Kian Lambert,,2026-11-25,2174000
+A-1022,Alpine Pharma Distribution,Distributor,Growth,Switzerland,DACH,Kian Lambert,,2026-10-14,7002000
+A-1023,Margie's Pharmacy,Specialty pharmacy,Growth,France,France,Ray Tanaka,,2026-06-18,1881000
+A-1024,Fourth Street Clinics,Clinic group,Growth,Ireland,UK & Ireland,Kian Lambert,,2026-10-01,656000
+A-1025,Blue Lake Hospitals,Hospital group,Growth,Germany,DACH,Kian Lambert,,2026-08-20,2968000
