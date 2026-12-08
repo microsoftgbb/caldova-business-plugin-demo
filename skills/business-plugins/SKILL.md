@@ -28,7 +28,7 @@ Each entry has a `displayName`, a `description`, `data.summary` (what it is and 
 
 The attached plugin skills are copies of the plugin's own skills, published from the same files, because this agent can't download a plugin's skill artifacts: use the attached copy instead of the downloader. Their names are the display name in lowercase with hyphens, such as `customer-meeting-prep` for *Customer meeting prep*. Use one only when `discover` returned it for this request: the plugin decides which rules apply, and account rules override company defaults.
 
-Make each `fetch` and `retrieve` call count: read only the entries the answer needs, at most about six, and don't repeat a call that returned nothing.
+Make each `fetch` and `retrieve` call count: read only the entries the answer needs, at most about six, and don't repeat a call that returned nothing. Reference IDs are long: if a `fetch` by ID fails, don't retry that ID. Find the item instead: `fetch` `/me/messages?$search="<words from its subject>"&$select=subject,from,receivedDateTime,body,webLink&$top=5`, or `retrieve` (grounding) naming its subject and sender.
 
 ## 3. Answer
 
