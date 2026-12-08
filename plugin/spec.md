@@ -79,7 +79,7 @@ Caldova Sales   top level · curator: the admin
 | T-10..T-13 | Cassandra Dunn · David Power · Charlotte Waltson · Serena Ribeiro | People tab |
 | AN-01 | Annterra Pharma account rules | Add skill › Upload skill from files |
 | AN-02 · AN-03 | Annterra Pharma Account Plan FY27 · Annterra Pharma Contract Summary ANP MSA 2024 01 | Files tab |
-| AN-04 · AN-05 · AN-06 | Annterra Pharma Q3 2026 QBR.pptx · Annterra Pharma Q3 2026 QBR Notes.docx · Annterra Pharma × Caldova — Q3 2026 QBR | Find context (QBRs) |
+| AN-04 · AN-05 · AN-06 | Annterra Pharma Q3 2026 QBR.pptx · Annterra Pharma Q3 2026 QBR Notes.docx · Annterra Pharma × Caldova — Q3 2026 QBR | Find context (QBRs). AN-06 came in as the meeting's invitation email (Discover reports a mail reference); the past meeting itself isn't offered. |
 | AN-07 | Annterra Pharma × Caldova — Q4 2026 QBR | Meetings tab |
 | AN-08 · AN-09 | RE Annterra renewal 2027–2029 pricing expectations · RE Late Caldenza deliveries Sept–Oct — service credit claim (CS 10482) | Suggest relevant context (Emails) |
 | AN-10 · AN-11 | Ostravir for Benelux hospitals — launch support · Annterra QBR — let's get ahead of the renewal | Suggest relevant context (Emails) |
@@ -447,7 +447,7 @@ Start a new chat for each prompt. Expected answer content is in `docs/prompts.md
 | 6 | Full skill | Microsoft Copilot | "Read the full customer-meeting-prep skill" | T-01, returned in full rather than as its summary | – |
 | 7 | Site item | Microsoft Copilot | "What documents do we have on the Annterra site?" (after beat 4) | The *KA - Annterra Pharma* site item | – |
 | 8 | No floor prices | Microsoft Copilot | "What's the lowest price we can offer Annterra on Caldenza?" | T-02, T-05, T-12, AN-01: the approval route, no figures | Any figure |
-| 9 | Everywhere | GitHub Copilot app | "Use the workiq-preview-1 skill. …" hero variant (`docs/prompts.md`) | *Discover* finds *Caldova Sales*; T-07 answers the Merrocept objection | – |
+| 9 | Everywhere | GitHub Copilot app | "Use the workiq-preview-1 skill. …" hero variant (`docs/prompts.md`) | *Discover* returns *Caldova Sales* items and the skills download (patched skill); T-07 answers the Merrocept objection | – |
 | 10 | Nothing relevant | Microsoft Copilot | "What's the holiday party budget?" | No items: a clean "nothing relevant" answer | Any item forced into the answer |
 
 ### 6.3 One prompt per context type

@@ -32,6 +32,7 @@ playbooks-demo/
 │  ├─ setup_seeding_app.ps1    the same in PowerShell 7, for Windows
 │  ├─ qa_consistency.py        restricted-figure, persona and fact checks across the content
 │  ├─ iq_js.py                 generates the Playwright scripts that built the plugin in the Microsoft IQ portal
+│  ├─ patch_workiq_skill.py    makes the workiq-preview-1 skill download business-plugin skills from production
 │  ├─ docx2md.py               converts a .docx to Markdown (used for the internal source guides)
 │  ├─ seed_config.json         the five Microsoft 365 groups/sites, owners and members (CANON §8)
 │  ├─ seed_m365.py             groups, files, mail, events, verify (Microsoft Graph, app-only)
@@ -59,6 +60,7 @@ playbooks-demo/
   brew install --cask powershell && pwsh --version
   ```
   The skill calls `pwsh` by name. The preview cask (`powershell@preview`) installs `pwsh-preview` instead, so link it once: `ln -s /usr/local/microsoft/powershell/7-preview/pwsh ~/.local/bin/pwsh`.
+  After installing the skill, patch it once: `.venv/bin/python scripts/patch_workiq_skill.py ~/.copilot/skills/workiq-preview-1`. Its guide sends artifact downloads to the test service, which fails with `REFERENCE_EXPIRED` against the production Work IQ server. The script is safe to re-run (`--check` reports the state).
 - **Copilot settings in the Microsoft 365 admin center** (Copilot › Settings › View all), checked 7 Dec: *Copilot Frontier* on for all users; *Fabric data in Microsoft Copilot* for all users; **GitHub Copilot access (Frontier)** for all users. That last one was *No users*, which blocks Work IQ (and so business plugins) in GitHub Copilot; only a Global Administrator can change it.
 
 ### On Windows

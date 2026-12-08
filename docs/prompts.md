@@ -51,7 +51,7 @@ Run the same hero prompt with *Caldova Sales* **deactivated**. Expect a generic 
 
 > Use the workiq-preview-1 skill. I have a meeting with Annterra Pharma next week, help me prepare for it. Save the brief as `annterra-qbr/brief.md`, a proposed agenda as `annterra-qbr/agenda.md` and a pre-read email to Aisha West as `annterra-qbr/pre-read-email.md`.
 
-- **Trace to point out:** Work-IQ-MCP **Discover** → business plugin *Caldova Sales* found → references downloaded → answer.
+- **Trace to point out:** Work-IQ-MCP **Discover** → items from *Caldova Sales* (entries `urn:microsoft-iq:playbook:…` with the items' summaries; they have no display names, so name the plugin yourself) → the skills download (*Customer meeting prep*, *Annterra Pharma account rules*) → answer. Needs the patched preview skill (`scripts/patch_workiq_skill.py`); unpatched, the downloads fail with `REFERENCE_EXPIRED`.
 - **Files:** all three are created, and their content matches the hero facts above.
 
 ## Guardrails (beat 5 follow-up or Q&A)
