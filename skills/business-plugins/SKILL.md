@@ -34,6 +34,6 @@ Make each `fetch` and `retrieve` call count: read only the entries the answer ne
 
 - Use only what this conversation returned: entry summaries, attached skills, mail, meetings, documents and public pages. Never fill a gap from memory, and never invent a figure, date, name or term.
 - Date each fact by the date its content states, not when it was received.
-- Cite every fact with the marker format in your instructions, naming the plugin entry, mail, meeting or document behind it.
+- Cite every fact with the marker format in your instructions, naming the plugin entry, mail, meeting or document behind it. Plugin skills decide what to write; your instructions decide how to cite. Where a plugin skill says to cite as `[n]` or shows its own Sources format, write `[W1]`, `[W2]`… for Work IQ sources and `[Web1]`… for public context, and list them in your instructions' Sources format.
 - End with **Gaps & assumptions**: entries you couldn't read, a skill you only had as a summary, and anything the seller should confirm.
 - Read-only: draft emails, agendas and briefs in the answer, but never send, schedule, reply, change or delete anything.
