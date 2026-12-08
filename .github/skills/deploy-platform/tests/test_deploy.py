@@ -1661,6 +1661,18 @@ class SearchTests(unittest.TestCase):
                                                                "search_sku": "basic"}),
                          "Search basic offered in westeurope")
 
+    def test_offerings_that_nest_each_tier_under_sku_are_read_too(self):
+        nested = {"regions": [{"regionName": "swedencentral", "skus": [
+            {"sku": {"name": "basic"}, "limits": {"indexes": 15}}, {"sku": {"name": "standard"}, "limits": {}}]}]}
+        ctx = self.search_context(FakeHttp(), [(az_rest("fetchOfferings"), deploy.Result(0, json.dumps(nested)))])
+        self.assertEqual(deploy.check_search_tier(ctx, "sub", {"location": "swedencentral", "search_location": None,
+                                                               "search_sku": "basic"}),
+                         "Search basic offered in swedencentral")
+        with self.assertRaises(deploy.Blocked) as stop:
+            deploy.check_search_tier(ctx, "sub", {"location": "swedencentral", "search_location": None,
+                                                  "search_sku": "standard2"})
+        self.assertIn("Regions offering standard2: none.", stop.exception.next_steps)
+
     def test_the_serverless_feature_is_registered_as_you_once_per_subscription(self):
         feature = {"state": "NotRegistered"}
 
