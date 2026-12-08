@@ -20,8 +20,8 @@ Each entry has a `displayName`, a `description`, `data.summary` (what it is and 
 | `data.uri.$type` | It is | Do |
 | --- | --- | --- |
 | `MicrosoftIQSkillReference` | A plugin skill: a house method or account rules | Follow the attached skill of the same name in full. If none is attached, follow the summary and say the full skill wasn't loaded. |
-| `WorkIQMailReference` | A mail message | `fetch` it: an ID starting with `<` is an internet message ID, so filter `/me/messages` by `internetMessageId`; otherwise fetch `/me/messages/<ID>`. Select subject, from, toRecipients, ccRecipients, receivedDateTime, body and webLink. |
-| `WorkIQMeetingReference` | A meeting | `fetch` `/me/events` filtered by `iCalUId` (URL-encode the filter), selecting subject, start, end, attendees, location, bodyPreview and webLink. |
+| `WorkIQMailReference` | A mail message | `fetch` `/me/messages/<ID>` with the reference's ID as given: an `AAMk…` value is an Outlook item ID, even in a field named `internetMessageId`. Only a `<…@…>` value is an internet message ID, to filter `/me/messages` by. Select subject, from, toRecipients, ccRecipients, receivedDateTime, body and webLink. |
+| `WorkIQMeetingReference` | A meeting | `fetch` `/me/events` filtered by `iCalUId` (URL-encode the filter), selecting subject, start, end, attendees, location, bodyPreview and webLink. Don't search events: `$search` isn't supported on them. |
 | `WorkIQFileReference` | A document | `retrieve` with `strategy` set to `grounding` and a query that names the document and what you need from it. |
 | `WorkIQPersonReference` | A person | Use the summary: their role, relationship and how to address them. |
 | `WebIQReference` | A public page | Use the summary as public context with its URL, never as company guidance. |
