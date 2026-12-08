@@ -699,16 +699,24 @@ button.cite:hover {
   cursor: pointer;
 }
 
-.tool-args code {
-  display: block;
-  margin-top: 4px;
+.tool-args pre {
+  max-height: 22rem;
+  margin: 4px 0 0;
   padding: 8px 10px;
+  overflow: auto;
   border-radius: 8px;
   background: var(--surface-2);
+}
+
+.tool-args code {
+  display: block;
   color: var(--ink-2);
   font-size: 0.75rem;
+  white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.iq-skill { background: var(--surface-2); color: var(--ink-1, var(--ink-2)); outline: 1px solid var(--line-strong); }
 
 .running {
   display: flex;

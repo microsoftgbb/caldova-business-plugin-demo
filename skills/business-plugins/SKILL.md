@@ -11,7 +11,7 @@ The `workiq-preview-1` skill is the Work IQ product team's guidance for Work IQ'
 
 ## 1. Discover first
 
-Call `discover` once, before any other Work IQ call, with `intent` set to the user's request in full (who, what and when) and `top` set to 10. If no entry fits, say that the business plugin has no guidance for the request, then answer from your other sources and label them.
+Call `discover` before any other Work IQ call, with `intent` set to the user's request in full (who, what and when) and `top` set to 10. If it returns no entries, call it once more with a shorter intent that names only the task and the customer or topic, such as "prepare for a customer meeting with <customer>". If still no entry fits, say that the business plugin has no guidance for the request, then answer from your other sources and label them.
 
 ## 2. Follow the entries you use
 

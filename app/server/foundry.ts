@@ -5,7 +5,7 @@
 // reports. The requests carry the active span's W3C trace context, which Foundry's server-side trace of the run
 // continues.
 import { context, propagation } from '@opentelemetry/api'
-import { ARGUMENTS_LIMIT, CONVERSATION_ID, type ToolCall, type TurnOutcome } from '../src/live/protocol.ts'
+import { ARGUMENTS_LIMIT, CONVERSATION_ID, OUTPUT_LIMIT, SKILL_SERVER, type ToolCall, type TurnOutcome } from '../src/live/protocol.ts'
 import { readSse } from './sse.ts'
 
 // As the Azure AI Projects SDK's agent-scoped client sends them: the API version on every request, and the preview
@@ -46,6 +46,45 @@ function shorten(value: unknown, limit: number): string | undefined {
   if (typeof value !== 'string' || !value) return undefined
   const text = value.replace(/\s+/g, ' ').trim()
   return text.length > limit ? `${text.slice(0, limit - 1)}…` : text
+}
+
+// A tool's query or response for the timeline: JSON indented so it reads, anything else as sent, then shortened.
+function readable(value: unknown, limit: number): string | undefined {
+  if (typeof value !== 'string' || !value.trim()) return undefined
+  let text = value.trim()
+  try {
+    const parsed: unknown = JSON.parse(text)
+    // Work IQ wraps its result as JSON in a string; unwrap one level so it indents too.
+    const inner = typeof parsed === 'string' ? (() => { try { return JSON.parse(parsed) as unknown } catch { return parsed } })() : parsed
+    text = typeof inner === 'string' ? inner : JSON.stringify(inner, null, 2)
+  } catch {
+    // Not JSON: shown as sent.
+  }
+  return text.length > limit ? `${text.slice(0, limit - 1)}…` : text
+}
+
+// The Copilot harness reports an agent's MCP tools through its managed toolset, as server managed_tools and tool
+// <server_label>___<tool>; other runtimes report the server label and tool directly.
+function toolOf(item: Json): { server: string; tool: string } {
+  const server = String(item.server_label ?? '')
+  const name = String(item.name ?? '')
+  const split = name.indexOf('___')
+  return split > 0 ? { server: name.slice(0, split), tool: name.slice(split + 3) } : { server, tool: name }
+}
+
+// The skill a harness skill call loads, from its arguments once they are complete.
+function skillOf(item: Json): string {
+  try {
+    const args: unknown = JSON.parse(String(item.arguments ?? ''))
+    if (record(args) && typeof args.skill === 'string' && args.skill) return args.skill
+  } catch {
+    // Arguments still streaming.
+  }
+  return 'skill'
+}
+
+function isSkillCall(item: Json): boolean {
+  return item.type === 'function_call' && item.name === 'skill'
 }
 
 function httpsUrl(value: unknown): string | undefined {
@@ -99,6 +138,8 @@ class Run {
   readonly calls = new Map<string, ToolCall>()
   readonly started = new Map<string, number>()
   readonly listed = new Map<string, number>()
+  // A harness skill call's call_id, by the item ID its timeline entry uses, so the call's output can join it.
+  readonly skillCalls = new Map<string, string>()
   responseId?: string
   conversationId?: string
   consent?: { url: string; server?: string }
@@ -123,9 +164,12 @@ class Run {
         return
       case 'response.output_item.added':
         if (item?.type === 'mcp_call') this.start(item)
+        else if (item && isSkillCall(item)) this.startSkill(item)
         return
       case 'response.output_item.done':
         if (item?.type === 'mcp_call') this.finish(item)
+        else if (item && isSkillCall(item)) this.finishSkill(item)
+        else if (item?.type === 'function_call_output') this.skillOutput(item)
         else if (item?.type === 'oauth_consent_request') this.ask(item)
         else if (item?.type === 'mcp_list_tools' && typeof item.server_label === 'string') {
           this.listed.set(item.server_label, Array.isArray(item.tools) ? item.tools.length : 0)
@@ -158,20 +202,50 @@ class Run {
     const id = typeof item.id === 'string' ? item.id : `call-${this.calls.size + 1}`
     if (this.calls.has(id)) return
     this.started.set(id, this.clock())
-    this.report({ id, server: String(item.server_label ?? ''), tool: String(item.name ?? ''), state: 'running' })
+    this.report({ id, ...toolOf(item), state: 'running' })
   }
 
   private finish(item: Json): void {
     const id = typeof item.id === 'string' ? item.id : `call-${this.calls.size + 1}`
     const began = this.started.get(id)
     const error = shorten(errorText(item.error), 300)
-    const args = shorten(item.arguments, ARGUMENTS_LIMIT)
+    const args = readable(item.arguments, ARGUMENTS_LIMIT)
+    const output = readable(item.output, OUTPUT_LIMIT)
     this.report({
-      id, server: String(item.server_label ?? ''), tool: String(item.name ?? ''), state: error ? 'failed' : 'completed',
+      id, ...toolOf(item), state: error ? 'failed' : 'completed',
       ...(began === undefined ? {} : { ms: Math.max(0, Math.round(this.clock() - began)) }),
       ...(args ? { arguments: args } : {}),
+      ...(output ? { output } : {}),
       ...(error ? { error } : {}),
     })
+  }
+
+  private startSkill(item: Json): void {
+    const id = typeof item.id === 'string' ? item.id : `skill-${this.calls.size + 1}`
+    if (this.calls.has(id)) return
+    this.started.set(id, this.clock())
+    if (typeof item.call_id === 'string') this.skillCalls.set(id, item.call_id)
+    this.report({ id, server: SKILL_SERVER, tool: skillOf(item), state: 'running' })
+  }
+
+  private finishSkill(item: Json): void {
+    const id = typeof item.id === 'string' ? item.id : `skill-${this.calls.size + 1}`
+    const began = this.started.get(id)
+    if (typeof item.call_id === 'string') this.skillCalls.set(id, item.call_id)
+    const args = readable(item.arguments, ARGUMENTS_LIMIT)
+    this.report({
+      id, server: SKILL_SERVER, tool: skillOf(item), state: 'completed',
+      ...(began === undefined ? {} : { ms: Math.max(0, Math.round(this.clock() - began)) }),
+      ...(args ? { arguments: args } : {}),
+    })
+  }
+
+  // The harness's confirmation that it loaded a skill, joined to that skill's timeline entry.
+  private skillOutput(item: Json): void {
+    const id = [...this.skillCalls.entries()].find(([, callId]) => callId === item.call_id)?.[0]
+    const call = id ? this.calls.get(id) : undefined
+    const output = readable(item.output, OUTPUT_LIMIT)
+    if (call && output) this.report({ ...call, output })
   }
 
   private ask(item: Json): void {
@@ -232,16 +306,20 @@ class Run {
   }
 }
 
-// The assistant's message text, in output order.
+// The assistant's answer: its last message with text. The Copilot harness sends short progress messages, such as
+// what it is reading next, before the answer; the answer is the final one.
 export function answerText(response: Json): string {
-  const parts: string[] = []
+  let answer = ''
   for (const item of Array.isArray(response.output) ? response.output : []) {
     if (!record(item) || item.type !== 'message' || (item.role !== undefined && item.role !== 'assistant')) continue
+    const parts: string[] = []
     for (const content of Array.isArray(item.content) ? item.content : []) {
       if (record(content) && content.type === 'output_text' && typeof content.text === 'string') parts.push(content.text)
     }
+    const text = parts.join('\n\n')
+    if (text.trim()) answer = text
   }
-  return parts.join('\n\n')
+  return answer
 }
 
 // The ID of the conversation Foundry started, when it is one the app accepts back for a follow-up.

@@ -29,7 +29,7 @@ test('a question is a lowercase UUID, a variant, 1 to 2000 characters and an opt
 })
 
 test('stream events are checked before the browser trusts them', () => {
-  const call = { id: 'mcp_1', server: 'work_iq', tool: 'fetch', state: 'completed', ms: 900 }
+  const call = { id: 'mcp_1', server: 'work_iq', tool: 'fetch', state: 'completed', ms: 900, arguments: '{"entityUrls": []}', output: '{"results": []}' }
   assert.deepEqual(parseTurnEvent(JSON.stringify({ type: 'tool', call })), { type: 'tool', call })
   assert.deepEqual(parseTurnEvent('{"type":"heartbeat"}'), { type: 'heartbeat' })
   const outcome = { status: 'answered', text: 'Two messages [W1].', responseId: 'resp_1', conversationId: 'conv_1', toolCalls: [call] }
@@ -39,6 +39,7 @@ test('stream events are checked before the browser trusts them', () => {
     '{"type":"result","outcome":{"status":"needs-consent","toolCalls":[]}}', '{"type":"unknown"}',
     JSON.stringify({ type: 'tool', call: { ...call, state: 'maybe' } }), JSON.stringify({ type: 'tool', call: { ...call, ms: -1 } }),
     JSON.stringify({ type: 'result', outcome: { ...outcome, conversationId: 42 } }),
+    JSON.stringify({ type: 'tool', call: { ...call, output: { results: [] } } }),
   ]) assert.throws(() => parseTurnEvent(bad), /unreadable|unrecognized/, bad)
 })
 

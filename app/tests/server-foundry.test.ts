@@ -82,7 +82,11 @@ test('the agent answers on its own endpoint, in a new conversation, as the user,
   assert.deepEqual(JSON.parse(String(calls[1].init?.body)), {
     input: 'Which assets are in maintenance, and at which site?', conversation: 'conv_1', metadata: { cid, variant: 'with_iq' }, stream: true,
   })
-  const done: ToolCall = { id: 'mcp_1', server: 'fabric_iq_ontology', tool: 'ask_ontology', state: 'completed', ms: 500, arguments: ontology.arguments }
+  // The query and the response reach the timeline readable: JSON indented, text as sent.
+  const done: ToolCall = {
+    id: 'mcp_1', server: 'fabric_iq_ontology', tool: 'ask_ontology', state: 'completed', ms: 500,
+    arguments: JSON.stringify(JSON.parse(ontology.arguments), null, 2), output: 'Pump B, North Works.',
+  }
   assert.deepEqual(tools, [{ id: 'mcp_1', server: 'fabric_iq_ontology', tool: 'ask_ontology', state: 'running' }, done])
   assert.deepEqual(outcome, {
     status: 'answered', text: '**Pump B is in maintenance, at North Works.** [D1]', responseId: 'resp_1', conversationId: 'conv_1', toolCalls: [done],
@@ -90,6 +94,34 @@ test('the agent answers on its own endpoint, in a new conversation, as the user,
   const named: Call[] = []
   await askAgent(run(fetcher(sse(completed('x')), named), { agent: 'demo with/iq' }))
   assert.ok(named.every((call) => call.url.startsWith(`${endpoint}/agents/demo%20with%2Fiq/endpoint/protocols/openai/`)), 'the agent name is encoded')
+})
+
+test('on the Copilot harness, skills join the timeline, each MCP call keeps its own server, and the answer is the final message', async () => {
+  const tools: ToolCall[] = []
+  const skill = { type: 'function_call', id: 'fc_1', call_id: 'call_1', name: 'skill' }
+  const discover = { type: 'mcp_call', id: 'mcp_2', server_label: 'managed_tools', name: 'work_iq___discover' }
+  const entries = { specVersion: '1.0', entries: [{ identifier: 'urn:microsoft-iq:playbook:abc', data: { summary: 'House method' } }] }
+  const progress = { type: 'message', role: 'assistant', content: [{ type: 'output_text', text: 'Pulling the account guidance first.' }] }
+  const answer = { type: 'message', role: 'assistant', content: [{ type: 'output_text', text: '**The brief.** [W1]' }] }
+  const body = sse(
+    { type: 'response.output_item.added', item: { ...skill, arguments: '' } },
+    { type: 'response.output_item.done', item: { ...skill, arguments: '{"skill": "business-plugins"}' } },
+    { type: 'response.output_item.done', item: { type: 'function_call_output', id: 'fco_1', call_id: 'call_1', output: 'Skill "business-plugins" loaded successfully.' } },
+    { type: 'response.output_item.added', item: { ...discover, arguments: '' } },
+    // Work IQ returns its result as JSON text.
+    { type: 'response.output_item.done', item: { ...discover, arguments: '{"intent":"prepare","top":10}', output: JSON.stringify(entries) } },
+    { type: 'response.completed', response: { id: 'resp_1', status: 'completed', output: [progress, answer] } },
+  )
+  const outcome = await askAgent(run(fetcher(body), { onTool: (call) => tools.push(call) }))
+  assert.deepEqual(tools.map((call) => [call.server, call.tool, call.state]), [
+    ['skill', 'skill', 'running'], ['skill', 'business-plugins', 'completed'], ['skill', 'business-plugins', 'completed'],
+    ['work_iq', 'discover', 'running'], ['work_iq', 'discover', 'completed'],
+  ])
+  assert.equal(tools[2].output, 'Skill "business-plugins" loaded successfully.')
+  assert.equal(tools[4].arguments, JSON.stringify({ intent: 'prepare', top: 10 }, null, 2))
+  assert.equal(tools[4].output, JSON.stringify(entries, null, 2))
+  assert.equal(outcome.status === 'answered' && outcome.text, '**The brief.** [W1]')
+  assert.deepEqual(outcome.toolCalls.map((call) => [call.server, call.tool]), [['skill', 'business-plugins'], ['work_iq', 'discover']])
 })
 
 test('a follow-up continues its conversation without starting another', async () => {

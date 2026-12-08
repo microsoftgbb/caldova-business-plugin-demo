@@ -20,7 +20,7 @@ export const MOCK_DELAY_MS = 900
 export const MOCK_CONSENT_URL = 'https://example.com/mock-consent'
 
 export interface Canned {
-  tools: { server: string; tool: string; arguments: string }[]
+  tools: { server: string; tool: string; arguments: string; output?: string }[]
   answer: string
   // The tool server whose consent the first ask of this question asks for.
   consent?: string
@@ -45,7 +45,20 @@ export const MOCK_ANSWERS: Readonly<Record<string, Record<Variant, Canned>>> = {
   [meeting]: {
     with_iq: {
       tools: [
-        { server: 'work_iq', tool: 'discover', arguments: JSON.stringify({ intent: 'I have a meeting with Annterra Pharma next week. Help me prepare.' }) },
+        { server: 'skill', tool: 'business-plugins', arguments: JSON.stringify({ skill: 'business-plugins' }, null, 2), output: 'Skill "business-plugins" loaded successfully.' },
+        {
+          server: 'work_iq', tool: 'discover',
+          arguments: JSON.stringify({ intent: 'I have a meeting with Annterra Pharma next week. Help me prepare.', top: 10 }, null, 2),
+          output: JSON.stringify({ specVersion: '1.0', entries: [
+            { identifier: 'urn:microsoft-iq:playbook:mock-1', type: 'application/vnd.microsoft.agent-instructions+json', data: {
+              summary: "## Summary\nCaldova's house method for preparing any customer or partner meeting: a one-page brief in eight sections.",
+              uri: { $type: 'MicrosoftIQSkillReference' } } },
+            { identifier: 'urn:microsoft-iq:playbook:mock-2', type: 'application/vnd.microsoft.agent-instructions+json', data: {
+              summary: '## Summary\nThe upcoming Q4 2026 QBR invite from Aisha West, with the customer’s agenda.',
+              uri: { $type: 'WorkIQMeetingReference' } } },
+          ] }, null, 2),
+        },
+        { server: 'skill', tool: 'customer-meeting-prep', arguments: JSON.stringify({ skill: 'customer-meeting-prep' }, null, 2), output: 'Skill "customer-meeting-prep" loaded successfully.' },
         {
           server: 'work_iq', tool: 'fetch',
           arguments: JSON.stringify({ entityUrls: [
@@ -246,6 +259,7 @@ export function createMockClient(options: MockOptions = {}): AgentClient {
       await pause(delayMs, signal)
       const done: ToolCall = {
         id, server: tool.server, tool: tool.tool, state: 'completed', ms: Math.round(performance.now() - started), arguments: tool.arguments,
+        ...(tool.output ? { output: tool.output } : {}),
       }
       calls.push(done)
       onTool(done)

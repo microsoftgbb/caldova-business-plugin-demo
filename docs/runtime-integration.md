@@ -195,8 +195,10 @@ scenario's agent; the platform still provisions their connections.
 
 Each tool's `server_description`, at most 1,024 characters, carries what is
 specific to that tool, so the shared instructions stay generic. The app's tool
-timeline shows each call's shortened arguments, so you can check what a tool was
-asked.
+timeline shows each call's query and response (JSON indented, shortened to 2,000
+and 8,000 characters), and each skill the Copilot harness loaded, so you can check
+what a tool was asked and what it returned. They reach only the signed-in user's
+browser and are never logged.
 
 ### Fabric IQ ontology
 
@@ -309,8 +311,9 @@ the key, a backend or browser credentials.
 
 ## Traces and telemetry
 
-The app's tool timeline is the first record: each tool call with its server, state,
-time and shortened arguments, and the run's response ID. Every deployment also
+The app's tool timeline is the first record: each tool call and skill load with its
+server, state, time, shortened query and response, and the run's response and
+conversation IDs. Every deployment also
 traces both halves of a turn to the Application Insights resource `appi-<prefix>`
 (`terraform output application_insights`), in the Log Analytics workspace
 `log-<prefix>` that holds the container's log lines too:

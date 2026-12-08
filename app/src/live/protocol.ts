@@ -27,9 +27,14 @@ export const IQ_NAMES: Readonly<Record<IqKey, string>> = {
   work: 'Work IQ',
 }
 
+// The server label of a skill the Copilot harness loaded, which the timeline shows next to the tool calls.
+export const SKILL_SERVER = 'skill'
+
 export const QUESTION_LIMIT = 2000
 export const FOUNDRY_SCOPE = 'https://ai.azure.com/user_impersonation'
-export const ARGUMENTS_LIMIT = 400
+// The timeline shows each call's query and response, formatted and shortened to these lengths.
+export const ARGUMENTS_LIMIT = 2000
+export const OUTPUT_LIMIT = 8000
 
 export interface TurnRequest {
   // A lowercase UUID the browser picks for each question, so its log line, its trace and Foundry's run correlate.
@@ -43,15 +48,19 @@ export interface TurnRequest {
 
 export type ToolState = 'running' | 'completed' | 'failed'
 
-// One MCP tool call Foundry ran during the turn, as its stream reported it. Never logged with its arguments.
+// One MCP tool call, or skill the harness loaded, that Foundry ran during the turn, as its stream reported it. Shown
+// only to the signed-in user who asked; never logged with its arguments or output.
 export interface ToolCall {
   id: string
   server: string
   tool: string
   state: ToolState
   ms?: number
-  // The call's arguments, shortened, so the user can check that a Web IQ query holds nothing private.
+  // The call's query, shortened, so the user can check what each source was asked, and that a Web IQ query holds
+  // nothing private.
   arguments?: string
+  // What the source returned, shortened, so the user can see the evidence behind the answer.
+  output?: string
   error?: string
 }
 
@@ -104,6 +113,7 @@ function isToolCall(value: unknown): value is ToolCall {
     && (value.state === 'running' || value.state === 'completed' || value.state === 'failed')
     && (value.ms === undefined || (typeof value.ms === 'number' && Number.isFinite(value.ms) && value.ms >= 0))
     && (value.arguments === undefined || text(value.arguments))
+    && (value.output === undefined || text(value.output))
     && (value.error === undefined || text(value.error))
 }
 
