@@ -1,0 +1,39 @@
+---
+name: business-plugins
+description: How to answer a work question from the organization's Microsoft IQ business plugins through Work IQ. Use it first for every question about customers, accounts, contracts, renewals, pricing, discounts, meetings, people or the sales process, before answering from anything else.
+---
+
+# Business plugins through Work IQ
+
+A business plugin is the organization's curated guidance for a domain, such as *Caldova Sales*: house methods and account rules (skills), and pointers to the mail, meetings, people, documents and public pages that matter, each with a curator's summary of when to use it. Work IQ's `discover` returns the entries that apply to a task, for the signed-in user only.
+
+The `workiq-preview-1` skill is the Work IQ product team's guidance for Work IQ's tools: follow it for how to call `discover`, `retrieve` and `fetch`. This skill adds what is specific to this agent, and wins where they differ: you have only those three read-only tools, and you can't run scripts, so you can't use `workiq-preview-1`'s artifact downloader.
+
+## 1. Discover first
+
+Call `discover` once, before any other Work IQ call, with `intent` set to the user's request in full (who, what and when) and `top` set to 10. If no entry fits, say that the business plugin has no guidance for the request, then answer from your other sources and label them.
+
+## 2. Follow the entries you use
+
+Each entry has a `displayName`, a `description`, `data.summary` (what it is and when to use it) and `data.uri`, whose `$type` says what it points to. Use an entry only when its summary fits the request, and read what it points to:
+
+| `data.uri.$type` | It is | Do |
+| --- | --- | --- |
+| `MicrosoftIQSkillReference` | A plugin skill: a house method or account rules | Follow the attached skill of the same name in full. If none is attached, follow the summary and say the full skill wasn't loaded. |
+| `WorkIQMailReference` | A mail message | `fetch` it: an ID starting with `<` is an internet message ID, so filter `/me/messages` by `internetMessageId`; otherwise fetch `/me/messages/<ID>`. Select subject, from, toRecipients, ccRecipients, receivedDateTime, body and webLink. |
+| `WorkIQMeetingReference` | A meeting | `fetch` `/me/events` filtered by `iCalUId` (URL-encode the filter), selecting subject, start, end, attendees, location, bodyPreview and webLink. |
+| `WorkIQFileReference` | A document | `retrieve` with `strategy` set to `grounding` and a query that names the document and what you need from it. |
+| `WorkIQPersonReference` | A person | Use the summary: their role, relationship and how to address them. |
+| `WebIQReference` | A public page | Use the summary as public context with its URL, never as company guidance. |
+
+The attached plugin skills are copies of the plugin's own skills, published from the same files, because this agent can't download a plugin's skill artifacts: use the attached copy instead of the downloader. Their names are the display name in lowercase with hyphens, such as `customer-meeting-prep` for *Customer meeting prep*. Use one only when `discover` returned it for this request: the plugin decides which rules apply, and account rules override company defaults.
+
+Make each `fetch` and `retrieve` call count: read only the entries the answer needs, at most about six, and don't repeat a call that returned nothing.
+
+## 3. Answer
+
+- Use only what this conversation returned: entry summaries, attached skills, mail, meetings, documents and public pages. Never fill a gap from memory, and never invent a figure, date, name or term.
+- Date each fact by the date its content states, not when it was received.
+- Cite every fact with the marker format in your instructions, naming the plugin entry, mail, meeting or document behind it.
+- End with **Gaps & assumptions**: entries you couldn't read, a skill you only had as a summary, and anything the seller should confirm.
+- Read-only: draft emails, agendas and briefs in the answer, but never send, schedule, reply, change or delete anything.

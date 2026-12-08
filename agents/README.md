@@ -1,124 +1,111 @@
-# Scenario assistant (Foundry prompt agents)
+# Caldova Sales assistant (Foundry prompt agents on the Copilot harness)
 
 > [!IMPORTANT]
-> **Fictional sample.** The sites, assets, documents and mail in this scenario are invented to
-> demonstrate Microsoft IQ. They are not operational guidance.
+> **Fictional sample.** Caldova, its customers, people, contracts and figures are invented to
+> demonstrate Microsoft IQ business plugins. They are not commercial guidance.
 
-One Foundry prompt agent definition in two variants: the same model, the same instructions and the
-same question, with only the tools changing, so the app can compare an answer with IQ against one
-without. Each tool is an MCP tool limited to its read-only `allowed_tools`, without approval steps.
-The agents run with the signed-in user's token, which the app forwards: Fabric IQ and Work IQ mail
-act as that user, and the agents read the Foundry IQ and Web IQ knowledge bases as the Foundry
-project.
+One Foundry prompt agent definition in two variants: the same model, harness, instructions and
+question, with only the tools and skills changing, so the app can compare an answer with the
+*Caldova Sales* business plugin against one without. Both run on the **Microsoft Copilot harness**
+(preview), the managed runtime that gives a prompt agent skills. The agents run with the signed-in
+user's token, which the app forwards: Work IQ acts as that user, and the agents read the Web IQ
+knowledge base as the Foundry project.
 
-| Variant | Directory | Runner key | Agent name | Display name | Tools |
-| --- | --- | --- | --- | --- | --- |
-| With IQ | `scenario-with-iq/` | `with_iq` | `<project>-with-iq` | Scenario assistant – with IQ | Fabric IQ ontology, Foundry IQ knowledge, Web IQ public context and, when Work IQ is enabled, Work IQ mail |
-| Without IQ | `scenario-without-iq/` | `without_iq` | `<project>-without-iq` | Scenario assistant – without IQ | None |
+| Variant | Directory | Runner key | Agent name | Display name | Tools | Skills |
+| --- | --- | --- | --- | --- | --- | --- |
+| With IQ | `scenario-with-iq/` | `with_iq` | `<project>-with-iq` | Caldova Sales assistant – with IQ | Work IQ (when enabled), Web IQ public context; harness file reads only | `workiq-preview-1`, `business-plugins` and the plugin's four skills |
+| Without IQ | `scenario-without-iq/` | `without_iq` | `<project>-without-iq` | Caldova Sales assistant – without IQ | None; every harness built-in tool off | None |
 
 Terraform names each variant in its `foundry_agents` output and gives the names to the container
-app as `AGENT_WITH_IQ` and `AGENT_WITHOUT_IQ`.
+app as `AGENT_WITH_IQ` and `AGENT_WITHOUT_IQ`. A harness agent is invoked only on its own agent
+endpoint, inside a conversation; the app does both ([runtime integration](../docs/runtime-integration.md)).
 
 ## Files
 
 | File | Variants | Purpose |
 | --- | --- | --- |
-| `agent.json` | All, byte-identical | The agent version's `description` (`{{agent_display_name}}`) and `definition`: `kind: prompt`, the model deployment (`{{agent_model_deployment}}`) and the reasoning effort (`{{agent_reasoning_effort}}`). |
-| `instructions.md` | All, byte-identical | The shared instructions, sent as the definition's `instructions`. |
-| `tools/FabricIQOntology.json` | With IQ | `fabric_iq_ontology`: `ScenarioOntology`'s ontology endpoint, allowing only `ask_ontology`, as the user. |
-| `tools/FoundryIQKnowledge.json` | With IQ | `foundry_iq_knowledge`: the agents' knowledge base of approved documents, such as `starter.txt`, allowing only `knowledge_base_retrieve`, as the project. |
+| `agent.json` | All, byte-identical | The agent version's `description` (`{{agent_display_name}}`) and `definition`: `kind: prompt`, the model deployment (`{{agent_model_deployment}}`), `harness: {type: microsoft_copilot_preview}` and the reasoning effort (`{{agent_reasoning_effort}}`). |
+| `instructions.md` | All, byte-identical | The shared instructions, sent as the definition's `instructions`. They hold no account facts: those reach the agent only through its tools and skills. |
+| `tools/CopilotBuiltIns.json` | All | The harness's built-in tools (`microsoft_copilot_toolset_preview`): off by default, with only `filesystem_read` on for the with-IQ variant, to read its skills. No shell, web fetch, file writes or subagents. |
+| `tools/WorkIQ.json` | With IQ, when Work IQ is enabled | `work_iq`: Work IQ's MCP server on the `work-iq` connection, as the user, allowing only `discover`, `retrieve` and `fetch`. |
 | `tools/WebIQPublicContext.json` | With IQ | `web_iq_public_context`: the `<project>-public-context` knowledge base, whose only source is Web IQ, allowing only `knowledge_base_retrieve`, as the project. |
-| `tools/WorkIQMail.json` | With IQ, when Work IQ is enabled | `work_iq_mail`: Work IQ's MCP server, allowing only `fetch`, on the `work-iq` connection, as the user. |
+| `skills.json` | With IQ | The skills the agent references, by name, from the repository's [`skills/`](../skills/) directory. |
 
-Each tool file holds exactly `type: mcp`, its `server_label`, `server_description`, `server_url`,
+An MCP tool file holds exactly `type: mcp`, its `server_label`, `server_description`, `server_url`,
 `project_connection_id`, `allowed_tools` and `require_approval: never`, and no headers: every tool
-authenticates through its project connection, so no definition holds a credential. The runner fills
-the placeholders from Terraform outputs and refuses any other placeholder:
+authenticates through its project connection, so no definition holds a credential. The built-in
+toolset must keep `default_config: {enabled: false}` and may only enable named built-in tools, so a
+new built-in never reaches the agent unreviewed. The runner fills the placeholders from Terraform
+outputs and refuses any other placeholder:
 
 | Placeholders | Terraform output |
 | --- | --- |
 | `agent_display_name` | `foundry_agents.<variant>.display_name` |
 | `agent_model_deployment`, `agent_reasoning_effort` | `agent_settings` (`model_deployment`, `reasoning_effort`; a null effort drops the setting) |
-| `fabric_iq_mcp_endpoint`, `fabric_iq_connection` | `fabric_iq_connections.scenario` (`server_url`, `name`) |
-| `knowledge_base_mcp_endpoint`, `knowledge_base_connection` | `foundry_tool_connections.knowledge_base` |
 | `public_context_mcp_endpoint`, `public_context_connection` | `foundry_tool_connections.public_context` |
 | `work_iq_mail_mcp_endpoint`, `work_iq_mail_connection` | `foundry_tool_connections.work_iq_mail`, null when Work IQ is disabled |
 
-## Tools and instructions
+The template's Fabric IQ ontology and Foundry IQ knowledge tools are off this agent: the platform
+still provisions them with the template's sample data, and their placeholders stay available.
 
-The tool descriptions, at most 1,024 characters each, carry what is specific to a tool, so the
-shared instructions stay generic:
+## Tools, skills and instructions
 
-- **Fabric IQ ontology** asks one question about the rows of one entity, with values in quotes, such
-  as which `Asset` rows have a given `Status`, with each asset's site. Its rows are the only current
-  facts.
-- **Foundry IQ knowledge** retrieves passages from the approved documents. The agent takes each
-  document's title and section from the passage text, because a result can omit citation markers.
-- **Web IQ public context** is for public, general context only, such as a manufacturer's guidance
-  about a type of equipment. A query never holds a site, asset or person's name, and the agent uses at
-  most one line, labelled "Public context, not company guidance".
-- **Work IQ mail** makes one `fetch` of exactly
-  `/me/messages?$search="<asset name>"&$select=subject,from,receivedDateTime,webLink,body&$top=10`.
-  Work IQ's server also offers tools that act, so the tool allows only `fetch`.
+- **Work IQ** finds the business plugin's entries with `discover`, then reads what they point to:
+  `fetch` for a mail message or a meeting, `retrieve` with the `grounding` strategy for a document.
+  Work IQ's server also offers tools that act, so the tool allows only these three.
+- **Web IQ public context** is for public, general context only, such as EU pharmaceutical
+  regulation. A query never names a customer, product or person.
+- **`workiq-preview-1`** is the Work IQ product team's preview skill for Work IQ's tools, including
+  `discover` for business plugins, as the GitHub Copilot app and CLI use it.
+- **`business-plugins`** adds what is specific to this agent: discover first, how to follow each
+  entry type, and that the agent can't run `workiq-preview-1`'s artifact downloader (no shell and no
+  user token), so it uses the attached copies of the plugin's skills instead.
+- **`customer-meeting-prep`, `discount-approval`, `at-risk-renewal`, `annterra-account-rules`** are
+  copies of the plugin's own skills, published from the same files the plugin was built from. The
+  agent uses one only when `discover` returns it for the request: the plugin decides which rules apply.
 
-The instructions open with which tools each kind of question calls, then the rules (cite only
-sources received in the conversation, never fill a gap from memory, read-only), then the reply
-format: a Markdown answer with a marker after each fact (`[D1]` ontology data, `[F1]` or `[F1 §2]` an
-approved document, `[Web1]` public context, `[W1]` a mail message), a *Sources* line per marker and
-a numbered *Steps* list of the tools called. The app shows the markers as source chips. Because the
-without-IQ variant shares the instructions, they hold no document content or sample facts: those
-reach an agent only through its tools. They stay within 8,000 characters and contain no braces.
+The instructions name the tools and skills, then the rules (cite only sources received in the
+conversation, never fill a gap from memory, never disclose price floors, read-only), then the reply
+format: a Markdown answer with a marker after each fact (`[W1]` a Work IQ source: a plugin entry,
+mail, meeting or document; `[Web1]` public context), a *Sources* line per marker and a numbered
+*Steps* list of the tools and skills used. The app shows the markers as source chips. They stay
+within 8,000 characters and contain no braces.
 
 ## Work IQ is optional
 
-`WorkIQMail` is the only optional tool (`OPTIONAL_TOOLS` in `foundry_agent.py`). With Terraform's
-`work_iq_enabled = false`, the default, there is no Work IQ registration, connection or tool: the
-runner renders `scenario-with-iq` without `WorkIQMail`, and that tool's placeholders need no values.
-Enabling Work IQ changes the rendered definition, so the runner publishes a new version. It needs a
-Microsoft 365 mailbox per user, a Copilot Credits spending policy that covers the Work IQ API, which
-bills custom agents' Work IQ calls even for users with a Microsoft 365 Copilot licence, administrator
-consent to `WorkIQAgent.Ask` and `offline_access`, and each user's one-time consent
-([Work IQ](../docs/getting-started.md#work-iq)). After switching `work_iq_enabled`, rerun the
-deployment through the agent phase. Without a tenant that meets these prerequisites, Work IQ stays
-unverified.
-
-## Add a variant
-
-To show what one IQ adds, add a `scenario-no-<iq>` variant, such as `scenario-no-fabric`:
-
-1. Create `agents/scenario-no-<iq>/` with byte-identical copies of `agent.json` and
-   `instructions.md`, and `tools/` with byte-identical copies of the with-IQ tools except that IQ's.
-   The instructions need no change: an agent skips the tools it doesn't have.
-2. Add the variant's key and directory to `VARIANTS` in
-   [`foundry_agent.py`](../.github/skills/deploy-platform/scripts/foundry_agent.py).
-3. Name its agent in Terraform's `foundry_agents` output and the container app's settings, and add
-   it to the app's variants.
+`WorkIQ` is the only optional tool (`OPTIONAL_TOOLS` in `foundry_agent.py`). With Terraform's
+`work_iq_enabled = false` there is no Work IQ registration, connection or tool. This demo needs it:
+a Microsoft 365 mailbox per user, a Copilot Credits spending policy that covers the Work IQ API,
+which bills custom agents' Work IQ calls even for users with a Microsoft 365 Copilot licence,
+administrator consent to `WorkIQAgent.Ask` and `offline_access`, and each user's one-time consent
+([Work IQ](../docs/getting-started.md#work-iq)).
 
 ## Deploy and check
 
-The deployment runner's `agent` phase publishes the agents after DEV readiness, outside Terraform
-state ([deployment skill](../.github/skills/deploy-platform/SKILL.md)):
+The deployment runner's `agent` phase publishes the skills and agents after DEV readiness, outside
+Terraform state ([deployment skill](../.github/skills/deploy-platform/SKILL.md)):
 
-1. `foundry_agent.py` renders each variant with Terraform's outputs, leaving out `WorkIQMail` unless
-   Work IQ is enabled, and records the rendered body's sha256 in the agent's metadata.
-2. The runner compares that digest with each agent's latest version and, after one `agent-publish`
-   approval, creates a missing agent or publishes a new version of a changed one. An unchanged digest
-   publishes nothing.
+1. `foundry_agent.py` renders each variant with Terraform's outputs, leaving out `WorkIQ` unless
+   Work IQ is enabled, and records the definition's sha256 in the agent's metadata. A skill counts by
+   its files' sha256, not by the version Foundry gives it.
+2. The runner finds, for each skill, a live version holding its reviewed files: its own receipt, or
+   the default version's content. After one `agent-publish` approval it publishes each missing or
+   changed skill as a new default version (multipart upload of its files), then creates each missing
+   agent or publishes a new version of each changed one, pinning the skill versions. The harness is
+   chosen when an agent is created and can't be added to an existing agent.
 3. It reads every agent back and reports it ready only when its latest version carries the reviewed
-   digest. A published agent isn't a ready app: each user still consents to the tools that act as
-   them ([runtime integration](../docs/runtime-integration.md)).
+   digest. Each user still consents to Work IQ on their first question in the app.
 
 Check and preview the definitions offline, without Azure:
 
 ```sh
 python3 .github/skills/deploy-platform/scripts/foundry_agent.py validate
 python3 .github/skills/deploy-platform/scripts/foundry_agent.py render \
-  --source agents/scenario-with-iq --variant with_iq --values <placeholder-values.json> \
-  --omit WorkIQMail
+  --source agents/scenario-with-iq --variant with_iq --values <placeholder-values.json>
 ```
 
-`validate` loads every variant, including the optional tool, and checks that the shared files are
-byte-identical. Leave out `--omit WorkIQMail` to render the definition with Work IQ. When you change
-a definition, keep every tool read-only with its exact allow-list and no approval step, then run
-`python3 -B -m unittest discover -s .github/skills/deploy-platform/tests`. Never add a tool, widen an
-allow-list or add a credential to pass a check.
+`validate` loads every variant, including the optional tool and every skill, and checks that the
+shared files are byte-identical. When you change a definition or a skill, keep every MCP tool
+read-only with its exact allow-list and no approval step, keep the built-in tools off except what a
+variant needs, then run `python3 -B -m unittest discover -s .github/skills/deploy-platform/tests`.
+Never add a tool, widen an allow-list, enable a built-in tool or add a credential to pass a check.

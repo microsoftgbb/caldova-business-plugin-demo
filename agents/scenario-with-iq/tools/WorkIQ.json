@@ -1,0 +1,13 @@
+{
+  "type": "mcp",
+  "server_label": "work_iq",
+  "server_description": "Work IQ's MCP server, as the signed-in user, read-only. discover finds the organization's Microsoft IQ business plugin entries for a task, such as the Caldova Sales plugin's account guidance, skills and references to mail, meetings, people, documents and public pages: call it first and once, with intent set to the user's request and top set to 10. fetch reads one referenced mail message or meeting by its path, as the business-plugins skill describes, such as /me/messages/<ID> or /me/events filtered by iCalUId. retrieve, always with strategy grounding, reads passages of a referenced document or other Microsoft 365 content for a query that names it. Never send, reply, schedule, create, change or delete anything. Use only what these calls return, dated by the date the content states.",
+  "server_url": "{{work_iq_mail_mcp_endpoint}}",
+  "project_connection_id": "{{work_iq_mail_connection}}",
+  "allowed_tools": [
+    "discover",
+    "retrieve",
+    "fetch"
+  ],
+  "require_approval": "never"
+}

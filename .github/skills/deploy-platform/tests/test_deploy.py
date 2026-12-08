@@ -15,6 +15,7 @@ import unittest
 from unittest import mock
 import urllib.error
 import urllib.parse
+import zipfile
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -980,7 +981,7 @@ class ScenarioContractTests(unittest.TestCase):
     def test_the_agents_follow_the_contract(self):
         self.assertEqual(deploy.foundry.VARIANTS, {"with_iq": "agents/scenario-with-iq",
                                                    "without_iq": "agents/scenario-without-iq"})
-        self.assertEqual(deploy.foundry.OPTIONAL_TOOLS, frozenset({"WorkIQMail"}))
+        self.assertEqual(deploy.foundry.OPTIONAL_TOOLS, frozenset({"WorkIQ"}))
         # Terraform names the agents the runner publishes, from the same sources.
         infra = "\n".join(path.read_text(encoding="utf-8") for path in sorted((REPO / "infra").glob("*.tf")))
         for key, source in deploy.foundry.VARIANTS.items():
@@ -2319,15 +2320,20 @@ class StateAndCliTests(unittest.TestCase):
 
 
 class FakeFoundry(FakeHttp):
-    """Foundry Agent Service's agents API over an in-memory project; other routes behave as in FakeHttp."""
+    """Foundry Agent Service's agents and skills APIs over an in-memory project; other routes behave as in FakeHttp."""
 
     def __init__(self, endpoint, agents=None):
         super().__init__()
         self.endpoint = endpoint
         self.agents = dict(agents or {})
+        # Skill name -> {"default": version, "versions": {version: [(relative path, bytes)]}}.
+        self.skills = {}
         self.publish_errors = []
+        self.skill_errors = []
 
     def request(self, method, url, headers=None, body=None, timeout=120, attempts=None):
+        if url.startswith(self.endpoint + "/skills"):
+            return self.skill_request(method, url, headers, body, attempts)
         if not url.startswith(self.endpoint + "/agents"):
             return super().request(method, url, headers, body, timeout, attempts)
         self.calls.append((method, url, body, dict(headers or {})))
@@ -2346,6 +2352,50 @@ class FakeFoundry(FakeHttp):
             return reply(body=self.store(parts[1], body)["versions"]["latest"])
         raise AssertionError(f"unexpected request: {method} {url}")
 
+    def skill_request(self, method, url, headers, body, attempts):
+        self.calls.append((method, url, body, dict(headers or {})))
+        self.attempts.append(attempts)
+        path, _, query = url[len(self.endpoint):].partition("?")
+        assert query == "api-version=v1", url
+        parts = path.strip("/").split("/")
+        skill = self.skills.get(parts[1])
+        if method == "POST" and len(parts) == 3 and parts[2] == "versions":
+            if self.skill_errors:
+                return self.skill_errors.pop(0)
+            boundary = headers["Content-Type"].split("boundary=", 1)[1].encode()
+            files = []
+            for part in body.split(b"--" + boundary)[1:-1]:
+                head, _, content = part.partition(b"\r\n\r\n")
+                match = re.search(rb'name="files"; filename="([^"]+)"', head)
+                if match:
+                    files.append((match.group(1).decode(), content[:-2]))
+            self.publish_skill(parts[1], files)
+            version = self.skills[parts[1]]["default"]
+            return reply(body={"object": "skill.version", "name": parts[1], "version": version})
+        if method == "GET" and skill is None:
+            return reply(404, {"error": {"code": "not_found"}})
+        if method == "GET" and len(parts) == 2:
+            return reply(body={"name": parts[1], "default_version": skill["default"],
+                               "latest_version": max(skill["versions"], key=int)})
+        if method == "GET" and len(parts) == 4 and parts[2] == "versions":
+            if parts[3] not in skill["versions"]:
+                return reply(404, {"error": {"code": "not_found"}})
+            return reply(body={"name": parts[1], "version": parts[3]})
+        if method == "GET" and len(parts) == 5 and parts[4] == "content":
+            buffer = io.BytesIO()
+            with zipfile.ZipFile(buffer, "w") as bundle:
+                for relative, content in skill["versions"][parts[3]]:
+                    bundle.writestr(relative, content)
+            return deploy.Response(200, {"Content-Type": "application/zip"}, buffer.getvalue())
+        raise AssertionError(f"unexpected request: {method} {url}")
+
+    def publish_skill(self, name, files):
+        skill = self.skills.setdefault(name, {"default": None, "versions": {}})
+        version = str(len(skill["versions"]) + 1)
+        skill["versions"][version] = list(files)
+        skill["default"] = version
+        return version
+
     def store(self, name, body):
         previous = self.agents.get(name)
         version = str(int(previous["versions"]["latest"]["version"]) + 1) if previous else "1"
@@ -2360,7 +2410,9 @@ class AgentAndAppTests(unittest.TestCase):
     SEARCH = "https://srch.search.windows.net"
     AGENTS = {"with_iq": ("demo-with-iq", "Scenario assistant – with IQ"),
               "without_iq": ("demo-without-iq", "Scenario assistant – without IQ")}
-    WITH_IQ_TOOLS = ["fabric_iq_ontology", "foundry_iq_knowledge", "web_iq_public_context", "work_iq_mail"]
+    WITH_IQ_TOOLS = ["web_iq_public_context", "work_iq"]
+    SKILLS = ["workiq-preview-1", "business-plugins", "customer-meeting-prep", "discount-approval", "at-risk-renewal",
+              "annterra-account-rules"]
     REGISTRY = "crdemoab12"
     APP_URL = "https://ca-demo.blue-sea-123.swedencentral.azurecontainerapps.io"
     CLIENT = "cccccccc-cccc-4ccc-8ccc-cccccccccccc"
@@ -2396,6 +2448,7 @@ class AgentAndAppTests(unittest.TestCase):
     def agent_context(self, agents=None, status="", **outputs):
         root = make_root(self)
         shutil.copytree(REPO / "agents", root / "agents")
+        shutil.copytree(REPO / "skills", root / "skills")
         http = FakeFoundry(self.ENDPOINT, agents)
         ctx = make_context(self, root, FakeShell([TOKEN_RULE, (command("git", "status", "--porcelain"),
                                                                 deploy.Result(0, status))]), http)
@@ -2403,17 +2456,20 @@ class AgentAndAppTests(unittest.TestCase):
         return ctx, http
 
     def current(self, ctx, *keys):
-        """Live agents that already run the reviewed definitions of `keys`."""
+        """Live agents that already run the reviewed definitions of `keys`, and the skills they reference."""
         _, agents, _ = deploy.foundry_agents(ctx)
         project = FakeFoundry(self.ENDPOINT)
         for agent in agents:
             if agent["key"] in keys:
                 project.store(agent["name"], agent["body"])
+                for name, skill in agent["skills"].items():
+                    if name not in ctx.http.skills:
+                        ctx.http.publish_skill(name, skill["files"])
         return project.agents
 
     @staticmethod
     def labels(body):
-        return [tool["server_label"] for tool in body["definition"]["tools"]]
+        return [tool["server_label"] for tool in body["definition"]["tools"] if tool["type"] == "mcp"]
 
     def test_the_agents_are_created_after_one_approval_that_names_them(self):
         ctx, http = self.agent_context()
@@ -2426,48 +2482,68 @@ class AgentAndAppTests(unittest.TestCase):
             self.assertIn(source, message)
         self.assertFalse(http.posts(r"/agents"))
 
+        for name in self.SKILLS:
+            self.assertIn(f"Publish Foundry skill {name} from skills/{name}", message)
+        self.assertLess(message.index("Publish Foundry skill"), message.index("Create Foundry agent"))
+        self.assertFalse(http.posts(r"/skills"))
+
         ctx.args.approve = {"agent-publish": True}
         report = deploy.phase_agent(ctx)
+        # Each skill is published once, from its reviewed files, as its default version, before the agents.
+        published = [url for url, _ in http.posts(r"/skills/")]
+        self.assertEqual(published, [f"{self.ENDPOINT}/skills/{name}/versions?api-version=v1" for name in self.SKILLS])
+        self.assertEqual({name: http.skills[name]["versions"]["1"] for name in self.SKILLS},
+                         {name: deploy.foundry.skill_files(REPO, name) for name in self.SKILLS})
+        posts = [url for method, url, _, _ in http.calls if method == "POST"]
+        self.assertLess(max(posts.index(url) for url in published), posts.index(f"{self.ENDPOINT}/agents?api-version=v1"))
         created = {body["name"]: body for url, body in http.posts(r"/agents\?api-version=v1$")}
         self.assertEqual(sorted(created), sorted(name for name, _ in self.AGENTS.values()))
         self.assertEqual({name: self.labels(body) for name, body in created.items()},
                          {"demo-with-iq": self.WITH_IQ_TOOLS, "demo-without-iq": []})
         instructions = {body["definition"]["instructions"] for body in created.values()}
         self.assertEqual(instructions, {(REPO / "agents" / "scenario-with-iq" / "instructions.md").read_text(encoding="utf-8")})
+        sha256 = {name: deploy.foundry.skill_digest(deploy.foundry.skill_files(REPO, name)) for name in self.SKILLS}
         for body in created.values():
-            self.assertEqual((body["definition"]["kind"], body["definition"]["model"], body["definition"]["reasoning"]),
-                             ("prompt", "agent", {"effort": "low"}))
-            # The digest covers the version body; the name only addresses the agent.
+            self.assertEqual((body["definition"]["kind"], body["definition"]["model"], body["definition"]["reasoning"],
+                              body["definition"]["harness"]),
+                             ("prompt", "agent", {"effort": "low"}, {"type": "microsoft_copilot_preview"}))
+            # The digest covers the version body, with each skill by its files; the name only addresses the agent.
             version = {key: value for key, value in body.items() if key != "name"}
-            self.assertEqual(body["metadata"][deploy.foundry.DIGEST_KEY], deploy.foundry.digest(version))
+            self.assertEqual(body["metadata"][deploy.foundry.DIGEST_KEY], deploy.foundry.digest(version, sha256))
             # Every placeholder is filled at deployment; tools take no per-request input.
             self.assertNotIn("{{", json.dumps(body))
-        tools = {tool["server_label"]: tool for tool in created["demo-with-iq"]["definition"]["tools"]}
-        self.assertEqual(tools["fabric_iq_ontology"]["project_connection_id"], "fabric-iq-scenario")
-        self.assertIn(f"/items/{ONTOLOGY}/ontologyEndpoint", tools["fabric_iq_ontology"]["server_url"])
-        self.assertEqual((tools["work_iq_mail"]["project_connection_id"], tools["work_iq_mail"]["server_url"]),
+        self.assertEqual(created["demo-with-iq"]["definition"]["skills"],
+                         [{"name": name, "version": "1"} for name in self.SKILLS])
+        self.assertNotIn("skills", created["demo-without-iq"]["definition"])
+        tools = {tool["server_label"]: tool for tool in created["demo-with-iq"]["definition"]["tools"]
+                 if tool["type"] == "mcp"}
+        self.assertEqual((tools["work_iq"]["project_connection_id"], tools["work_iq"]["server_url"]),
                          ("work-iq", "https://workiq.svc.cloud.microsoft/mcp"))
-        self.assertEqual(tools["foundry_iq_knowledge"]["project_connection_id"], "demo-knowledge-mcp")
         self.assertEqual(tools["web_iq_public_context"]["project_connection_id"], "public-context-mcp")
         for method, url, body, headers in http.calls:
-            self.assertEqual(headers["Authorization"], f"Bearer {TOKEN}")
+            self.assertEqual((headers["Authorization"], headers["Foundry-Features"]),
+                             (f"Bearer {TOKEN}", "MicrosoftCopilot=V1Preview,Skills=V1Preview"))
         scopes = {call[call.index("--scope") + 1] for call in ctx.shell.matching(command("az", "account", "get-access-token"))}
         self.assertEqual(scopes, {deploy.FOUNDRY_SCOPE})
-        self.assertIn("demo-with-iq v1 (" + ", ".join(self.WITH_IQ_TOOLS) + ")", report)
+        self.assertIn("demo-with-iq v1 (" + ", ".join(self.WITH_IQ_TOOLS) + "; skills "
+                      + ", ".join(f"{name} v1" for name in self.SKILLS) + ")", report)
         self.assertIn("demo-without-iq v1 (no tools)", report)
         self.assertIn("gpt-5.4-mini", report)
         receipt = ctx.state.section("agents")["with_iq"]
         self.assertEqual((receipt["name"], receipt["version"], receipt["published"]["status"], receipt["work_iq_enabled"]),
                          ("demo-with-iq", "1", "done", True))
+        self.assertEqual(receipt["skills"], {name: "1" for name in self.SKILLS})
+        self.assertEqual({name: (entry["status"], entry["version"]) for name, entry in ctx.state.section("skills").items()},
+                         {name: ("done", "1") for name in self.SKILLS})
 
-    def test_work_iq_mail_is_published_only_while_work_iq_is_enabled(self):
-        # Off: the with-IQ agent leaves out its optional mail tool, whose connection does not exist.
+    def test_work_iq_is_published_only_while_work_iq_is_enabled(self):
+        # Off: the with-IQ agent leaves out its optional Work IQ tool, whose connection does not exist.
         ctx, http = self.agent_context(**self.outputs(work_iq=False))
         ctx.args.yes = True
         with mock.patch.object(deploy.foundry, "render", wraps=deploy.foundry.render) as render:
             report = deploy.phase_agent(ctx)
         self.assertEqual({call.args[2]: call.kwargs["omit"] for call in render.call_args_list},
-                         {"with_iq": frozenset({"WorkIQMail"}), "without_iq": frozenset()})
+                         {"with_iq": frozenset({"WorkIQ"}), "without_iq": frozenset()})
         created = {body["name"]: body for _, body in http.posts(r"/agents\?api-version=v1$")}
         self.assertEqual(self.labels(created["demo-with-iq"]), self.WITH_IQ_TOOLS[:-1])
         self.assertNotIn("work_iq", json.dumps(created["demo-with-iq"]["definition"]["tools"]))
@@ -2479,6 +2555,8 @@ class AgentAndAppTests(unittest.TestCase):
                 before = len(http.posts(r"/agents"))
                 self.assertIn(f"demo-with-iq v{version} ", deploy.phase_agent(ctx))
                 (url, body), = http.posts(r"/agents")[before:]
+                # The skills hold the same files, so the new version pins the versions already published.
+                self.assertEqual(body["definition"]["skills"], [{"name": name, "version": "1"} for name in self.SKILLS])
                 self.assertTrue(url.startswith(f"{self.ENDPOINT}/agents/demo-with-iq/versions?"))
                 self.assertEqual(self.labels(body), tools)
                 self.assertEqual(ctx.state.section("agents")["with_iq"]["work_iq_enabled"], work_iq)
@@ -2493,7 +2571,8 @@ class AgentAndAppTests(unittest.TestCase):
         self.assertIn("through the agent phase", change)
 
     def test_uncommitted_or_untracked_agent_definitions_are_never_published(self):
-        for status in (" M agents/scenario-with-iq/instructions.md\n", "?? agents/scenario-with-iq/tools/Draft.json\n"):
+        for status in (" M agents/scenario-with-iq/instructions.md\n", "?? agents/scenario-with-iq/tools/Draft.json\n",
+                       " M skills/customer-meeting-prep/SKILL.md\n"):
             with self.subTest(status=status):
                 ctx, http = self.agent_context(status=status)
                 ctx.args.yes = True
@@ -2501,7 +2580,7 @@ class AgentAndAppTests(unittest.TestCase):
                     deploy.phase_agent(ctx)
                 self.assertIn("git status -- agents", " ".join(stop.exception.next_steps))
                 self.assertEqual(ctx.shell.matching(command("git", "status")),
-                                 [["git", "status", "--porcelain", "--untracked-files=all", "--", "agents"]])
+                                 [["git", "status", "--porcelain", "--untracked-files=all", "--", "agents", "skills"]])
                 self.assertFalse(http.calls)
 
     def test_current_agents_publish_nothing_and_need_no_approval(self):
@@ -2524,6 +2603,41 @@ class AgentAndAppTests(unittest.TestCase):
         self.assertTrue(url.startswith(f"{self.ENDPOINT}/agents/demo-with-iq/versions?"))
         self.assertNotIn("name", body)
         self.assertEqual(ctx.state.section("agents")["with_iq"]["published"]["version"], "2")
+
+    def test_published_skills_are_reused_and_only_a_changed_skill_gets_a_new_version(self):
+        ctx, http = self.agent_context()
+        ctx.args.yes = True
+        deploy.phase_agent(ctx)
+        before = len(http.calls)
+        # Unchanged: this checkout's receipts name versions that still exist, so nothing is downloaded or published.
+        deploy.phase_agent(ctx)
+        self.assertFalse(http.posts(r"/skills/")[len(self.SKILLS):])
+        self.assertFalse([url for method, url, _, _ in http.calls[before:] if url.endswith("/content?api-version=v1")])
+        # Another checkout has no receipts: it compares the default version's content and reuses it.
+        ctx.state.data.pop("skills")
+        deploy.phase_agent(ctx)
+        self.assertEqual(len(http.posts(r"/skills/")), len(self.SKILLS))
+        # A changed skill gets a new default version, and the with-IQ agent a new version that pins it.
+        path = ctx.root / "skills" / "at-risk-renewal" / "SKILL.md"
+        path.write_text(path.read_text(encoding="utf-8") + "\nOne more trigger.\n", encoding="utf-8")
+        report = deploy.phase_agent(ctx)
+        self.assertEqual(http.posts(r"/skills/")[len(self.SKILLS):][0][0],
+                         f"{self.ENDPOINT}/skills/at-risk-renewal/versions?api-version=v1")
+        self.assertEqual(len(http.posts(r"/skills/")), len(self.SKILLS) + 1)
+        url, body = http.posts(r"/agents")[-1]
+        self.assertTrue(url.startswith(f"{self.ENDPOINT}/agents/demo-with-iq/versions?"))
+        self.assertIn({"name": "at-risk-renewal", "version": "2"}, body["definition"]["skills"])
+        self.assertIn("demo-with-iq v2 ", report)
+        self.assertIn("at-risk-renewal v2", report)
+
+    def test_a_failed_skill_publish_is_recorded_before_any_agent_changes(self):
+        ctx, http = self.agent_context()
+        ctx.args.yes = True
+        http.skill_errors = [reply(400, {"error": {"code": "invalid", "message": "rejected"}})]
+        with self.assertRaisesRegex(deploy.Blocked, "Publishing skill workiq-preview-1 failed with HTTP 400"):
+            deploy.phase_agent(ctx)
+        self.assertEqual(ctx.state.section("skills")["workiq-preview-1"]["status"], "failed")
+        self.assertFalse(http.posts(r"/agents"))
 
     def test_a_refused_or_failed_publish_is_recorded_and_not_reported_ready(self):
         for status, expected in ((403, "Foundry User"), (400, "failed with HTTP 400")):

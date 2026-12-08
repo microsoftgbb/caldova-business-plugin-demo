@@ -338,9 +338,15 @@ class Http:
     def _send(self, method, url, headers, body, timeout):
         headers = dict(headers or {})
         headers.setdefault("Accept", "application/json")
-        data = None if body is None else json.dumps(body).encode("utf-8")
-        if data is not None:
-            headers["Content-Type"] = "application/json"
+        if isinstance(body, (bytes, bytearray)):
+            # A raw body, such as a multipart upload, comes with the caller's own Content-Type.
+            if "Content-Type" not in headers:
+                raise ValueError("A raw request body needs its Content-Type.")
+            data = bytes(body)
+        else:
+            data = None if body is None else json.dumps(body).encode("utf-8")
+            if data is not None:
+                headers["Content-Type"] = "application/json"
         request = urllib.request.Request(url, data=data, method=method, headers=headers)
         try:
             with self._opener.open(request, timeout=timeout) as response:
@@ -2940,7 +2946,7 @@ APP_CONTEXT = "app"
 APP_BUILD_PATHS = (APP_CONTEXT,)
 APP_HEALTH_ATTEMPTS = 30
 # The reviewed agent definitions: a published version always corresponds to committed files.
-AGENT_PATHS = ("agents",)
+AGENT_PATHS = ("agents", foundry.SKILLS_DIRECTORY)
 
 
 def foundry_endpoint(values):
@@ -2950,8 +2956,11 @@ def foundry_endpoint(values):
     return endpoint
 
 
-def foundry_call(ctx, method, url, body=None):
-    """One Foundry Agent Service call with the deployer's token; retries only throttling and transient reads."""
+def foundry_call(ctx, method, url, body=None, content_type=None, accept=None):
+    """One Foundry Agent Service call with the deployer's token; retries only throttling and transient reads.
+
+    Every call opts into the harness and skills previews, which the reviewed definitions may use.
+    """
     attempt = 0
     while True:
         attempt += 1
@@ -2959,9 +2968,13 @@ def foundry_call(ctx, method, url, body=None):
         if not token:
             raise Waiting("Azure CLI could not get a Foundry token for you.",
                           "Sign in again with az login as the deploying user, then rerun deploy.py up.")
+        headers = {"Authorization": f"Bearer {token}", "Foundry-Features": foundry.FEATURES}
+        if content_type:
+            headers["Content-Type"] = content_type
+        if accept:
+            headers["Accept"] = accept
         try:
-            response = ctx.http.request(method, url, headers={"Authorization": f"Bearer {token}"}, body=body,
-                                        attempts=1)
+            response = ctx.http.request(method, url, headers=headers, body=body, attempts=1)
         except TransportError:
             if method == "GET" and attempt < 5 and ctx.remaining() > 30:
                 ctx.sleep(10)
@@ -3032,12 +3045,74 @@ def foundry_agents(ctx):
             omit = frozenset() if work_iq else foundry.OPTIONAL_TOOLS & present
             body = foundry.render(ctx.root / source, {**shared, "agent_display_name": entry["display_name"]}, key,
                                   omit=omit)
+            skills = foundry.skill_set(ctx.root / source)
             url = foundry.agent_url(endpoint, entry["name"])
         except (foundry.DefinitionError, OSError) as error:
             raise Blocked(str(error)) from None
         agents.append({"key": key, "name": entry["name"], "display_name": entry["display_name"], "source": source,
-                       "body": body, "url": url, "receipts": ctx.state.section("agents").setdefault(key, {})})
+                       "body": body, "skills": skills, "url": url,
+                       "receipts": ctx.state.section("agents").setdefault(key, {})})
     return endpoint, agents, work_iq
+
+
+def live_skill(ctx, endpoint, name, skill):
+    """The Foundry version of skill `name` that holds its reviewed files, or None when no version is known to.
+
+    A receipt from this checkout's earlier publish is trusted while its version exists; otherwise the default
+    version's content is compared, so another checkout of the same deployment reuses it instead of publishing again.
+    """
+    response = foundry_call(ctx, "GET", foundry.skill_url(endpoint, name))
+    if response.status == 404:
+        return None
+    if response.status != 200:
+        raise foundry_failure(f"Reading skill {name}", response)
+    receipt = ctx.state.section("skills").get(name) or {}
+    if receipt.get("status") == "done" and receipt.get("sha256") == skill["sha256"] and receipt.get("version"):
+        check = foundry_call(ctx, "GET", foundry.skill_url(endpoint, name, receipt["version"]))
+        if check.status == 200:
+            return receipt["version"]
+        if check.status != 404:
+            raise foundry_failure(f"Reading version {receipt['version']} of skill {name}", check)
+    default = (response.json(default={}) or {}).get("default_version")
+    if not default:
+        return None
+    content = foundry_call(ctx, "GET", foundry.skill_url(endpoint, name, str(default), content=True),
+                           accept="application/zip")
+    if content.status == 404:
+        return None
+    if content.status != 200:
+        raise foundry_failure(f"Reading the content of skill {name}", content)
+    return str(default) if foundry.skill_matches(content.body, skill["files"]) else None
+
+
+def foundry_skills(ctx, endpoint, agents):
+    """Every skill the agents reference, once: its files, sha256 and the live version that holds them, if any."""
+    skills = {}
+    for agent in agents:
+        for name, skill in agent["skills"].items():
+            skills.setdefault(name, {"name": name, **skill})
+    for name, skill in skills.items():
+        skill["version"] = live_skill(ctx, endpoint, name, skill)
+    return skills
+
+
+def publish_skill(ctx, endpoint, skill):
+    """Create a version of `skill` from its reviewed files, as the skill's default, and record its receipt."""
+    receipts = ctx.state.section("skills")
+    # Recorded before invoking: a publish that may have happened is observed on rerun, never repeated blindly.
+    receipts[skill["name"]] = {"sha256": skill["sha256"], "at": utc_now(), "status": "started"}
+    ctx.state.save()
+    content_type, payload = foundry.skill_upload(skill["files"])
+    response = foundry_call(ctx, "POST", foundry.skill_url(endpoint, skill["name"], versions=True), payload,
+                            content_type=content_type)
+    version = (response.json(default={}) or {}).get("version") if response.status in (200, 201) else None
+    if not version:
+        receipts[skill["name"]]["status"] = "failed"
+        ctx.state.save()
+        raise foundry_failure(f"Publishing skill {skill['name']}", response)
+    skill["version"] = str(version)
+    receipts[skill["name"]].update(status="done", version=skill["version"])
+    ctx.state.save()
 
 
 def live_agent(ctx, agent):
@@ -3065,24 +3140,33 @@ def require_committed(ctx, paths, inputs, reason):
 def phase_agent(ctx):
     require_committed(ctx, AGENT_PATHS, "the agent definitions", "a published version must match committed files")
     endpoint, agents, work_iq = foundry_agents(ctx)
+    skills = foundry_skills(ctx, endpoint, agents)
     for agent in agents:
         agent["status"] = foundry.status(live_agent(ctx, agent), agent["body"])
     pending = [agent for agent in agents if agent["status"] != "current"]
-    if pending:
+    unpublished = [skill for skill in skills.values() if not skill["version"]]
+    if pending or unpublished:
         approve(ctx, "agent-publish", "; ".join(
-            f"{'Create' if agent['status'] == 'missing' else 'Publish a new version of'} Foundry agent "
-            f"{agent['name']} ({agent['display_name']}) from {agent['source']} "
-            f"(sha256 {agent['body']['metadata'][foundry.DIGEST_KEY][:12]})" for agent in pending))
+            [f"Publish Foundry skill {skill['name']} from {foundry.SKILLS_DIRECTORY}/{skill['name']} "
+             f"(sha256 {skill['sha256'][:12]})" for skill in unpublished]
+            + [f"{'Create' if agent['status'] == 'missing' else 'Publish a new version of'} Foundry agent "
+               f"{agent['name']} ({agent['display_name']}) from {agent['source']} "
+               f"(sha256 {agent['body']['metadata'][foundry.DIGEST_KEY][:12]})" for agent in pending]))
+    # Skills first: each agent version pins the skill versions that hold its reviewed files.
+    for skill in unpublished:
+        publish_skill(ctx, endpoint, skill)
+    versions = {name: skill["version"] for name, skill in skills.items()}
     for agent in pending:
         created = agent["status"] == "missing"
         digest = agent["body"]["metadata"][foundry.DIGEST_KEY]
+        body = foundry.pin_skills(agent["body"], versions)
         # Recorded before invoking: a publish that may have happened is observed on rerun, never repeated blindly.
         agent["receipts"]["published"] = {"digest": digest, "at": utc_now(), "status": "started"}
         ctx.state.save()
         if created:
-            response = foundry_call(ctx, "POST", foundry.agent_url(endpoint), {"name": agent["name"], **agent["body"]})
+            response = foundry_call(ctx, "POST", foundry.agent_url(endpoint), {"name": agent["name"], **body})
         else:
-            response = foundry_call(ctx, "POST", foundry.agent_url(endpoint, agent["name"], versions=True), agent["body"])
+            response = foundry_call(ctx, "POST", foundry.agent_url(endpoint, agent["name"], versions=True), body)
         if response.status not in (200, 201):
             agent["receipts"]["published"]["status"] = "failed"
             ctx.state.save()
@@ -3101,14 +3185,18 @@ def phase_agent(ctx):
         version = (live.get("versions") or {}).get("latest", {}).get("version")
         # work_iq_enabled is recorded so a later change of it reminds the operator to publish again.
         agent["receipts"].update(name=agent["name"], version=version, digest=agent["body"]["metadata"][foundry.DIGEST_KEY],
-                                 work_iq_enabled=work_iq, ready_at=utc_now())
+                                 work_iq_enabled=work_iq, ready_at=utc_now(),
+                                 skills={name: versions[name] for name in agent["skills"]})
         ctx.state.save()
-        tools = [tool["server_label"] for tool in agent["body"]["definition"]["tools"]]
-        details.append(f"{agent['name']} v{version} ({', '.join(tools) or 'no tools'})")
+        tools = [tool["server_label"] for tool in agent["body"]["definition"]["tools"] if tool["type"] == "mcp"]
+        uses = ", ".join(tools) or "no tools"
+        if agent["skills"]:
+            uses += "; skills " + ", ".join(f"{name} v{versions[name]}" for name in agent["skills"])
+        details.append(f"{agent['name']} v{version} ({uses})")
     settings = outputs(ctx).get("agent_settings") or {}
     return (f"agents run their reviewed definitions on {settings.get('model')} (the {settings.get('model_deployment')} "
             f"deployment, reasoning effort {settings.get('reasoning_effort') or 'unset'}): " + "; ".join(details)
-            + ("" if work_iq else "; Work IQ is off, so the with-IQ agent has no mail tool"))
+            + ("" if work_iq else "; Work IQ is off, so the with-IQ agent has no Work IQ tool"))
 
 
 def app_tag(ctx):
