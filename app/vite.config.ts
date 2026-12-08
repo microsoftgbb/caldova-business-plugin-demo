@@ -42,6 +42,8 @@ export default defineConfig({
     // The constellation's three.js chunk (about 540 kB, 136 kB gzipped) is the one above the default 500 kB. It loads
     // lazily after the first paint and never gates the prompt.
     chunkSizeWarningLimit: 600,
+    // Fonts stay files: the CSP's font-src 'self' refuses the data: URIs Vite would inline for the smallest subsets.
+    assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined),
     // The app and MSAL's redirect bridge, each its own page.
     rolldownOptions: {
       input: {
