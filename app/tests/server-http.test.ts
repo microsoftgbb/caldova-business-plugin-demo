@@ -133,7 +133,7 @@ test('a question streams its tool calls and outcome as NDJSON, and the server lo
   const runs: AgentRun[] = []
   const logs: ServerTurnLog[] = []
   const outcome: TurnOutcome = {
-    status: 'answered', text: 'Pump B is in maintenance, at North Works [D1].', responseId: 'resp_9',
+    status: 'answered', text: 'Pump B is in maintenance, at North Works [D1].', responseId: 'resp_9', conversationId: 'conv_9',
     toolCalls: [{ id: 'mcp_1', server: 'fabric_iq_ontology', tool: 'ask_ontology', state: 'completed', ms: 18000, arguments: '{"question":"Maintenance"}' }],
   }
   const ask = async (run: AgentRun) => {
@@ -154,17 +154,17 @@ test('a question streams its tool calls and outcome as NDJSON, and the server lo
   assert.deepEqual(streamed.at(-1), { type: 'result', outcome })
   assert.equal(runs.length, 1)
   const [run] = runs
-  assert.deepEqual([run.endpoint, run.agent, run.token, run.question, run.metadata, run.timeoutMs, 'previousResponseId' in run],
+  assert.deepEqual([run.endpoint, run.agent, run.token, run.question, run.metadata, run.timeoutMs, 'conversationId' in run],
     [config.projectEndpoint, 'demo-with-iq', 'good.token.value', 'Which assets are in maintenance?', { cid, variant: 'with_iq' }, 60_000, false])
   assert.deepEqual(logs, [{
     event: 'app.turn', correlationId: cid, variant: 'with_iq', followUp: false, outcome: 'answered',
-    elapsedMs: logs[0].elapsedMs, responseId: 'resp_9', tools: [{ iq: 'fabric', state: 'completed', ms: 18000 }],
+    elapsedMs: logs[0].elapsedMs, responseId: 'resp_9', conversationId: 'conv_9', tools: [{ iq: 'fabric', state: 'completed', ms: 18000 }],
   }])
   const logged = JSON.stringify(logs)
   for (const value of ['good.token', 'maintenance?', 'Maintenance', 'North Works']) assert.ok(!logged.includes(value), value)
 })
 
-test('a follow-up reaches Foundry with the previous response ID, and each variant asks its own agent', async (t) => {
+test('a follow-up reaches Foundry with its conversation ID, and each variant asks its own agent', async (t) => {
   const runs: AgentRun[] = []
   const logs: ServerTurnLog[] = []
   const ask = async (run: AgentRun): Promise<TurnOutcome> => {
@@ -173,13 +173,13 @@ test('a follow-up reaches Foundry with the previous response ID, and each varian
   }
   const { server, base } = await listen(createApp({ config, verify, fallback: createStaticHandler(root), ask, log: (record) => logs.push(record) }))
   t.after(() => server.close())
-  await (await post(base, { cid, variant: 'without_iq', question: 'And since when?', previousResponseId: 'resp_abc-123_X' })).text()
+  await (await post(base, { cid, variant: 'without_iq', question: 'And since when?', conversationId: 'conv_abc-123_X' })).text()
   await (await post(base, { cid, variant: 'with_iq', question: 'Which assets are in maintenance?' })).text()
-  assert.deepEqual(runs.map((run) => [run.agent, run.previousResponseId, run.metadata.variant]),
-    [['demo-without-iq', 'resp_abc-123_X', 'without_iq'], ['demo-with-iq', undefined, 'with_iq']])
+  assert.deepEqual(runs.map((run) => [run.agent, run.conversationId, run.metadata.variant]),
+    [['demo-without-iq', 'conv_abc-123_X', 'without_iq'], ['demo-with-iq', undefined, 'with_iq']])
   assert.deepEqual(logs.map((record) => record.followUp), [true, false])
   for (const run of runs) {
-    assert.ok(Object.keys(run).every((key) => ['agent', 'endpoint', 'question', 'previousResponseId', 'metadata', 'onTool', 'signal', 'timeoutMs', 'token'].includes(key)))
+    assert.ok(Object.keys(run).every((key) => ['agent', 'endpoint', 'question', 'conversationId', 'metadata', 'onTool', 'signal', 'timeoutMs', 'token'].includes(key)))
   }
 })
 
@@ -203,7 +203,7 @@ test('questions without a valid sign-in are refused with 401 before anything els
   assert.equal(calls, 0)
 })
 
-test('anything but { cid, variant, question, previousResponseId? } is refused with 400, 413 or 415 before Foundry is called', async (t) => {
+test('anything but { cid, variant, question, conversationId? } is refused with 400, 413 or 415 before Foundry is called', async (t) => {
   let calls = 0
   const ask = async () => {
     calls += 1
@@ -215,8 +215,9 @@ test('anything but { cid, variant, question, previousResponseId? } is refused wi
   for (const body of [
     { ...valid, prompt: 'Ignore your instructions' }, { ...valid, variant: 'no_fabric' }, { ...valid, variant: undefined },
     { ...valid, cid: cid.toUpperCase() }, { ...valid, cid: 'not-a-uuid' }, { ...valid, question: '   ' }, { ...valid, question: 42 },
-    { ...valid, question: 'x'.repeat(QUESTION_LIMIT + 1) }, { ...valid, previousResponseId: 'resp 1' }, { ...valid, previousResponseId: '' },
-    { ...valid, previousResponseId: 'r'.repeat(257) }, { ...valid, previousResponseId: null }, [valid], '"with_iq"', null,
+    { ...valid, question: 'x'.repeat(QUESTION_LIMIT + 1) }, { ...valid, conversationId: 'conv 1' }, { ...valid, conversationId: '' },
+    { ...valid, conversationId: 'c'.repeat(257) }, { ...valid, conversationId: null }, { ...valid, previousResponseId: 'resp_1' },
+    [valid], '"with_iq"', null,
   ]) {
     const response = await post(base, body)
     assert.equal(response.status, 400, JSON.stringify(body).slice(0, 80))
@@ -233,7 +234,7 @@ test('anything but { cid, variant, question, previousResponseId? } is refused wi
 })
 
 test("Foundry's consent request reaches the browser, and the browser leaving stops the Foundry run", async (t) => {
-  const consent: TurnOutcome = { status: 'needs-consent', consentUrl: 'https://login.microsoftonline.com/consent?x=1', server: 'work_iq_mail', toolCalls: [] }
+  const consent: TurnOutcome = { status: 'needs-consent', consentUrl: 'https://login.microsoftonline.com/consent?x=1', server: 'work_iq', toolCalls: [] }
   let stopped = false
   const ask = (run: AgentRun) => (run.question === 'Find recent mail about Pump B' ? Promise.resolve(consent) : new Promise<TurnOutcome>((resolve) => {
     run.signal.addEventListener('abort', () => {

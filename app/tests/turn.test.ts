@@ -17,22 +17,24 @@ function options(send: Send, extra: Partial<TurnOptions> = {}): TurnOptions {
   return { question: QUESTION, send, clock: () => (now += 250), newId: () => cid, ...extra }
 }
 
-const answering = (text: string, toolCalls: ToolCall[] = []): Send => async () => ({ status: 'answered', text, responseId: 'resp_1', toolCalls })
+const answering = (text: string, toolCalls: ToolCall[] = []): Send => async () => ({ status: 'answered', text, responseId: 'resp_1', conversationId: 'conv_1', toolCalls })
 
-test('a live answer is parsed, timed and tied to its Foundry run, with the tool calls Foundry reported', async () => {
+test('a live answer is parsed, timed and tied to its Foundry run and conversation, with the tool calls Foundry reported', async () => {
   const sent: [Question, string][] = []
   const result = await runTurn(options(async (question, id) => {
     sent.push([question, id])
-    return { status: 'answered', text: ANSWER, responseId: 'resp_1', toolCalls: [knowledge, ontology] }
+    return { status: 'answered', text: ANSWER, responseId: 'resp_1', conversationId: 'conv_1', toolCalls: [knowledge, ontology] }
   }))
-  assert.deepEqual(result, { status: 'answered', reply: parseReply(ANSWER), raw: ANSWER, elapsedMs: 250, responseId: 'resp_1', toolCalls: [knowledge, ontology] })
+  assert.deepEqual(result, {
+    status: 'answered', reply: parseReply(ANSWER), raw: ANSWER, elapsedMs: 250, responseId: 'resp_1', conversationId: 'conv_1', toolCalls: [knowledge, ontology],
+  })
   assert.deepEqual(sent, [[QUESTION, cid]])
 })
 
-test('every turn gets a fresh correlation ID, and a follow-up carries its previous response', async () => {
+test('every turn gets a fresh correlation ID, and a follow-up carries its conversation', async () => {
   const ids: string[] = []
   const asked: Question[] = []
-  for (const question of [QUESTION, { ...QUESTION, variant: 'without_iq' as const }, { ...QUESTION, text: 'Since when?', previousResponseId: 'resp_1' }]) {
+  for (const question of [QUESTION, { ...QUESTION, variant: 'without_iq' as const }, { ...QUESTION, text: 'Since when?', conversationId: 'conv_1' }]) {
     await runTurn({
       question,
       send: async (sent, correlationId) => {
@@ -44,7 +46,7 @@ test('every turn gets a fresh correlation ID, and a follow-up carries its previo
   }
   assert.equal(new Set(ids).size, 3)
   for (const id of ids) assert.match(id, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)
-  assert.deepEqual(asked.map((question) => [question.variant, question.previousResponseId]), [['with_iq', undefined], ['without_iq', undefined], ['with_iq', 'resp_1']])
+  assert.deepEqual(asked.map((question) => [question.variant, question.conversationId]), [['with_iq', undefined], ['without_iq', undefined], ['with_iq', 'conv_1']])
 })
 
 test('tool calls reach the caller while the turn runs; a stream that broke off keeps the ones seen', async () => {
@@ -76,7 +78,9 @@ test('failures, empty answers and exceptions become failed results', async () =>
   assert.deepEqual(await runTurn(options(async () => ({ status: 'failed', message: 'Foundry answered HTTP 503. Ask again.', code: 'HTTP 503', toolCalls: [] }))), {
     status: 'failed', message: 'Foundry answered HTTP 503. Ask again.', code: 'HTTP 503', elapsedMs: 250, toolCalls: [],
   })
-  assert.deepEqual(await runTurn(options(answering('   '))), { status: 'failed', message: 'The agent finished without an answer. Ask again.', elapsedMs: 250, responseId: 'resp_1', toolCalls: [] })
+  assert.deepEqual(await runTurn(options(answering('   '))), {
+    status: 'failed', message: 'The agent finished without an answer. Ask again.', elapsedMs: 250, responseId: 'resp_1', conversationId: 'conv_1', toolCalls: [],
+  })
   assert.deepEqual(await runTurn(options(async () => { throw new Error('Network down') })), { status: 'failed', message: 'Network down', elapsedMs: 250, toolCalls: [] })
   assert.deepEqual(await runTurn(options(async () => { throw new Error('') })), { status: 'failed', message: 'The question could not be sent.', elapsedMs: 250, toolCalls: [] })
 })
@@ -114,7 +118,7 @@ test('the turn log is value-free: no question or answer text, tool arguments, ru
   const log = (record: TurnLog) => { records.push(record) }
   const withArguments: ToolCall = { ...ontology, arguments: '{"question":"Which Asset rows have the Status value \\"Maintenance\\"?"}' }
   await runTurn(options(answering(ANSWER, [knowledge, withArguments]), { log }))
-  await runTurn(options(async () => ({ status: 'failed', message: 'Forbidden for operator@contoso.example', toolCalls: [] }), { log, question: { variant: 'without_iq', text: 'Since when?', previousResponseId: 'resp_1' } }))
+  await runTurn(options(async () => ({ status: 'failed', message: 'Forbidden for operator@contoso.example', toolCalls: [] }), { log, question: { variant: 'without_iq', text: 'Since when?', conversationId: 'conv_1' } }))
   const controller = new AbortController()
   controller.abort()
   await runTurn(options(answering('x'), { log, signal: controller.signal }))
@@ -129,7 +133,7 @@ test('the turn log is value-free: no question or answer text, tool arguments, ru
     { event: 'app.turn', correlationId: cid, variant: 'with_iq', followUp: false, outcome: 'cancelled', elapsedMs: 250 },
   ])
   const text = JSON.stringify(records)
-  for (const value of ['resp_1', 'Pump B', 'North Works', 'Maintenance', 'contoso', 'Forbidden', 'mcp_1', 'ask_ontology', 'Since when']) {
+  for (const value of ['resp_1', 'conv_1', 'Pump B', 'North Works', 'Maintenance', 'contoso', 'Forbidden', 'mcp_1', 'ask_ontology', 'Since when']) {
     assert.ok(!text.includes(value), value)
   }
 })

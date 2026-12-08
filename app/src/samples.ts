@@ -1,5 +1,6 @@
-// The sample questions for the template's fictional sample: the live ScenarioOntology (Pump B is in maintenance at
-// North Works), the starter document, public context about the asset type, and the user's own mail.
+// The sample questions for the fictional Caldova scenario: a seller at Caldova, a pharma supplier, asks about the
+// Annterra Pharma account, which the agent answers from the Caldova Sales business plugin through Work IQ, with Web IQ
+// for public context.
 export interface Sample {
   question: string
   // Shown next to a sample that needs an IQ a deployment may leave off.
@@ -7,8 +8,9 @@ export interface Sample {
 }
 
 export const SAMPLES: readonly Sample[] = [
-  { question: 'Which assets are in maintenance, and at which site?' },
-  { question: 'What does the starter document say about where current entity values come from?' },
-  { question: 'What general public guidance exists for centrifugal pump maintenance?' },
-  { question: 'Find recent mail about Pump B', note: 'needs Work IQ' },
+  { question: 'I have a meeting with Annterra Pharma next week. Help me prepare.' },
+  { question: 'Annterra wants 8% off the renewal. What can I offer?' },
+  { question: 'Is the Annterra renewal at risk? Why?' },
+  { question: 'What did Aisha say about the service credits?' },
+  { question: 'Anything in EU pharma regulation worth mentioning to Annterra?' },
 ]

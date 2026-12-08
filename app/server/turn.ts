@@ -1,5 +1,5 @@
 // POST /api/turns: one question to one of the two agents, as the signed-in user. The server checks the user's token
-// before it reads anything else, accepts only { cid, variant, question, previousResponseId? }, asks the variant's
+// before it reads anything else, accepts only { cid, variant, question, conversationId? }, asks the variant's
 // Foundry agent with the user's own token and streams each tool call and then the outcome as newline-delimited JSON.
 // The Foundry call runs in an invoke_agent span. Nothing the user asked or the agent answered is logged.
 import type { IncomingMessage, ServerResponse } from 'node:http'
@@ -21,6 +21,7 @@ export interface ServerTurnLog {
   code?: string
   elapsedMs: number
   responseId?: string
+  conversationId?: string
   tools: { iq: string; state: string; ms?: number }[]
 }
 
@@ -35,7 +36,7 @@ export interface TurnDependencies {
 
 // A question of QUESTION_LIMIT characters, each escaped as \uXXXX, with room for the other fields.
 const BODY_LIMIT = 16_384
-const BAD_REQUEST = `Send { cid, variant, question, previousResponseId? }: a lowercase UUID, with_iq or without_iq, a question of 1 to ${QUESTION_LIMIT} characters and, for a follow-up, Foundry's response ID.`
+const BAD_REQUEST = `Send { cid, variant, question, conversationId? }: a lowercase UUID, with_iq or without_iq, a question of 1 to ${QUESTION_LIMIT} characters and, for a follow-up, Foundry's conversation ID.`
 
 export function createTurnHandler(dependencies: TurnDependencies) {
   const { config, verify } = dependencies
@@ -73,9 +74,9 @@ export function createTurnHandler(dependencies: TurnDependencies) {
     // Keeps proxies from closing a quiet connection while a slow tool runs.
     const heartbeat = setInterval(() => write({ type: 'heartbeat' }), dependencies.heartbeatMs ?? 15_000)
     const started = clock()
-    const { cid, variant, question, previousResponseId } = request
+    const { cid, variant, question, conversationId } = request
     const agent = config.agents[variant]
-    const followUp = previousResponseId !== undefined
+    const followUp = conversationId !== undefined
     let outcome: TurnOutcome
     try {
       outcome = await traceAgentRun({ agent, endpoint: config.projectEndpoint, variant, cid, followUp }, (traceTool) => ask({
@@ -83,7 +84,7 @@ export function createTurnHandler(dependencies: TurnDependencies) {
         agent,
         token: verified.token,
         question,
-        ...(followUp ? { previousResponseId } : {}),
+        ...(followUp ? { conversationId } : {}),
         metadata: { cid, variant },
         signal: gone.signal,
         timeoutMs: config.turnTimeoutMs,
@@ -108,6 +109,7 @@ export function createTurnHandler(dependencies: TurnDependencies) {
       ...(outcome.status === 'failed' && outcome.code ? { code: outcome.code } : {}),
       elapsedMs: Math.max(0, Math.round(clock() - started)),
       ...(outcome.responseId ? { responseId: outcome.responseId } : {}),
+      ...(outcome.conversationId ? { conversationId: outcome.conversationId } : {}),
       tools: outcome.toolCalls.map((call) => ({ iq: iqOf(call.server) ?? 'other', state: call.state, ...(call.ms === undefined ? {} : { ms: call.ms }) })),
     })
   }

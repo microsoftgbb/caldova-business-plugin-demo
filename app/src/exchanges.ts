@@ -1,11 +1,12 @@
 // The page's conversation state, kept pure so the UI only dispatches: each exchange is one question, asked of one
-// agent or of both side by side; each thread holds one agent's turns, its follow-ups continuing the last answer.
+// agent or of both side by side; each thread holds one agent's turns, its follow-ups continuing its Foundry
+// conversation.
 import type { ToolCall, TurnResult, Variant } from './live/types.ts'
 
 export interface Turn {
   id: string
   question: string
-  previousResponseId?: string
+  conversationId?: string
   // performance.now() when the turn (re)started.
   startedAt: number
   running: boolean
@@ -32,14 +33,14 @@ export type Action =
   | { type: 'tool'; turnId: string; call: ToolCall }
   | { type: 'finish'; turnId: string; result: TurnResult }
 
-export function newTurn(id: string, question: string, startedAt: number, previousResponseId?: string): Turn {
-  return { id, question, startedAt, running: true, toolCalls: [], ...(previousResponseId ? { previousResponseId } : {}) }
+export function newTurn(id: string, question: string, startedAt: number, conversationId?: string): Turn {
+  return { id, question, startedAt, running: true, toolCalls: [], ...(conversationId ? { conversationId } : {}) }
 }
 
-// The response a follow-up in this thread continues: the last turn's, once it has answered.
+// The conversation a follow-up in this thread continues: the last turn's, once it has answered.
 export function followUpFrom(thread: Thread): string | undefined {
   const last = thread.turns.at(-1)
-  return last && !last.running && last.result?.status === 'answered' ? last.result.responseId : undefined
+  return last && !last.running && last.result?.status === 'answered' ? last.result.conversationId : undefined
 }
 
 function mapTurns(state: Exchange[], update: (turn: Turn, thread: Thread) => Turn): Exchange[] {
@@ -66,7 +67,7 @@ export function reduce(state: Exchange[], action: Action): Exchange[] {
       }))
     case 'restart':
       return mapTurns(state, (turn) => (turn.id === action.turnId
-        ? { id: turn.id, question: turn.question, startedAt: action.startedAt, running: true, toolCalls: [], ...(turn.previousResponseId ? { previousResponseId: turn.previousResponseId } : {}) }
+        ? { id: turn.id, question: turn.question, startedAt: action.startedAt, running: true, toolCalls: [], ...(turn.conversationId ? { conversationId: turn.conversationId } : {}) }
         : turn))
     case 'tool':
       return mapTurns(state, (turn) => (turn.id === action.turnId && turn.running ? { ...turn, toolCalls: withCall(turn.toolCalls, action.call) } : turn))

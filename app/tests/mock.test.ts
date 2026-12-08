@@ -32,6 +32,7 @@ test('mock mode answers every sample question for both agents with its canned re
       assert.equal(result.raw, canned.answer)
       assert.deepEqual(result.reply, parseReply(canned.answer))
       assert.match(result.responseId ?? '', /^resp_mock_[0-9a-f]{32}$/)
+      assert.match(result.conversationId ?? '', /^conv_mock_[0-9a-f]{32}$/)
       assert.deepEqual(result.toolCalls.map((call) => [call.server, call.tool, call.state]), canned.tools.map((tool) => [tool.server, tool.tool, 'completed']))
       assert.deepEqual(tools.map((call) => call.state), canned.tools.flatMap(() => ['running', 'completed']), 'the timeline sees each call start and finish')
       if (variant === 'with_iq') assert.ok(result.reply.markers.length > 0 && result.reply.sources.length > 0, sample.question)
@@ -41,10 +42,15 @@ test('mock mode answers every sample question for both agents with its canned re
   assert.ok(records.every((record) => record.event === 'app.turn'))
 })
 
-test('other questions get a canned pointer to the samples, and a mock turn can be stopped', async () => {
+test('other questions get a canned pointer to the samples, a follow-up stays in its conversation, and a mock turn can be stopped', async () => {
   const client = createMockClient({ delayMs: 0 })
   const other = await client.ask({ variant: 'with_iq', text: 'How many sites are there?' })
   assert.match(other.status === 'answered' ? other.raw : '', /canned answers for the sample questions only/)
+  const first = await client.ask({ variant: 'without_iq', text: SAMPLES[0].question })
+  const followUp = await client.ask({ variant: 'without_iq', text: 'And the agenda?', conversationId: first.conversationId })
+  assert.deepEqual([followUp.status, followUp.conversationId], ['answered', first.conversationId])
+  assert.notEqual(followUp.responseId, first.responseId)
+  assert.notEqual(other.conversationId, first.conversationId, 'a new question starts its own conversation')
   const controller = new AbortController()
   const pending = createMockClient({ delayMs: 5_000 }).ask({ variant: 'with_iq', text: SAMPLES[0].question }, controller.signal)
   setTimeout(() => controller.abort(), 10)
@@ -87,7 +93,7 @@ test('a production build contains no mock text', async () => {
     assert.ok(bundle.includes('Sample questions'), 'the probe reads the app itself')
     const mockSource = readFileSync(new URL('../src/mock/client.ts', import.meta.url), 'utf8')
     const probes = [
-      MOCK_SESSION.notice ?? '', MOCK_CONSENT_URL, 'resp_mock_', 'canned answers for the sample questions only',
+      MOCK_SESSION.notice ?? '', MOCK_CONSENT_URL, 'resp_mock_', 'conv_mock_', 'canned answers for the sample questions only',
       // Each canned answer's bold lead.
       ...Object.values(MOCK_ANSWERS).map((answers) => /\*\*(.+?)\*\*/.exec(answers.with_iq.answer)?.[1] ?? ''),
     ]

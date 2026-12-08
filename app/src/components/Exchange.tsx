@@ -84,6 +84,7 @@ function TurnView({ thread, turn, first, actions }: { thread: Thread; turn: Turn
           <Outcome result={result} turnId={turn.id} onRetry={() => actions.onRetry(thread, turn)} onSignIn={actions.onSignIn} />
           <p className="meta">
             {result.responseId && <span>Response <code>{result.responseId}</code></span>}
+            {result.conversationId && <span>Conversation <code>{result.conversationId}</code></span>}
             <span>{duration(result.elapsedMs)}</span>
           </p>
         </>

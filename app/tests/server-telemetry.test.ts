@@ -83,11 +83,11 @@ test('each request but the health probe gets a server span named by its route', 
 
 test('a question is an invoke_agent span inside its request, value-free, with each finished tool call as an event', async (t) => {
   exporter.reset()
-  const { server, base } = await listen(ask({ status: 'answered', text: 'Pump B is in maintenance, at North Works [D1].', responseId: 'resp_9', toolCalls: [
+  const { server, base } = await listen(ask({ status: 'answered', text: 'Pump B is in maintenance, at North Works [D1].', responseId: 'resp_9', conversationId: 'conv_8', toolCalls: [
     { id: 'mcp_1', server: 'fabric_iq_ontology', tool: 'ask_ontology', state: 'completed', ms: 18000 },
   ] }))
   t.after(() => server.close())
-  await (await post(base, 'with_iq', { previousResponseId: 'resp_8' })).text()
+  await (await post(base, 'with_iq', { conversationId: 'conv_8' })).text()
   const request = await finished('POST /api/turns')
   const agent = await finished('invoke_agent demo-with-iq')
   assert.equal(agent.kind, SpanKind.CLIENT)
@@ -96,7 +96,7 @@ test('a question is an invoke_agent span inside its request, value-free, with ea
   assert.deepEqual(agent.attributes, {
     'gen_ai.operation.name': 'invoke_agent', 'gen_ai.agent.name': 'demo-with-iq', 'server.address': 'ai-demo-abc123.services.ai.azure.com',
     'app.variant': 'with_iq', 'app.cid': cid, 'app.follow_up': true, 'app.outcome': 'answered', 'app.tool_calls': 1,
-    'app.tool_failures': 0, 'gen_ai.response.id': 'resp_9',
+    'app.tool_failures': 0, 'gen_ai.response.id': 'resp_9', 'gen_ai.conversation.id': 'conv_8',
   })
   assert.deepEqual(agent.events.map((event) => [event.name, event.attributes]), [['app.tool_call', {
     'gen_ai.tool.name': 'ask_ontology', 'gen_ai.tool.call.id': 'mcp_1', 'app.tool.server': 'fabric_iq_ontology',
@@ -104,7 +104,7 @@ test('a question is an invoke_agent span inside its request, value-free, with ea
   }]])
   assert.equal(agent.status.code, SpanStatusCode.UNSET)
   const recorded = JSON.stringify(exporter.getFinishedSpans().map((span) => [span.name, span.attributes, span.events, span.status]))
-  for (const value of ['good.token', 'Maintenance', 'North Works', QUESTION, 'resp_8']) {
+  for (const value of ['good.token', 'Maintenance', 'North Works', QUESTION]) {
     assert.ok(!recorded.includes(value), `spans must not record ${value}`)
   }
   assert.equal(SERVICE_NAME, 'scenario-assistant')
@@ -125,22 +125,26 @@ test('a failed question marks its span failed with the code only; a cancelled on
   assert.equal((await finished('invoke_agent demo-without-iq')).status.code, SpanStatusCode.UNSET)
 })
 
-test('the Foundry request carries the active span as W3C trace context', async () => {
-  let headers: Record<string, string> = {}
-  const fetcher = (async (_url: string | URL | Request, init?: RequestInit) => {
-    headers = init?.headers as Record<string, string>
+test('both Foundry requests carry the active span as W3C trace context', async () => {
+  const sent: Record<string, string>[] = []
+  const fetcher = (async (url: string | URL | Request, init?: RequestInit) => {
+    sent.push(init?.headers as Record<string, string>)
+    if (new URL(String(url)).pathname.endsWith('/conversations')) {
+      return new Response(JSON.stringify({ id: 'conv_1' }), { headers: { 'Content-Type': 'application/json' } })
+    }
     const completed = { type: 'response.completed', response: { id: 'resp_1', status: 'completed', output: [
       { type: 'message', role: 'assistant', content: [{ type: 'output_text', text: 'ok' }] }] } }
     return new Response(`event: response.completed\ndata: ${JSON.stringify(completed)}\n\n`, { headers: { 'Content-Type': 'text/event-stream' } })
   }) as typeof fetch
   await trace.getTracer('test').startActiveSpan('invoke_agent test', async (span) => {
-    await askAgent({
+    const outcome = await askAgent({
       endpoint: config.projectEndpoint, agent: 'demo-with-iq', token: 'user-token', question: 'x', metadata: { cid },
       signal: new AbortController().signal, timeoutMs: 10_000, onTool: () => {}, fetch: fetcher,
     })
     span.end()
+    assert.equal(outcome.status, 'answered')
     const { traceId, spanId } = span.spanContext()
-    assert.equal(headers.traceparent, `00-${traceId}-${spanId}-01`)
+    assert.deepEqual(sent.map((headers) => headers.traceparent), [`00-${traceId}-${spanId}-01`, `00-${traceId}-${spanId}-01`])
   })
 })
 

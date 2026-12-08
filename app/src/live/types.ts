@@ -4,7 +4,7 @@ import type { ToolCall } from './protocol.ts'
 
 export type { ToolCall } from './protocol.ts'
 
-// The two Foundry agents the app asks: the same instructions, with the IQ tools and without any tool.
+// The two Foundry agents the app asks: the same instructions, with the IQ tools and skills and without any.
 export type Variant = 'with_iq' | 'without_iq'
 export type IqKey = 'fabric' | 'foundry' | 'web' | 'work'
 
@@ -42,17 +42,18 @@ export interface Identity {
 export interface Question {
   variant: Variant
   text: string
-  // Foundry's ID of the answer this question follows up.
-  previousResponseId?: string
+  // Foundry's ID of the conversation this question follows up in.
+  conversationId?: string
 }
 
-// responseId is Foundry's ID for the agent run, which its traces show and a follow-up continues; toolCalls are the
-// MCP calls Foundry reported. needs-consent carries the link a tool's server asked the user to open first. code is
-// 'unauthorized' when the app server refused the sign-in, 'timeout' or 'cancelled' when the turn stopped.
+// responseId is Foundry's ID for the agent run, which its traces show; conversationId is the Foundry conversation the
+// turn ran in, which a follow-up continues; toolCalls are the MCP calls Foundry reported. needs-consent carries the
+// link a tool's server asked the user to open first. code is 'unauthorized' when the app server refused the sign-in,
+// 'timeout' or 'cancelled' when the turn stopped.
 export type TurnResult =
-  | { status: 'answered'; reply: ParsedReply; raw: string; elapsedMs: number; responseId?: string; toolCalls: ToolCall[] }
-  | { status: 'needs-consent'; consentUrl: string; server?: string; elapsedMs: number; responseId?: string; toolCalls: ToolCall[] }
-  | { status: 'failed'; message: string; code?: string; elapsedMs: number; responseId?: string; toolCalls: ToolCall[] }
+  | { status: 'answered'; reply: ParsedReply; raw: string; elapsedMs: number; responseId?: string; conversationId?: string; toolCalls: ToolCall[] }
+  | { status: 'needs-consent'; consentUrl: string; server?: string; elapsedMs: number; responseId?: string; conversationId?: string; toolCalls: ToolCall[] }
+  | { status: 'failed'; message: string; code?: string; elapsedMs: number; responseId?: string; conversationId?: string; toolCalls: ToolCall[] }
 
 export interface AgentClient {
   readonly mode: 'live' | 'mock'

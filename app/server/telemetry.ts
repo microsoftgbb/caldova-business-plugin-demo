@@ -119,6 +119,7 @@ export function traceAgentRun(labels: AgentRunLabels, run: (onTool: (call: ToolC
         'app.tool_calls': outcome.toolCalls.length,
         'app.tool_failures': outcome.toolCalls.filter((call) => call.state === 'failed').length,
         ...(outcome.responseId ? { 'gen_ai.response.id': outcome.responseId } : {}),
+        ...(outcome.conversationId ? { 'gen_ai.conversation.id': outcome.conversationId } : {}),
         ...(outcome.status === 'failed' && outcome.code ? { 'app.outcome.code': outcome.code } : {}),
       })
       if (outcome.status === 'failed' && outcome.code !== 'cancelled') {

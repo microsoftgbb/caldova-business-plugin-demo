@@ -1,9 +1,10 @@
-# Scenario assistant app
+# Caldova Sales assistant app
 
 A one-page React app and its Node.js server, deployed as one container on Azure Container Apps. The browser signs
 the user in with MSAL (PKCE) and asks one of the two Foundry prompt agents, **with IQ** or **without IQ**, or both
-side by side. The server verifies the user's Foundry token, then calls the configured project's Responses API as that
-user and streams each tool call and the answer back. It holds no secret and stores no answer.
+side by side. The server verifies the user's Foundry token, then calls the agent's own Responses endpoint as that
+user, in a Foundry conversation, and streams each tool call and the answer back. It holds no secret and stores no
+answer.
 
 ## Layout
 
@@ -59,12 +60,15 @@ An invalid or incomplete configuration stops the server at start.
 
 - `GET /healthz`: `ok`, untraced.
 - `GET /api/config`: `{ tenantId, clientId, scopes }`, the public sign-in settings.
-- `POST /api/turns`: `{ cid, variant, question, previousResponseId? }` with the user's bearer token: a lowercase
-  UUID, `with_iq` or `without_iq`, 1 to 2000 characters, and Foundry's response ID for a follow-up. Anything else is
-  a 400; a missing or invalid token is a 401 before anything else is read. The answer streams as newline-delimited
-  JSON: `{ "type": "tool", "call": … }` as each tool starts and finishes, `{ "type": "heartbeat" }` every 15
-  seconds, then `{ "type": "result", "outcome": … }`, which is `answered` (Markdown text), `needs-consent` (a link
-  to authorize Fabric IQ or Work IQ) or `failed`, each with Foundry's response ID when there is one.
+- `POST /api/turns`: `{ cid, variant, question, conversationId? }` with the user's bearer token: a lowercase
+  UUID, `with_iq` or `without_iq`, 1 to 2000 characters, and Foundry's conversation ID for a follow-up. Anything else
+  is a 400; a missing or invalid token is a 401 before anything else is read. The server asks the variant's agent on
+  its own endpoint, `<FOUNDRY_PROJECT_ENDPOINT>/agents/<agent>/endpoint/protocols/openai`, as Copilot harness agents
+  require: a first question creates a conversation there, and every question runs in one. The answer streams as
+  newline-delimited JSON: `{ "type": "tool", "call": … }` as each tool starts and finishes, `{ "type": "heartbeat" }`
+  every 15 seconds, then `{ "type": "result", "outcome": … }`, which is `answered` (Markdown text), `needs-consent` (a
+  link to authorize Fabric IQ or Work IQ) or `failed`, each with Foundry's response and conversation IDs when there
+  are.
 - Everything else: the built page, with a strict content security policy. Only `/redirect.html` may be framed, by
   the app itself.
 

@@ -79,14 +79,14 @@ export default function App() {
 
   const actions = useMemo<TurnActions>(() => ({
     onFollowUp: (thread: Thread, text: string) => {
-      const previousResponseId = followUpFrom(thread)
-      const turn = newTurn(crypto.randomUUID(), text, performance.now(), previousResponseId)
+      const conversationId = followUpFrom(thread)
+      const turn = newTurn(crypto.randomUUID(), text, performance.now(), conversationId)
       dispatch({ type: 'follow-up', threadId: thread.id, turn })
-      run(turn.id, { variant: thread.variant, text, ...(previousResponseId ? { previousResponseId } : {}) })
+      run(turn.id, { variant: thread.variant, text, ...(conversationId ? { conversationId } : {}) })
     },
     onRetry: (thread: Thread, turn: Turn) => {
       dispatch({ type: 'restart', turnId: turn.id, startedAt: performance.now() })
-      run(turn.id, { variant: thread.variant, text: turn.question, ...(turn.previousResponseId ? { previousResponseId: turn.previousResponseId } : {}) })
+      run(turn.id, { variant: thread.variant, text: turn.question, ...(turn.conversationId ? { conversationId: turn.conversationId } : {}) })
     },
     onStop: (turn: Turn) => controllers.current.get(turn.id)?.abort(),
     onSignIn: () => authenticate('signIn'),

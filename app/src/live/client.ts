@@ -42,8 +42,8 @@ export function loadSession(): Promise<Session> {
   return pending
 }
 
-// ask never rejects. Each call is a new Foundry run of the question's agent variant, continuing previousResponseId
-// when set; after an abort it resolves at once as cancelled (live/turn.ts) and the server stops that run.
+// ask never rejects. Each call is a new Foundry run of the question's agent variant, in the question's conversation
+// when it has one; after an abort it resolves at once as cancelled (live/turn.ts) and the server stops that run.
 export function createAgentClient(): AgentClient {
   if (import.meta.env.MODE === 'mock') {
     const mock = import('../mock/client.ts').then(({ createMockClient }) => createMockClient({ log }))
@@ -55,7 +55,7 @@ export function createAgentClient(): AgentClient {
       cid,
       variant: question.variant,
       question: question.text,
-      ...(question.previousResponseId ? { previousResponseId: question.previousResponseId } : {}),
+      ...(question.conversationId ? { conversationId: question.conversationId } : {}),
     }
     const response = await fetch(TURN_PATH, {
       method: 'POST',

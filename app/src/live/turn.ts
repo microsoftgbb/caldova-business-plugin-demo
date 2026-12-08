@@ -43,7 +43,12 @@ function settled(calls: Iterable<ToolCall>): ToolCall[] {
 }
 
 function fromOutcome(outcome: TurnOutcome, elapsedMs: number): TurnResult {
-  const common = { elapsedMs, ...(outcome.responseId ? { responseId: outcome.responseId } : {}), toolCalls: outcome.toolCalls }
+  const common = {
+    elapsedMs,
+    ...(outcome.responseId ? { responseId: outcome.responseId } : {}),
+    ...(outcome.conversationId ? { conversationId: outcome.conversationId } : {}),
+    toolCalls: outcome.toolCalls,
+  }
   switch (outcome.status) {
     case 'answered': {
       const raw = outcome.text.trim()
@@ -111,7 +116,7 @@ export async function runTurn(options: TurnOptions): Promise<TurnResult> {
     event: 'app.turn',
     correlationId,
     variant: options.question.variant,
-    followUp: Boolean(options.question.previousResponseId),
+    followUp: Boolean(options.question.conversationId),
     outcome: result.status === 'failed' && result.code === CANCELLED ? 'cancelled' : result.status,
     elapsedMs: result.elapsedMs,
     ...(result.status === 'answered'

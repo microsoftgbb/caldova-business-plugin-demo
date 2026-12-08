@@ -13,24 +13,22 @@ export const CHOICES: readonly { value: Choice; label: string }[] = [
 ]
 
 export const CHOICE_HINTS: Readonly<Record<Choice, string>> = {
-  with_iq: 'The agent with its IQ tools: the live ontology, approved documents, public context and, when enabled, your mail.',
-  without_iq: 'The same agent and instructions without any tool: it says what it can’t confirm.',
+  with_iq: 'The agent with the Caldova Sales business plugin through Work IQ, its skills and public context.',
+  without_iq: 'The same agent and instructions with no tools or skills: it says what it can’t confirm.',
   both: 'Both agents side by side, each in its own run.',
 }
 
 export const VARIANT_LABELS: Readonly<Record<Variant, string>> = { with_iq: 'With IQ', without_iq: 'Without IQ' }
 
 export const VARIANT_DETAILS: Readonly<Record<Variant, string>> = {
-  with_iq: 'The agent with its IQ tools',
-  without_iq: 'The same agent, no tools',
+  with_iq: 'The agent with the Caldova Sales business plugin',
+  without_iq: 'The same agent, no tools or skills',
 }
 
-// What each marker letter cites, in the order the agents' instructions list them.
+// The markers this agent cites. reply.ts still reads D and F markers too, from tools this agent no longer has.
 export const LEGEND: readonly { marker: string; iq: IqKey; what: string }[] = [
-  { marker: 'D', iq: 'fabric', what: 'live ontology data' },
-  { marker: 'F', iq: 'foundry', what: 'approved documents' },
+  { marker: 'W', iq: 'work', what: 'business plugin and your Microsoft 365 work' },
   { marker: 'Web', iq: 'web', what: 'public context' },
-  { marker: 'W', iq: 'work', what: 'your mail' },
 ]
 
 export const STATE_LABELS: Readonly<Record<ToolCall['state'], string>> = { running: 'Running', completed: 'Done', failed: 'Failed' }

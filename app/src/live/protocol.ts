@@ -10,12 +10,14 @@ export const REDIRECT_PATH = '/redirect.html'
 
 export const VARIANTS: readonly Variant[] = ['with_iq', 'without_iq']
 
-// The Foundry agent's MCP server labels (agents/scenario-with-iq/tools/*.json) and the IQ each one is.
+// The Foundry agent's MCP server labels (agents/scenario-with-iq/tools/*.json) and the IQ each one is. work_iq is Work
+// IQ's MCP server, through which the agent reaches the Caldova Sales business plugin.
 export const SERVER_IQ: Readonly<Record<string, IqKey>> = {
   fabric_iq_ontology: 'fabric',
   foundry_iq_knowledge: 'foundry',
   web_iq_public_context: 'web',
   work_iq_mail: 'work',
+  work_iq: 'work',
 }
 
 export const IQ_NAMES: Readonly<Record<IqKey, string>> = {
@@ -35,8 +37,8 @@ export interface TurnRequest {
   variant: Variant
   // Trimmed, 1 to QUESTION_LIMIT characters.
   question: string
-  // The Foundry response this question follows up, which continues that conversation.
-  previousResponseId?: string
+  // The Foundry conversation this question follows up in, which continues it.
+  conversationId?: string
 }
 
 export type ToolState = 'running' | 'completed' | 'failed'
@@ -54,9 +56,9 @@ export interface ToolCall {
 }
 
 export type TurnOutcome =
-  | { status: 'answered'; text: string; responseId?: string; toolCalls: ToolCall[] }
-  | { status: 'needs-consent'; consentUrl: string; server?: string; responseId?: string; toolCalls: ToolCall[] }
-  | { status: 'failed'; message: string; code?: string; responseId?: string; toolCalls: ToolCall[] }
+  | { status: 'answered'; text: string; responseId?: string; conversationId?: string; toolCalls: ToolCall[] }
+  | { status: 'needs-consent'; consentUrl: string; server?: string; responseId?: string; conversationId?: string; toolCalls: ToolCall[] }
+  | { status: 'failed'; message: string; code?: string; responseId?: string; conversationId?: string; toolCalls: ToolCall[] }
 
 export type TurnEvent =
   | { type: 'tool'; call: ToolCall }
@@ -72,9 +74,9 @@ export interface PublicConfig {
 
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const CID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
-// Foundry's response IDs, such as resp_6f1c…, are opaque: letters, digits, underscores and hyphens.
-export const RESPONSE_ID = /^[A-Za-z0-9_-]{1,256}$/
-const REQUEST_KEYS: ReadonlySet<string> = new Set(['cid', 'variant', 'question', 'previousResponseId'])
+// Foundry's conversation IDs, such as conv_6f1c…, are opaque: letters, digits, underscores and hyphens.
+export const CONVERSATION_ID = /^[A-Za-z0-9_-]{1,256}$/
+const REQUEST_KEYS: ReadonlySet<string> = new Set(['cid', 'variant', 'question', 'conversationId'])
 
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -108,6 +110,7 @@ function isToolCall(value: unknown): value is ToolCall {
 function isOutcome(value: unknown): value is TurnOutcome {
   if (!record(value) || !Array.isArray(value.toolCalls) || !value.toolCalls.every(isToolCall)) return false
   if (value.responseId !== undefined && !text(value.responseId)) return false
+  if (value.conversationId !== undefined && !text(value.conversationId)) return false
   switch (value.status) {
     case 'answered':
       return text(value.text)
@@ -139,11 +142,11 @@ export function parseTurnEvent(line: string): TurnEvent {
 // The question as the server accepts it, trimmed, or undefined: only these four fields, each well formed.
 export function parseTurnRequest(value: unknown): TurnRequest | undefined {
   if (!record(value) || !Object.keys(value).every((key) => REQUEST_KEYS.has(key))) return undefined
-  const { cid, variant, question, previousResponseId } = value
+  const { cid, variant, question, conversationId } = value
   if (!text(cid) || !CID.test(cid) || !isVariant(variant) || !text(question)) return undefined
   const trimmed = question.trim()
   if (!trimmed || trimmed.length > QUESTION_LIMIT) return undefined
-  if (previousResponseId === undefined) return { cid, variant, question: trimmed }
-  if (!text(previousResponseId) || !RESPONSE_ID.test(previousResponseId)) return undefined
-  return { cid, variant, question: trimmed, previousResponseId }
+  if (conversationId === undefined) return { cid, variant, question: trimmed }
+  if (!text(conversationId) || !CONVERSATION_ID.test(conversationId)) return undefined
+  return { cid, variant, question: trimmed, conversationId }
 }

@@ -72,8 +72,8 @@ at start, and an invalid or incomplete configuration stops the container.
 
 | Hop | Interface | Identity |
 | --- | --- | --- |
-| Browser -> app server | `GET /api/config` returns `{ tenantId, clientId, scopes }`. `POST /api/turns` with `{ cid, variant, question, previousResponseId? }` answers with newline-delimited JSON: a `tool` event as each call starts and ends, a `heartbeat` every 15 seconds and one `result` | The user's token for `https://ai.azure.com/user_impersonation`, as `Authorization: Bearer` |
-| App server -> Foundry | `POST <project endpoint>/openai/v1/responses` with `agent_reference` to the variant's agent, the question as `input`, `previous_response_id` for a follow-up, the metadata `cid` and `variant`, and `stream: true` | The same token, forwarded |
+| Browser -> app server | `GET /api/config` returns `{ tenantId, clientId, scopes }`. `POST /api/turns` with `{ cid, variant, question, conversationId? }` answers with newline-delimited JSON: a `tool` event as each call starts and ends, a `heartbeat` every 15 seconds and one `result` | The user's token for `https://ai.azure.com/user_impersonation`, as `Authorization: Bearer` |
+| App server -> Foundry | The variant agent's own endpoint, `<project endpoint>/agents/<agent>/endpoint/protocols/openai`, as Copilot harness agents require, each request with `?api-version=v1` and `Foundry-Features: MicrosoftCopilot=V1Preview,Skills=V1Preview`: for a first question `POST …/conversations` with `{}`, then `POST …/responses` with the question as `input`, the `conversation` (a follow-up's own), the metadata `cid` and `variant`, and `stream: true` | The same token, forwarded |
 | With IQ -> Fabric IQ | MCP `ask_ontology` on `ScenarioOntology`'s endpoint, connection `fabric-scenario` | `UserEntraToken`: the user's token, exchanged for Fabric |
 | With IQ -> Foundry IQ | MCP `knowledge_base_retrieve` on `<project_name>-knowledge`, connection `knowledge-base` | `ProjectManagedIdentity`, with Search Index Data Reader |
 | With IQ -> Web IQ public context | MCP `knowledge_base_retrieve` on `<project_name>-public-context`, connection `public-context` | `ProjectManagedIdentity`; Search calls Web IQ with its stored key |
@@ -98,27 +98,29 @@ server in [`app/server/`](../app/server/).
    `user_impersonation` scope and an object ID. Anything else is a 401. It then
    accepts only the four request fields: a lowercase UUID, `with_iq` or
    `without_iq`, a question of 1 to 2,000 characters after trimming and, for a
-   follow-up, a Foundry response ID. Anything else is a 400. The browser can't
+   follow-up, a Foundry conversation ID. Anything else is a 400. The browser can't
    name an endpoint or an agent: the server calls only the configured project
    endpoint and the two agent names in its settings, and builds no prompt of its
    own.
-3. **Ask.** The server forwards the user's token to the project's Responses API,
-   streaming, with the `cid` as `x-ms-client-request-id` and the W3C trace context
-   of its `invoke_agent` span. It never calls Foundry as itself and keeps no token.
-   A follow-up sends the previous response's ID; Foundry holds the conversation
-   and decides who may continue it.
+3. **Ask.** The server forwards the user's token to the agent's own Responses
+   endpoint, the only route a Copilot harness agent accepts, streaming, with the
+   `cid` as `x-ms-client-request-id` and the W3C trace context of its
+   `invoke_agent` span. It never calls Foundry as itself and keeps no token. Every
+   turn runs in a Foundry conversation: the server creates one for a first
+   question, and a follow-up sends its thread's conversation ID; Foundry holds the
+   conversation and decides who may continue it.
 4. **Stream.** The server reads Foundry's event stream and passes each MCP call on
    as it starts and ends, with its server, tool, state, time and shortened
    arguments. A consent request (`oauth_consent_request`, or a tool error that
    carries a consent link, as Fabric IQ's `CONSENT_REQUIRED` can) ends the turn
    with that link. The `result` is `answered` with the Markdown text,
    `needs-consent` with the link, or `failed` with a message, each with Foundry's
-   response ID when there is one. A server whose tool list holds none of the
-   allowed tools is reported as a failed `tools/list`.
+   response and conversation IDs when there are. A server whose tool list holds
+   none of the allowed tools is reported as a failed `tools/list`.
 5. **Log.** The server writes one value-free `app.turn` line per turn: the `cid`,
-   variant, follow-up flag, outcome, failure code, elapsed time, response ID and
-   each tool's IQ, state and time. It logs no question, answer, tool argument,
-   token or user identifier.
+   variant, follow-up flag, outcome, failure code, elapsed time, response and
+   conversation IDs and each tool's IQ, state and time. It logs no question,
+   answer, tool argument, token or user identifier.
 
 A turn may take 225 seconds (`TURN_TIMEOUT_MS`), inside Azure Container Apps'
 240-second request limit; the heartbeat keeps the connection open while a slow
@@ -315,10 +317,10 @@ traces both halves of a turn to the Application Insights resource `appi-<prefix>
   each question it records an `invoke_agent <agent>` client span with
   `gen_ai.agent.name`, `app.variant`, `app.cid`, `app.follow_up`, `app.outcome`,
   `app.outcome.code`, `app.tool_calls`, `app.tool_failures` and Foundry's
-  `gen_ai.response.id`, and each finished tool call as an `app.tool_call` event
-  with `gen_ai.tool.name`, `app.tool.server`, `app.tool.iq`, `app.tool.state` and
-  `app.tool.duration_ms`. Like the log line, these spans hold no question, answer,
-  tool argument, token or user identifier.
+  `gen_ai.response.id` and `gen_ai.conversation.id`, and each finished tool call
+  as an `app.tool_call` event with `gen_ai.tool.name`, `app.tool.server`,
+  `app.tool.iq`, `app.tool.state` and `app.tool.duration_ms`. Like the log line,
+  these spans hold no question, answer, tool argument, token or user identifier.
 - **The agents.** The project's `app-insights` connection turns on Foundry's
   server-side tracing of every run: an `invoke_agent` span with `chat` spans for the
   model calls and `execute_tool` spans for the tool calls, with their inputs and
@@ -360,10 +362,10 @@ group, so teardown isn't blocked.
 | Search managed identity | Contributor on DEV, for OneLake indexing; Cognitive Services User on the Foundry account, for the models. | Terraform, through the knowledge plan |
 
 The app's 403 message names Foundry User. Foundry Agent Consumer, the least-privilege
-role for agent endpoints, is unverified for this route, which calls the project's
-Responses API: confirm it with a second account before relying on it. Grant Foundry
-User at project scope; its role definition ID avoids name differences while Foundry
-roles are renamed:
+role for agent endpoints, is unverified for this route, the agent endpoint's
+conversations and responses: confirm it with a second account before relying on
+it. Grant Foundry User at project scope; its role definition ID avoids name
+differences while Foundry roles are renamed:
 
 ```sh
 az role assignment create --assignee "<user-principal-name-or-object-id>" \
@@ -413,7 +415,7 @@ tool consent.
 | Sources | Through the app, as the tool timeline shows: Fabric IQ rows as the user (Pump B at North Works), a cited starter-document passage, a public-only Web IQ query and, with Work IQ, `work_iq_mail`'s `fetch` returning the user's own mail after their consent. A document is never a live fact. | You |
 | Replies | Each answer carries a marker after each fact, then *Sources* and *Steps*, and shows the run's response ID | You |
 | Authorization | Missing consent, an expired sign-in, a missing Foundry role (HTTP 403) or denied Fabric access is an explicit failure, never an answer from another source | You, with a second account |
-| Isolation | A second user can't continue or read the first user's conversation through its response ID, or reach their mail | You, with a second account |
+| Isolation | A second user can't continue or read the first user's conversation through its conversation ID, or reach their mail | You, with a second account |
 | Repeatability | Rerunning `up` publishes, builds and changes nothing | A rerun of `up` |
 
 The runner saves `verify`'s retrieval responses as owner-only files in the ignored
@@ -488,15 +490,20 @@ Codespaces ports private, never register a public tunnel's address, and change t
 registration only through Terraform.
 
 To separate an app problem from an agent problem, ask an agent directly as
-yourself, with your Azure CLI token:
+yourself, with your Azure CLI token, on its own endpoint and in a new conversation,
+as the app does:
 
 ```sh
 endpoint="$(terraform -chdir=infra output -raw foundry_project_endpoint)"
 agent="$(terraform -chdir=infra output -json foundry_agents | jq -r .without_iq.name)"
+base="$endpoint/agents/$agent/endpoint/protocols/openai"
+headers='{"Content-Type": "application/json", "Foundry-Features": "MicrosoftCopilot=V1Preview,Skills=V1Preview"}'
+conversation="$(az rest --method post --resource https://ai.azure.com \
+  --url "$base/conversations?api-version=v1" --headers "$headers" --body '{}' \
+  --query id --output tsv)"
 az rest --method post --resource https://ai.azure.com \
-  --url "$endpoint/openai/v1/responses" \
-  --headers Content-Type=application/json \
-  --body "{\"agent_reference\": {\"type\": \"agent_reference\", \"name\": \"$agent\"}, \"input\": \"Which assets are in maintenance?\"}" \
+  --url "$base/responses?api-version=v1" --headers "$headers" \
+  --body "{\"conversation\": \"$conversation\", \"input\": \"Which assets are in maintenance?\"}" \
   --query "output[?type=='message'].content[].text" --output tsv
 ```
 

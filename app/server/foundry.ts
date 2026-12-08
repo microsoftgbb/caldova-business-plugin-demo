@@ -1,19 +1,25 @@
-// One question to one Foundry prompt agent, as the signed-in user: the Responses API on the project endpoint, with
-// the agent referenced by name and the user's own Foundry token, streamed so each MCP tool call is reported as it
-// starts and finishes. A follow-up continues the previous response. Foundry runs the agent's tools; the server only
-// relays what the run reports. The request carries the active span's W3C trace context, which Foundry's server-side
-// trace of the run continues.
+// One question to one Foundry prompt agent, as the signed-in user: the Responses API on the agent's own endpoint, the
+// only route a Copilot harness agent accepts, with the user's own Foundry token, streamed so each MCP tool call is
+// reported as it starts and finishes. The harness answers only inside a conversation: a first question starts one, and
+// a follow-up continues its thread's. Foundry runs the agent's tools and skills; the server only relays what the run
+// reports. The requests carry the active span's W3C trace context, which Foundry's server-side trace of the run
+// continues.
 import { context, propagation } from '@opentelemetry/api'
-import { ARGUMENTS_LIMIT, type ToolCall, type TurnOutcome } from '../src/live/protocol.ts'
+import { ARGUMENTS_LIMIT, CONVERSATION_ID, type ToolCall, type TurnOutcome } from '../src/live/protocol.ts'
 import { readSse } from './sse.ts'
+
+// As the Azure AI Projects SDK's agent-scoped client sends them: the API version on every request, and the preview
+// features a Copilot harness agent with skills needs.
+const API_VERSION = 'v1'
+const FOUNDRY_FEATURES = 'MicrosoftCopilot=V1Preview,Skills=V1Preview'
 
 export interface AgentRun {
   endpoint: string
   agent: string
   token: string
   question: string
-  // Foundry's ID of the response this question follows up.
-  previousResponseId?: string
+  // Foundry's ID of the conversation this question follows up in; without one, the turn starts a conversation.
+  conversationId?: string
   // Value-free labels Foundry stores with the run: the cid and the variant.
   metadata: Record<string, string>
   // Aborted when the browser goes away.
@@ -25,6 +31,12 @@ export interface AgentRun {
 }
 
 type Json = Record<string, unknown>
+type Ids = { responseId?: string; conversationId?: string }
+
+// The agent's OpenAI-compatible base URL on the project endpoint.
+function agentEndpoint(endpoint: string, agent: string): string {
+  return `${endpoint}/agents/${encodeURIComponent(agent)}/endpoint/protocols/openai`
+}
 
 function record(value: unknown): value is Json {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -52,12 +64,12 @@ function errorText(value: unknown): string | undefined {
   return undefined
 }
 
-function failed(message: string, toolCalls: ToolCall[] = [], extra: { code?: string; responseId?: string } = {}): TurnOutcome {
+function failed(message: string, toolCalls: ToolCall[] = [], extra: { code?: string } & Ids = {}): TurnOutcome {
   return { status: 'failed', message, toolCalls, ...extra }
 }
 
 // What a refused request means for the user, without echoing anything but the service's short message.
-async function httpFailure(response: Response, agent: string): Promise<TurnOutcome> {
+async function httpFailure(response: Response, agent: string, ids: Ids = {}): Promise<TurnOutcome> {
   let detail: string | undefined
   let code: string | undefined
   try {
@@ -71,7 +83,7 @@ async function httpFailure(response: Response, agent: string): Promise<TurnOutco
     detail = undefined
   }
   const status = response.status
-  const extra = { code: code ?? `HTTP ${status}` }
+  const extra = { code: code ?? `HTTP ${status}`, ...ids }
   if (status === 401) return failed('Foundry did not accept your sign-in. Sign in again.', [], extra)
   if (status === 403) {
     return failed('Your account may not use these agents: it needs the Foundry User role on the Foundry project.', [], extra)
@@ -88,6 +100,7 @@ class Run {
   readonly started = new Map<string, number>()
   readonly listed = new Map<string, number>()
   responseId?: string
+  conversationId?: string
   consent?: { url: string; server?: string }
   final?: Json
   streamError?: { message: string; code?: string }
@@ -175,6 +188,11 @@ class Run {
     return [...this.calls.values()].map((call) => (call.state === 'running' ? { ...call, state: 'failed' as const, error: 'The call did not finish.' } : call))
   }
 
+  // Foundry's IDs for the run and its conversation, once known.
+  ids(): Ids {
+    return { ...(this.responseId ? { responseId: this.responseId } : {}), ...(this.conversationId ? { conversationId: this.conversationId } : {}) }
+  }
+
   // A consent link that a tool's error carries instead of a consent item, as Fabric IQ's CONSENT_REQUIRED can.
   private consentFromErrors(): { url: string; server?: string } | undefined {
     for (const call of this.calls.values()) {
@@ -187,7 +205,7 @@ class Run {
 
   outcome(): TurnOutcome {
     const toolCalls = this.toolCalls()
-    const extra = this.responseId ? { responseId: this.responseId } : {}
+    const extra = this.ids()
     const consent = this.consent ?? this.consentFromErrors()
     if (consent) return { status: 'needs-consent', consentUrl: consent.url, ...(consent.server ? { server: consent.server } : {}), ...extra, toolCalls }
     if (this.streamError) return failed(`Foundry stopped the run: ${this.streamError.message}`, toolCalls, { ...extra, ...(this.streamError.code ? { code: this.streamError.code } : {}) })
@@ -226,6 +244,16 @@ export function answerText(response: Json): string {
   return parts.join('\n\n')
 }
 
+// The ID of the conversation Foundry started, when it is one the app accepts back for a follow-up.
+async function conversationIdOf(response: Response): Promise<string | undefined> {
+  try {
+    const body: unknown = await response.json()
+    return record(body) && typeof body.id === 'string' && CONVERSATION_ID.test(body.id) ? body.id : undefined
+  } catch {
+    return undefined
+  }
+}
+
 export async function askAgent(run: AgentRun): Promise<TurnOutcome> {
   const fetcher = run.fetch ?? fetch
   const clock = run.clock ?? Date.now
@@ -233,35 +261,44 @@ export async function askAgent(run: AgentRun): Promise<TurnOutcome> {
   const signal = AbortSignal.any([run.signal, timeout])
   const state = new Run(clock, run.onTool)
   const stopped = (): TurnOutcome => (timeout.aborted
-    ? failed(`The agent didn't finish within ${Math.round(run.timeoutMs / 1000)} seconds. Ask again; a cold Fabric IQ query can be slow.`, state.toolCalls(), { code: 'timeout', ...(state.responseId ? { responseId: state.responseId } : {}) })
-    : failed('Cancelled: the answer was no longer needed.', state.toolCalls(), { code: 'cancelled' }))
+    ? failed(`The agent didn't finish within ${Math.round(run.timeoutMs / 1000)} seconds. Ask again.`, state.toolCalls(), { code: 'timeout', ...state.ids() })
+    : failed('Cancelled: the answer was no longer needed.', state.toolCalls(), { code: 'cancelled', ...state.ids() }))
+  const unreachable = (): TurnOutcome => (signal.aborted ? stopped() : failed('Foundry could not be reached. Check the network, then ask again.', [], state.ids()))
   const headers: Record<string, string> = {
     Authorization: `Bearer ${run.token}`,
     'Content-Type': 'application/json',
-    Accept: 'text/event-stream',
+    'Foundry-Features': FOUNDRY_FEATURES,
     ...(run.metadata.cid ? { 'x-ms-client-request-id': run.metadata.cid } : {}),
   }
   // traceparent, and tracestate when set: a no-op until telemetry registers a propagator.
   propagation.inject(context.active(), headers)
+  const post = (operation: 'conversations' | 'responses', accept: string, body: Json) => fetcher(
+    `${agentEndpoint(run.endpoint, run.agent)}/${operation}?api-version=${API_VERSION}`,
+    { method: 'POST', headers: { ...headers, Accept: accept }, body: JSON.stringify(body), signal },
+  )
+  let conversation = run.conversationId
+  if (!conversation) {
+    let created: Response
+    try {
+      created = await post('conversations', 'application/json', {})
+    } catch {
+      return unreachable()
+    }
+    if (!created.ok) return httpFailure(created, run.agent)
+    conversation = await conversationIdOf(created)
+    if (!conversation) {
+      return signal.aborted ? stopped() : failed('Foundry did not start a conversation with the agent. Ask again.', [], { code: 'no_conversation' })
+    }
+  }
+  state.conversationId = conversation
   let response: Response
   try {
-    response = await fetcher(`${run.endpoint}/openai/v1/responses`, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({
-        agent_reference: { type: 'agent_reference', name: run.agent },
-        input: run.question,
-        ...(run.previousResponseId ? { previous_response_id: run.previousResponseId } : {}),
-        metadata: run.metadata,
-        stream: true,
-      }),
-      signal,
-    })
+    response = await post('responses', 'text/event-stream', { input: run.question, conversation, metadata: run.metadata, stream: true })
   } catch {
-    return signal.aborted ? stopped() : failed('Foundry could not be reached. Check the network, then ask again.')
+    return unreachable()
   }
-  if (!response.ok) return httpFailure(response, run.agent)
-  if (!response.body) return failed('Foundry sent no answer stream. Ask again.')
+  if (!response.ok) return httpFailure(response, run.agent, state.ids())
+  if (!response.body) return failed('Foundry sent no answer stream. Ask again.', [], state.ids())
   try {
     for await (const event of readSse(response.body)) {
       if (event.data === '[DONE]') break
@@ -277,7 +314,7 @@ export async function askAgent(run: AgentRun): Promise<TurnOutcome> {
     }
   } catch {
     if (signal.aborted) return stopped()
-    return failed('The answer stream from Foundry broke off. Ask again.', state.toolCalls(), state.responseId ? { responseId: state.responseId } : {})
+    return failed('The answer stream from Foundry broke off. Ask again.', state.toolCalls(), state.ids())
   }
   const outcome = state.outcome()
   const empty = state.emptyServers()
