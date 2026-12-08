@@ -117,7 +117,8 @@ PLATFORM_ADDRESSES = frozenset({
     "azapi_resource.foundry", "azapi_resource.chat_model", "azapi_resource.embedding_model",
     "azapi_resource.agent_model", "azapi_resource.search", "azapi_resource.web_iq",
 })
-VARIABLES = ("project_name", "location", "fabric_location", "search_location", "search_sku", "fabric_capacity_sku",
+VARIABLES = ("project_name", "location", "fabric_location", "search_location", "app_location", "search_sku",
+             "fabric_capacity_sku",
              "fabric_git_enabled", "github_owner", "github_repository_name", "github_branch_name", "github_directory_name",
              "knowledge_lakehouse_id", "knowledge_ontologies", "chat_model", "embedding_model", "agent_model",
              "app_image_tag", "web_iq_terms_accepted", "work_iq_enabled")

@@ -24,6 +24,7 @@ output "service_locations" {
     foundry = var.location
     fabric  = coalesce(var.fabric_location, var.location)
     search  = coalesce(var.search_location, var.location)
+    app     = coalesce(var.app_location, var.location)
   }
 }
 

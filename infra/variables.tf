@@ -42,6 +42,17 @@ variable "search_location" {
   }
 }
 
+variable "app_location" {
+  description = "Optional region override for the Container Apps environment and its web app. Defaults to location; choose explicitly when the main region cannot create a new Container Apps environment. The app stores nothing; it relays each question and answer between the browser and Foundry."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.app_location == null ? true : can(regex("^[a-z][a-z0-9]+$", var.app_location))
+    error_message = "app_location must be null or an explicit Azure region short name."
+  }
+}
+
 variable "fabric_capacity_admins" {
   description = "Capacity admins: user UPNs or service-principal object IDs. Include the Fabric provider identity."
   type        = set(string)

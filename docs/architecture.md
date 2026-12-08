@@ -32,8 +32,8 @@ Select the image for the full-size SVG. The [deployment flow](deployment-flow.md
 
 Terraform owns infrastructure, registrations, connections and role assignments, not the Git-owned lakehouse or ontology definitions or the agent versions. The Azure resource group contains the capacity, Foundry, Search, Web IQ, container registry, monitoring and Container Apps resources; Fabric workspaces/items and Entra objects have their own service boundaries.
 
-One explicitly selected region is the default. Approved `fabric_location` and
-`search_location` overrides allow a service-specific region without moving
+One explicitly selected region is the default. Approved `fabric_location`,
+`search_location` and `app_location` overrides allow a service-specific region without moving
 existing Foundry resources; `service_locations` reports the effective choices.
 Overrides require a cross-region data-handling and cost review, not an automatic
 capacity workaround.

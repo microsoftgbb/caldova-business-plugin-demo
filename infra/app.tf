@@ -87,7 +87,7 @@ resource "azurerm_role_assignment" "app_acr_pull" {
 
 resource "azurerm_container_app_environment" "main" {
   name                       = "cae-${local.resource_prefix}"
-  location                   = azurerm_resource_group.main.location
+  location                   = coalesce(var.app_location, azurerm_resource_group.main.location)
   resource_group_name        = azurerm_resource_group.main.name
   log_analytics_workspace_id = azurerm_log_analytics_workspace.main.id
   logs_destination           = "log-analytics"

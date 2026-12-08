@@ -104,7 +104,8 @@ For every path, leave `knowledge_lakehouse_id = null` and `knowledge_ontologies 
 
 `location` is the common region and the Foundry, app and resource-group region. Keep that
 default when available. If quota or regional service capacity blocks a service,
-explicitly choose `fabric_location` and/or `search_location` in the same ignored
+explicitly choose `fabric_location`, `search_location` and/or `app_location` (the
+Container Apps environment and web app) in the same ignored
 tfvars file. They default to `location`. Review cross-region data handling,
 latency and traffic costs; the services still need the same Entra tenant. Never
 change an existing region as an automatic retry: review the full replacement
@@ -152,7 +153,7 @@ comments. Keep credentials and tenant and subscription IDs out of the file.
 | Key | Default | Set it when |
 | --- | --- | --- |
 | `project_name`, `location`, `fabric_capacity_admins`, `github_owner`, `github_repository_name`, `github_branch_name` | Placeholders | Always: the six placeholders above |
-| `fabric_location`, `search_location` | `location` | Only after approving cross-region data handling and cost |
+| `fabric_location`, `search_location`, `app_location` | `location` | Only after approving cross-region data handling and cost |
 | `fabric_capacity_sku` | `F2` | You want a larger capacity: Fabric IQ's queries run on it |
 | `search_sku` | `serverless` | You want a dedicated, SLA-backed tier such as `basic` |
 | `fabric_git_enabled` | `false` | You opt into Fabric GitHub synchronization, which needs a PAT |

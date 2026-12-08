@@ -63,6 +63,7 @@ work_iq_enabled = false
 # Only after explicitly approving cross-region costs/data handling, optionally set:
 # fabric_location = "<approved-fabric-region>"
 # search_location = "<approved-search-region>"
+# app_location = "<approved-app-region>"
 # These default to location. Never change a deployed region as an automatic retry.
 # Use one state: first target module.fabric_user_auth to prepare the Entra application.
 # An administrator grants consent; sign in with the generated scope before a full plan.
