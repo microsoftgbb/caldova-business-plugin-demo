@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'r
 import { Composer } from './components/Composer.tsx'
 import { ExchangeView, type TurnActions } from './components/Exchange.tsx'
 import { Header } from './components/Header.tsx'
+import { activity } from './constellation/activity.ts'
+import { Constellation } from './constellation/Constellation.tsx'
 import { followUpFrom, newTurn, reduce, type Exchange, type Thread, type Turn } from './exchanges.ts'
 import type { Choice } from './labels.ts'
 import { createAgentClient, loadSession } from './live/client.ts'
@@ -54,9 +56,15 @@ export default function App() {
   const run = useCallback((turnId: string, question: Question) => {
     const controller = new AbortController()
     controllers.current.set(turnId, controller)
-    void client.ask(question, controller.signal, (call) => dispatch({ type: 'tool', turnId, call })).then((result) => {
+    const { variant } = question
+    activity.emit({ type: 'start', variant })
+    void client.ask(question, controller.signal, (call) => {
+      dispatch({ type: 'tool', turnId, call })
+      activity.emit({ type: 'tool', variant, call })
+    }).then((result) => {
       if (controllers.current.get(turnId) === controller) controllers.current.delete(turnId)
       dispatch({ type: 'finish', turnId, result })
+      activity.emit({ type: 'finish', variant, status: result.status })
     })
   }, [client])
 
@@ -96,24 +104,27 @@ export default function App() {
     <>
       <a className="skip-link" href="#main">Skip to the question</a>
       <Header session={session} onSignIn={() => authenticate('signIn')} onSignOut={() => authenticate('signOut')} />
-      <main id="main" className="page">
-        {sessionState.status === 'failed' && (
-          <div className="notice error page-notice" role="alert">
-            <p>{sessionState.message}</p>
-            <div className="actions">
-              <button type="button" className="secondary" onClick={() => window.location.reload()}>Reload</button>
+      <div className="workspace">
+        <main id="main" className="page">
+          {sessionState.status === 'failed' && (
+            <div className="notice error page-notice" role="alert">
+              <p>{sessionState.message}</p>
+              <div className="actions">
+                <button type="button" className="secondary" onClick={() => window.location.reload()}>Reload</button>
+              </div>
             </div>
-          </div>
-        )}
-        {problem && <div className="notice error page-notice" role="alert"><p>{problem}</p></div>}
-        <Composer blocked={blocked} onAsk={ask} />
-        <section className="exchanges" aria-label="Answers">
-          {exchanges.map((exchange) => <ExchangeView key={exchange.id} exchange={exchange} actions={actions} />)}
-        </section>
-      </main>
-      <footer className="footer">
-        <p>Everything in this sample is fictional. Each question runs a Foundry agent as you.</p>
-      </footer>
+          )}
+          {problem && <div className="notice error page-notice" role="alert"><p>{problem}</p></div>}
+          <Composer blocked={blocked} onAsk={ask} />
+          <section className="exchanges" aria-label="Answers">
+            {exchanges.map((exchange) => <ExchangeView key={exchange.id} exchange={exchange} actions={actions} />)}
+          </section>
+          <footer className="footer">
+            <p>Everything in this sample is fictional. Each question runs a Foundry agent as you.</p>
+          </footer>
+        </main>
+        <Constellation />
+      </div>
     </>
   )
 }

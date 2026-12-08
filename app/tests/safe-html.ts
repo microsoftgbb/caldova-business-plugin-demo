@@ -6,6 +6,7 @@ const ALLOWED: Record<string, readonly string[]> = {
   p: [], ul: [], ol: [], li: [], strong: [], em: [], code: [], br: [],
   a: ['href', 'target', 'rel'],
   button: ['type', 'class', 'data-marker', 'title'],
+  span: ['class'],
 }
 
 export function assertSafe(html: string): void {
@@ -20,6 +21,7 @@ export function assertSafe(html: string): void {
     for (const [, attribute] of attributes.matchAll(/([\w-]+)="/g)) assert.ok(ALLOWED[name].includes(attribute), `${attribute} on <${name}>`)
     if (name === 'a') assert.match(attributes, /^ href="https?:\/\/[^"]+" target="_blank" rel="noopener noreferrer"$/)
     if (name === 'button') assert.match(attributes, /^ type="button" class="cite cite-(?:fabric|foundry|web|work)" data-marker="(?:Web|W|F|D)\d+" title="[A-Za-z0-9 ]+"$/)
+    if (name === 'span') assert.equal(attributes, ' class="cite-run"', html)
     if (name !== 'br') open.push(name)
   }
   assert.deepEqual(open, [], html)

@@ -62,6 +62,8 @@ Open the Caldova Sales assistant (the app URL is in `HANDOFF.md` §3), sign in a
 
 The first Work IQ question shows a consent card: accept it once, then ask again. Expect the tool timeline to show Work IQ **discover** first, then **fetch** (mail, meetings) and **retrieve** (documents), and an answer in the eight-section `customer-meeting-prep` format with `[W1]` source chips and *Gaps & assumptions*. The facts to check are the hero table above. Then use **Ask both**: the without-IQ agent has the same instructions but no tools or skills, so it says what it can't confirm.
 
+While the agent works, the *Context in play* rail lights each plugin skill and Microsoft 365 source as the agent uses it, and its tally counts the calls. Hover a timeline row to find its star.
+
 Follow-ups in the same thread continue the agent's conversation: *"Annterra wants 8% off the renewal. What can I offer?"* (`annterra-account-rules`: no discount under clause 7.2; Legal and the Deal desk) and *"Anything in EU pharma regulation worth mentioning to Annterra?"* (Web IQ public context, labelled as such).
 
 ## Guardrails (beat 5 follow-up or Q&A)

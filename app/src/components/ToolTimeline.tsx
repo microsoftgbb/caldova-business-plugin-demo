@@ -1,3 +1,5 @@
+import { activity } from '../constellation/activity.ts'
+import { nodeFor } from '../constellation/nodes.ts'
 import { STATE_LABELS, duration } from '../labels.ts'
 import { IQ_NAMES, SKILL_SERVER, iqOf, type ToolCall } from '../live/protocol.ts'
 
@@ -9,8 +11,18 @@ export function ToolTimeline({ calls }: { calls: readonly ToolCall[] }) {
       {calls.map((call) => {
         const iq = iqOf(call.server)
         const skill = call.server === SKILL_SERVER
+        // Pointing at a call lights the skill or source it used in the context rail.
+        const point = () => activity.emit({ type: 'hover', node: nodeFor(call) })
+        const leave = () => activity.emit({ type: 'hover' })
         return (
-          <li key={call.id} className={`tool tool-${call.state}`}>
+          <li
+            key={call.id}
+            className={`tool tool-${call.state} tool-${iq ?? (skill ? 'skill' : 'other')}`}
+            onMouseEnter={point}
+            onMouseLeave={leave}
+            onFocus={point}
+            onBlur={leave}
+          >
             <span className="tool-icon" aria-hidden="true" />
             <span className={`iq-badge iq-${iq ?? (skill ? 'skill' : 'other')}`}>
               {iq ? IQ_NAMES[iq] : skill ? 'Skill' : call.server || 'Tool'}

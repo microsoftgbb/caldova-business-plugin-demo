@@ -11,11 +11,13 @@ answer.
 | Path | What it holds |
 | --- | --- |
 | `src/` | The page: `App.tsx`, `components/`, the sample questions (`samples.ts`) and the conversation state (`exchanges.ts`) |
+| `src/constellation/` | The *Context in play* rail: a three.js constellation of the plugin, its skills and the Work IQ and Web IQ sources that lights up with the agent's tool calls. It loads after the page and falls back to flat orbits without WebGL |
 | `src/live/` | The agent layer: wire protocol, stream reader, one turn, the reply parser and safe Markdown renderer, MSAL sign-in, the client |
 | `src/mock/` | Mock mode's canned answers, loaded only behind `import.meta.env.MODE === 'mock'`, so production builds leave them out |
 | `src/redirect.ts`, `redirect.html` | MSAL's redirect bridge, the registration's only redirect URI |
 | `server/` | Settings (`config.ts`), token verification (`auth.ts`), the turn route (`turn.ts`), the Foundry stream (`foundry.ts`), static files, tracing, and the `main.ts` and `dev.ts` entries |
-| `tests/` | `node --test` with type stripping: server, protocol, parser, renderer, turn, mock and bundle checks |
+| `tests/` | `node --test` with type stripping: server, protocol, parser, renderer, turn, mock, constellation and bundle checks |
+| `DESIGN.md` | The visual system: colour and type tokens, the rail, the timeline and the motion rules |
 
 ## Commands
 

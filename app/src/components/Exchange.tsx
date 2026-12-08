@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type FormEvent } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { followUpFrom, type Exchange, type Thread, type Turn } from '../exchanges.ts'
 import { VARIANT_DETAILS, VARIANT_LABELS, announcement, duration, iqName } from '../labels.ts'
 import { QUESTION_LIMIT } from '../live/protocol.ts'
@@ -13,6 +13,13 @@ export interface TurnActions {
   onRetry: (thread: Thread, turn: Turn) => void
   onStop: (turn: Turn) => void
   onSignIn: () => void
+}
+
+// A new question or follow-up comes to the top of the view, under the header, so its tool timeline and answer play on
+// screen. Focus stays where it is.
+function reveal(element: HTMLElement | null) {
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  element?.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' })
 }
 
 // Whole seconds since the turn started, ticking while it runs.
@@ -73,9 +80,18 @@ function Outcome({ result, turnId, onRetry, onSignIn }: { result: TurnResult; tu
 }
 
 function TurnView({ thread, turn, first, actions }: { thread: Thread; turn: Turn; first: boolean; actions: TurnActions }) {
+  const element = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (first) return
+    const node = element.current
+    // The newest exchange keeps room for its latest follow-up to reach the top, as page space below the card.
+    const exchange = node?.closest<HTMLElement>('.exchange')
+    if (node && exchange) exchange.style.setProperty('--reserve', `${Math.round(node.getBoundingClientRect().top - exchange.getBoundingClientRect().top)}px`)
+    reveal(node)
+  }, [first])
   const result = turn.running ? undefined : turn.result
   return (
-    <div className="turn" aria-busy={turn.running}>
+    <div ref={element} className="turn" aria-busy={turn.running}>
       {!first && <p className="follow-up-question"><span>Follow-up</span> {turn.question}</p>}
       {turn.toolCalls.length > 0 && <ToolTimeline calls={turn.toolCalls} />}
       {turn.running && <Running turn={turn} onStop={() => actions.onStop(turn)} />}
@@ -139,8 +155,10 @@ function ThreadCard({ thread, actions }: { thread: Thread; actions: TurnActions 
 
 export function ExchangeView({ exchange, actions }: { exchange: Exchange; actions: TurnActions }) {
   const id = useId()
+  const element = useRef<HTMLElement>(null)
+  useEffect(() => reveal(element.current), [])
   return (
-    <article className="exchange" aria-labelledby={id}>
+    <article ref={element} className="exchange" aria-labelledby={id}>
       <h2 id={id} className="question">{exchange.question}</h2>
       <div className={exchange.threads.length > 1 ? 'threads compare' : 'threads'}>
         {exchange.threads.map((thread) => <ThreadCard key={thread.id} thread={thread} actions={actions} />)}

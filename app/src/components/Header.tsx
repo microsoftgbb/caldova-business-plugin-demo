@@ -6,13 +6,15 @@ interface HeaderProps {
   onSignOut: () => void
 }
 
+// Caldova's mark: the business plugin's core on its orbit, with a skill, a Work IQ source and public context.
 function Logo() {
   return (
-    <svg className="logo" width="28" height="28" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-      <rect x="2" y="2" width="13" height="13" rx="3" className="logo-fabric" />
-      <rect x="17" y="2" width="13" height="13" rx="3" className="logo-foundry" />
-      <rect x="2" y="17" width="13" height="13" rx="3" className="logo-web" />
-      <rect x="17" y="17" width="13" height="13" rx="3" className="logo-work" />
+    <svg className="logo" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+      <ellipse cx="16" cy="16" rx="13" ry="7.2" className="logo-orbit" transform="rotate(-24 16 16)" />
+      <circle cx="16" cy="16" r="4.6" className="logo-core" />
+      <circle cx="5.6" cy="21.4" r="2.2" className="logo-skill" />
+      <circle cx="26.6" cy="10.4" r="2.2" className="logo-work" />
+      <circle cx="21.5" cy="23.3" r="1.6" className="logo-web" />
     </svg>
   )
 }

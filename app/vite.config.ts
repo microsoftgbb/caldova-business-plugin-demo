@@ -39,6 +39,9 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     emptyOutDir: true,
+    // The constellation's three.js chunk (about 540 kB, 136 kB gzipped) is the one above the default 500 kB. It loads
+    // lazily after the first paint and never gates the prompt.
+    chunkSizeWarningLimit: 600,
     // The app and MSAL's redirect bridge, each its own page.
     rolldownOptions: {
       input: {

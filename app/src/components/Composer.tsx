@@ -33,34 +33,36 @@ export function Composer({ blocked, onAsk }: ComposerProps) {
         <label id={`${id}-label`} htmlFor={`${id}-question`} className="composer-label">
           Ask about Caldova’s accounts
         </label>
-        <textarea
-          id={`${id}-question`}
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          onKeyDown={onKeyDown}
-          maxLength={QUESTION_LIMIT}
-          rows={3}
-          placeholder="I have a meeting with Annterra Pharma next week. Help me prepare."
-          aria-describedby={`${id}-hint`}
-        />
-        <div className="composer-bar">
-          <fieldset className="segmented">
-            <legend className="visually-hidden">Which agent to ask</legend>
-            {CHOICES.map((option) => (
-              <label key={option.value}>
-                <input
-                  type="radio"
-                  name={`${id}-variant`}
-                  value={option.value}
-                  checked={choice === option.value}
-                  onChange={() => setChoice(option.value)}
-                />
-                <span>{option.label}</span>
-              </label>
-            ))}
-          </fieldset>
-          <span className="count" aria-hidden="true">{text.length} / {QUESTION_LIMIT}</span>
-          <button type="submit" className="primary" disabled={Boolean(blocked) || !question}>Ask</button>
+        <div className="prompt">
+          <textarea
+            id={`${id}-question`}
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            onKeyDown={onKeyDown}
+            maxLength={QUESTION_LIMIT}
+            rows={3}
+            placeholder="I have a meeting with Annterra Pharma next week. Help me prepare."
+            aria-describedby={`${id}-hint`}
+          />
+          <div className="composer-bar">
+            <fieldset className="segmented">
+              <legend className="visually-hidden">Which agent to ask</legend>
+              {CHOICES.map((option) => (
+                <label key={option.value}>
+                  <input
+                    type="radio"
+                    name={`${id}-variant`}
+                    value={option.value}
+                    checked={choice === option.value}
+                    onChange={() => setChoice(option.value)}
+                  />
+                  <span>{option.label}</span>
+                </label>
+              ))}
+            </fieldset>
+            <span className="count" aria-hidden="true">{text.length} / {QUESTION_LIMIT}</span>
+            <button type="submit" className="primary ask" disabled={Boolean(blocked) || !question}>Ask</button>
+          </div>
         </div>
         <p id={`${id}-hint`} className={blocked ? 'hint blocked' : 'hint'}>{blocked ?? CHOICE_HINTS[choice]}</p>
       </form>

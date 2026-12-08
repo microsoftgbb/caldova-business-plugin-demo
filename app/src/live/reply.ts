@@ -8,6 +8,10 @@ export const MARKER = /\[(Web|W|F|D)(\d+)(?:\s*§\s*([\w.-]+))?\]/
 export const MARKER_KINDS: Readonly<Record<string, IqKey>> = { D: 'fabric', F: 'foundry', Web: 'web', W: 'work' }
 const IQ_ORDER: readonly IqKey[] = ['fabric', 'foundry', 'work', 'web']
 const markerPattern = () => new RegExp(MARKER.source, 'g')
+// Markers side by side, with the punctuation that follows them. A chip is an atomic inline, so without a
+// non-wrapping run the browser may move a lone full stop onto the next line.
+const markerRun = () => new RegExp(`${MARKER.source}(?:[ \\t]*${MARKER.source})*[.,;:!?)…]*`, 'g')
+const MARKER_ALONE = new RegExp(`^${MARKER.source}$`)
 
 // Sources or Steps alone on a line: plain, bold, as a heading or with a trailing colon.
 const SECTION = /^ {0,3}(?:#{1,6}[ \t]+)?[*_]{0,2}[ \t]*(sources|steps)[ \t]*:?[ \t]*[*_]{0,2}[ \t]*:?[ \t]*$/i
@@ -179,7 +183,10 @@ function inline(text: string, keep: Keep): string {
   out = out.replace(LINK, (_whole, label: string, href: string) => (HTTP.test(href)
     ? keep(`<a href="${href}" target="_blank" rel="noopener noreferrer">${emphasis(label, keep)}</a>`)
     : label))
-  out = out.replace(markerPattern(), (_whole, prefix: string, number: string, section?: string) => keep(citation(prefix, number, section)))
+  out = out.replace(markerRun(), (run) => {
+    const chips = run.replace(markerPattern(), (_whole, prefix: string, number: string, section?: string) => keep(citation(prefix, number, section)))
+    return MARKER_ALONE.test(run) ? chips : keep(`<span class="cite-run">${chips}</span>`)
+  })
   return emphasis(out, keep)
 }
 
