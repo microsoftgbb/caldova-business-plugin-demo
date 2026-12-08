@@ -89,7 +89,7 @@ a question. For the remaining gates in `docs/runtime-integration.md`:
   answer, never a document substitute. Grant nothing beyond the access model
   without the user's approval.
 - **Isolation.** The second user must not be able to continue or read the first
-  user's conversation through its response ID, or reach their mail. Until a second
+  user's conversation through its conversation ID, or reach their mail. Until a second
   user has tried, report the shell as verified for one user, isolation not
   demonstrated.
 
@@ -109,8 +109,8 @@ layers before changing anything:
 1. Compare the without-IQ agent, which calls no tool, with the with-IQ agent's turn
    and its tool timeline. A without-IQ answer next to with-IQ tool failures within
    seconds points at a source, such as a paused Fabric capacity.
-2. Ask an agent directly as the user (the documented `az rest` call to the
-   project's Responses API). If that succeeds but the app fails, look at the app,
+2. Ask an agent directly as the user (the documented `az rest` calls to the
+   agent endpoint: create a conversation, then a response in it). If that succeeds but the app fails, look at the app,
    its settings or the sign-in registration and its redirect bridge.
 3. Read the agent's latest version and its digest through the Foundry data plane,
    and the run's trace in Application Insights by the response ID the app shows.

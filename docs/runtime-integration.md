@@ -134,8 +134,8 @@ an approved design, not a retry loop.
 
 | Variant | Agent name | Definition | Tools |
 | --- | --- | --- | --- |
-| Scenario assistant – with IQ | `<project_name>-with-iq` | [`agents/scenario-with-iq/`](../agents/scenario-with-iq/) | Fabric IQ, Foundry IQ, Web IQ and, with Work IQ, Work IQ mail |
-| Scenario assistant – without IQ | `<project_name>-without-iq` | [`agents/scenario-without-iq/`](../agents/scenario-without-iq/) | None |
+| Caldova Sales assistant – with IQ | `<project_name>-with-iq` | [`agents/scenario-with-iq/`](../agents/scenario-with-iq/) | Work IQ (business plugins) and Web IQ, with the business-plugin skills |
+| Caldova Sales assistant – without IQ | `<project_name>-without-iq` | [`agents/scenario-without-iq/`](../agents/scenario-without-iq/) | None |
 
 The variants share a byte-identical `agent.json` (the model deployment, reasoning
 effort and description) and `instructions.md`; only their `tools/` differ.
@@ -152,11 +152,14 @@ and explains how to add a `scenario-no-<iq>` variant.
 
 The runner's `agent` phase renders each definition with
 [`foundry_agent.py`](../.github/skills/deploy-platform/scripts/foundry_agent.py)
-into the exact body it sends: `definition` (`kind: prompt`, the model, reasoning
-effort, instructions and tools), `description` (the display name) and `metadata`,
-which records the body's sha256 as `definition_sha256`. Unless the `work_iq` output
-is enabled, it leaves the optional `WorkIQMail` tool out; the digest covers the
-body, so turning Work IQ on or off publishes a new with-IQ version. It reads each
+into the exact body it sends: `definition` (`kind: prompt`, the model, the Copilot
+harness, reasoning effort, instructions, tools and skills), `description` (the display
+name) and `metadata`, which records the body's sha256 as `definition_sha256`, counting
+each skill by its files' sha256. Unless the `work_iq` output is enabled, it leaves the
+optional `WorkIQ` tool out; the digest covers the body, so turning Work IQ on or off
+publishes a new with-IQ version. Before the agents, it publishes each missing or
+changed skill from `skills/` (`POST /skills/<name>/versions`) and pins the versions in
+the agent versions it publishes. It reads each
 agent's latest version with the deployer's token for `https://ai.azure.com/.default`,
 creates a missing agent (`POST /agents`) or publishes a new version of a changed one
 (`POST /agents/<name>/versions`) after one `agent-publish` approval that names them,
@@ -167,7 +170,7 @@ and preview a body offline:
 python3 .github/skills/deploy-platform/scripts/foundry_agent.py validate
 python3 .github/skills/deploy-platform/scripts/foundry_agent.py render \
   --source agents/scenario-with-iq --variant with_iq --values <placeholder-values.json> \
-  --omit WorkIQMail
+  --omit WorkIQ
 ```
 
 - Keep the shared instructions within 8,000 characters and free of braces: Foundry
@@ -184,10 +187,11 @@ python3 .github/skills/deploy-platform/scripts/foundry_agent.py render \
 
 | Tool file | Server label | Allowed tool | Target | Connection |
 | --- | --- | --- | --- | --- |
-| `FabricIQOntology.json` | `fabric_iq_ontology` | `ask_ontology` | `ScenarioOntology` | `fabric-scenario`, as the user |
-| `FoundryIQKnowledge.json` | `foundry_iq_knowledge` | `knowledge_base_retrieve` | `<project_name>-knowledge` | `knowledge-base`, as the project |
 | `WebIQPublicContext.json` | `web_iq_public_context` | `knowledge_base_retrieve` | `<project_name>-public-context` | `public-context`, as the project |
-| `WorkIQMail.json` | `work_iq_mail` | `fetch` | Work IQ's MCP server: the user's own mail | `work-iq`, as the user; only with `work_iq_enabled` |
+| `WorkIQ.json` | `work_iq` | `discover`, `retrieve`, `fetch` | Work IQ's MCP server: business plugin entries and what they point to, as the user | `work-iq`, as the user; only with `work_iq_enabled` |
+
+The template's Fabric IQ ontology and Foundry IQ knowledge tools are off this
+scenario's agent; the platform still provisions their connections.
 
 Each tool's `server_description`, at most 1,024 characters, carries what is
 specific to that tool, so the shared instructions stay generic. The app's tool

@@ -95,7 +95,7 @@ Keep these boundaries:
   verifies tokens (`auth.ts`), handles a turn (`turn.ts`), streams it from Foundry
   (`foundry.ts`), serves the built files with a strict content security policy
   (`static.ts`, `http.ts`) and traces (`telemetry.ts`). It accepts only
-  `{ cid, variant, question, previousResponseId? }` and builds no prompt of its own.
+  `{ cid, variant, question, conversationId? }` and builds no prompt of its own.
 - **Mock mode.** The app loads [`app/src/mock/client.ts`](../app/src/mock/client.ts)
   only behind the literal `import.meta.env.MODE === 'mock'` comparison, so production
   builds drop it. Keep that comparison literal.

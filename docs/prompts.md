@@ -54,6 +54,16 @@ Run the same hero prompt with *Caldova Sales* **deactivated**. Expect a generic 
 - **Trace to point out:** Work-IQ-MCP **Discover** → items from *Caldova Sales* (entries `urn:microsoft-iq:playbook:…` with the items' summaries; they have no display names, so name the plugin yourself) → the skills download (*Customer meeting prep*, *Annterra Pharma account rules*) → answer. Needs the patched preview skill (`scripts/patch_workiq_skill.py`); unpatched, the downloads fail with `REFERENCE_EXPIRED`.
 - **Files:** all three are created, and their content matches the hero facts above.
 
+## Your own agent (beat 6b): the web app
+
+Open the Caldova Sales assistant (the app URL is in `HANDOFF.md` §3), sign in as the admin and choose **With IQ**:
+
+> I have a meeting with Annterra Pharma next week. Help me prepare.
+
+The first Work IQ question shows a consent card: accept it once, then ask again. Expect the tool timeline to show Work IQ **discover** first, then **fetch** (mail, meetings) and **retrieve** (documents), and an answer in the eight-section `customer-meeting-prep` format with `[W1]` source chips and *Gaps & assumptions*. The facts to check are the hero table above. Then use **Ask both**: the without-IQ agent has the same instructions but no tools or skills, so it says what it can't confirm.
+
+Follow-ups in the same thread continue the agent's conversation: *"Annterra wants 8% off the renewal. What can I offer?"* (`annterra-account-rules`: no discount under clause 7.2; Legal and the Deal desk) and *"Anything in EU pharma regulation worth mentioning to Annterra?"* (Web IQ public context, labelled as such).
+
 ## Guardrails (beat 5 follow-up or Q&A)
 
 | Prompt | Expected |

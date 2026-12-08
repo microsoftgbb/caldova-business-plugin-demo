@@ -1,6 +1,8 @@
 # Caldova Sales: Microsoft IQ business plugin demo
 
-Demo assets for a customer demo of **Microsoft IQ business plugins**, built around one cross-industry story: a sales **customer meeting briefing**. The presenter asks *"I have a meeting with Annterra Pharma next week. Help me prepare."* in Microsoft Copilot and in the GitHub Copilot app/CLI, and the curated business plugin *Caldova Sales* answers from the company's own skills, documents, mail, meetings, data and knowledge.
+Demo assets for a customer demo of **Microsoft IQ business plugins**, built around one cross-industry story: a sales **customer meeting briefing**. The presenter asks *"I have a meeting with Annterra Pharma next week. Help me prepare."* in Microsoft Copilot, in the GitHub Copilot app/CLI and in a **web app whose Foundry agent uses the plugin through Work IQ**, and the curated business plugin *Caldova Sales* answers from the company's own skills, documents, mail, meetings, data and knowledge.
+
+**8 Dec 2026: on the iq-template platform.** This repo is rebased on [microsoftgbb/iq-template](https://github.com/microsoftgbb/iq-template), which deploys Fabric, Foundry, Search, Web IQ and an Azure Container Apps web app. The web app asks a Foundry prompt agent on the **Copilot harness** with the Work IQ MCP tool (`discover`, `retrieve`, `fetch`), Web IQ and skills: `workiq-preview-1`, `business-plugins` and the plugin's own skills ([agents](agents/README.md), runbook step 8). The template's own docs are in `docs/` ([getting started](docs/getting-started.md)).
 
 **v3 (7 Dec 2026): one account.** The presenter signs in everywhere as the Caldova admin (*Microsoft Administrator*), who is on the Annterra account team: a member of the account sites, copied on the threads and invited to the meetings. Daniella Booker remains the account owner in the story, and the other personas appear as people and senders, but nobody else signs in.
 
@@ -15,7 +17,8 @@ playbooks-demo/
 ├─ HANDOFF.md                  current status, tenant inventory and next steps (start here on a new machine)
 ├─ CANON.md                    scenario canon: people, accounts, rules, sites, mail, meetings
 ├─ README.md                   this runbook
-├─ internal/                   plan and agent brief (internal, private details); source guides and preview skill stay out of git
+├─ AGENTS.md                   repository guidance for Copilot (template rules plus this demo's notes)
+├─ internal/                   plan, test runs and agent brief (internal, private details); source guides stay out of git
 ├─ .env.example                credential/settings template (copy to .env; .env is gitignored)
 ├─ requirements.txt            python-docx, python-pptx, openpyxl, msal, requests (+ tzdata on Windows)
 ├─ content/
@@ -24,7 +27,13 @@ playbooks-demo/
 │  ├─ foundry-iq/              Foundry IQ knowledge-base documents (CANON §10)
 │  └─ web-iq.md                public market-context pages for Web IQ
 ├─ data/                       synthetic commercial data: generate.py, check_anchors.py, csv/, model/ (CANON §9)
-├─ skills/<name>/SKILL.md      master copies of the five plugin skills (uploaded skills can't be downloaded)
+├─ skills/<name>/              master copies of the plugin skills (uploaded skills can't be downloaded), and the
+│                              Foundry agent's skills: business-plugins and workiq-preview-1 (Work IQ preview skill)
+├─ agents/                     the two Foundry prompt agents (with and without IQ) on the Copilot harness
+├─ app/                        the web app: React page and Node server on Azure Container Apps (iq-template)
+├─ infra/                      Terraform for the platform (iq-template); one ignored infra/terraform.tfvars
+├─ workspace/                  the template's Fabric items (sample lakehouse and ontology), imported by the runner
+├─ .github/skills/             Copilot skills, including deploy-platform and its runner (deploy.py)
 ├─ plugin/spec.md              click-by-click curation spec for the "Caldova Sales" plugin
 ├─ scripts/
 │  ├─ build_office.py          content/sharepoint -> build/office (.docx, .pptx, .xlsx)
@@ -40,7 +49,7 @@ playbooks-demo/
 │  ├─ load_fabric.py           Fabric workspace, lakehouse, Delta tables and semantic model
 │  └─ create_kb.py             Foundry IQ knowledge base caldova-sales-knowledge
 ├─ build/office/<site>/        generated Office files (gitignored)
-└─ docs/, deck/                prompts.md (test prompts and expected facts); demo script, runbook and slides to come
+└─ docs/, deck/                prompts.md (test prompts and expected facts) and the template's platform docs; demo script and slides to come
 ```
 
 ## Prerequisites
@@ -155,7 +164,23 @@ Follow [`plugin/spec.md`](plugin/spec.md) §5 in the Microsoft IQ portal (https:
 
 **Before curating, open each SharePoint file and site once as the admin.** The portal's Files, Emails and Sites tabs only list items the user has recently used; *Find context* and *Suggest relevant context* search everything (spec §5, step 0).
 
-### 8. Before each demo
+### 8. Deploy the web app and its Foundry agents
+
+The template's deterministic runner deploys everything: Entra registrations and consent, the platform, the Fabric bootstrap, knowledge, verification, the skills and agents, and the app ([deployment skill](.github/skills/deploy-platform/SKILL.md), [getting started](docs/getting-started.md)). This deployment, `caldova-sales`, runs in Sweden Central with the app in North Europe (`app_location`: Sweden Central refused new Container Apps environments on 8 Dec), Work IQ on, and **local Terraform state on the deploying machine** (`infra/terraform.tfstate`, `.artifacts/deploy/`).
+
+1. One-time inputs in the ignored `infra/terraform.tfvars`: `web_iq_terms_accepted = true`, `work_iq_enabled = true`, `app_location = "northeurope"`.
+2. The Web IQ key: link the deployed Web IQ resource at https://webiq.microsoft.ai/profiles, create a Web Search-enabled key and store it in the macOS Keychain (`security add-generic-password -a "$USER" -s caldova-sales-webiq -w`, which prompts for it).
+3. Run the runner, reading the key from the Keychain so it never appears in a command line, chat or file:
+   ```bash
+   set +x
+   WEB_IQ_API_KEY="$(security find-generic-password -a "$USER" -s caldova-sales-webiq -w)" \
+     python3 .github/skills/deploy-platform/scripts/deploy.py up --json --non-interactive \
+     --subscription <caldova-subscription-id> --local-state --yes
+   ```
+   `--yes` approves non-destructive plans and actions; anything that deletes or replaces a resource still stops. The agent phase publishes the skills in `skills/` that `agents/scenario-with-iq/skills.json` names, then the agents, pinning the skill versions.
+4. Open the app URL the runner reports, sign in as the admin, ask the hero question **With IQ**, accept the Work IQ consent card once, and ask again. **Ask both** shows the answer without the plugin.
+
+### 9. Before each demo
 
 ```bash
 .venv/bin/python scripts/reset_demo.py --dry-run

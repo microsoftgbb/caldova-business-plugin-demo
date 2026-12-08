@@ -184,10 +184,10 @@ IQ's, a `VARIANTS` entry in `foundry_agent.py`, its agent in Terraform's
 `foundry_agents` output and the container app's settings, and the app's variants.
 
 The app asks the agents only through its own server, `POST /api/turns`, which
-verifies the signed-in user's token and forwards it to the configured project's
-Responses API for the variant's agent. Keep conversations isolated per user: the app
-holds only the latest response ID, and Foundry owns the conversation history and who
-may continue it.
+verifies the signed-in user's token and forwards it to the variant's agent endpoint,
+inside a Foundry conversation, as a Copilot harness agent requires. Keep conversations
+isolated per user: the app holds only the conversation ID, and Foundry owns the
+conversation history and who may continue it.
 
 Build scenario views on the shell's sign-in, variant switch, tool timeline and
 failure states. Missing sign-in, missing agent access (HTTP 403), a pending tool

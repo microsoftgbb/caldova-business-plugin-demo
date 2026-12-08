@@ -447,8 +447,8 @@ explains the identity flow, access model and evidence.
 
 | Variant | Agent name | Definition | Tools |
 | --- | --- | --- | --- |
-| Scenario assistant – with IQ | `<project>-with-iq` | [`agents/scenario-with-iq/`](../agents/scenario-with-iq/) | Fabric IQ ontology, as the user; Foundry IQ knowledge and Web IQ public context, as the project; Work IQ mail, as the user, only with `work_iq_enabled` |
-| Scenario assistant – without IQ | `<project>-without-iq` | [`agents/scenario-without-iq/`](../agents/scenario-without-iq/) | None |
+| Caldova Sales assistant – with IQ | `<project>-with-iq` | [`agents/scenario-with-iq/`](../agents/scenario-with-iq/) | Work IQ (`discover`, `retrieve`, `fetch`), as the user, only with `work_iq_enabled`; Web IQ public context, as the project; the business-plugin skills on the Copilot harness |
+| Caldova Sales assistant – without IQ | `<project>-without-iq` | [`agents/scenario-without-iq/`](../agents/scenario-without-iq/) | None |
 
 Both share a byte-identical `agent.json` (the model deployment and reasoning
 effort) and `instructions.md`; only their tools differ, so the app can compare an
