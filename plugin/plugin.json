@@ -1,0 +1,140 @@
+{
+  "name": "Caldova Sales",
+  "workspace": "Microsoft IQ workspace",
+  "about": "Structure and sources of the Caldova Sales business plugin, as built in v3. Texts come from plugin/spec.md (§1 description, §2 section descriptions, §3 Summary and When to use by item ID). Names are the context names the portal gave each item on 7 Dec. Built by scripts/build_plugin.py.",
+  "sections": [
+    {
+      "name": "",
+      "groups": [
+        {
+          "name": "How we sell",
+          "items": [
+            {"id": "T-01", "name": "Customer meeting prep", "skill": "customer-meeting-prep"},
+            {"id": "T-02", "name": "Discount approval (company default, FY27)", "skill": "discount-approval"},
+            {"id": "T-03", "name": "At-risk renewal", "skill": "at-risk-renewal"},
+            {"id": "T-04", "name": "Caldova Selling Method", "file": {"site": "sales-hub", "path": "Caldova Selling Method.docx"}},
+            {"id": "T-05", "name": "Discount and Approval Matrix FY27", "file": {"site": "sales-hub", "path": "Discount and Approval Matrix FY27.docx"}}
+          ]
+        },
+        {
+          "name": "Live numbers",
+          "items": [
+            {"id": "T-06", "name": "Caldova Commercial", "semanticModel": {"workspace": "Caldova Sales Data", "name": "Caldova Commercial"}}
+          ]
+        },
+        {
+          "name": "Product & competition",
+          "items": [
+            {"id": "T-07", "name": "caldova-sales-knowledge", "knowledgeBase": {"service": "<search-service>", "name": "caldova-sales-knowledge", "apiVersion": "2026-04-01"}}
+          ]
+        },
+        {
+          "name": "Market",
+          "items": [
+            {"id": "T-08", "name": "ema.europa.eu", "web": "https://www.ema.europa.eu/en/news"},
+            {"id": "T-09", "name": "health.ec.europa.eu", "web": "https://health.ec.europa.eu/medicinal-products/new-eu-pharmaceutical-legislation-2026_en"}
+          ]
+        },
+        {
+          "name": "Who's who",
+          "items": [
+            {"id": "T-10", "name": "Cassandra Dunn", "person": "Cassandra Dunn"},
+            {"id": "T-11", "name": "David Power", "person": "David Power"},
+            {"id": "T-12", "name": "Charlotte Waltson", "person": "Charlotte Waltson"},
+            {"id": "T-13", "name": "Serena Ribeiro", "person": "Serena Ribeiro"}
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Annterra Pharma",
+      "groups": [
+        {
+          "name": "Account rules",
+          "items": [
+            {"id": "AN-01", "name": "Annterra Pharma account rules", "skill": "annterra-account-rules"}
+          ]
+        },
+        {
+          "name": "Plan & contract",
+          "items": [
+            {"id": "AN-02", "name": "Annterra Pharma - Account Plan FY27", "file": {"site": "ka-annterra-pharma", "path": "Annterra Pharma - Account Plan FY27.docx"}},
+            {"id": "AN-03", "name": "Annterra Pharma - Contract Summary ANP-MSA-2024-01", "file": {"site": "ka-annterra-pharma", "path": "Annterra Pharma - Contract Summary ANP-MSA-2024-01.docx"}}
+          ]
+        },
+        {
+          "name": "QBRs",
+          "items": [
+            {"id": "AN-04", "name": "Annterra Pharma - Q3 2026 QBR.pptx", "file": {"site": "ka-annterra-pharma", "path": "Annterra Pharma - Q3 2026 QBR.pptx"}},
+            {"id": "AN-05", "name": "Annterra Pharma - Q3 2026 QBR Notes.docx", "file": {"site": "ka-annterra-pharma", "path": "Annterra Pharma - Q3 2026 QBR Notes.docx"}},
+            {"id": "AN-06", "name": "Annterra Pharma × Caldova — Q3 2026 QBR", "mail": "Annterra Pharma × Caldova — Q3 2026 QBR", "note": "The past meeting, referenced through its invitation email as the portal did (spec §2)."},
+            {"id": "AN-07", "name": "Annterra Pharma × Caldova — Q4 2026 QBR", "meeting": "Annterra Pharma × Caldova — Q4 2026 QBR"}
+          ]
+        },
+        {
+          "name": "Emails",
+          "items": [
+            {"id": "AN-08", "name": "RE Annterra renewal 2027–2029 pricing expectations", "mail": "Annterra renewal 2027–2029: pricing expectations"},
+            {"id": "AN-09", "name": "RE Late Caldenza deliveries Sept–Oct — service credit claim (CS-10482)", "mail": "Late Caldenza deliveries Sept–Oct — service credit claim (CS-10482)"},
+            {"id": "AN-10", "name": "Ostravir for Benelux hospitals — launch support", "mail": "Ostravir for Benelux hospitals — launch support?"},
+            {"id": "AN-11", "name": "Annterra QBR — let's get ahead of the renewal", "mail": "Annterra QBR — let's get ahead of the renewal"}
+          ]
+        },
+        {
+          "name": "People",
+          "items": [
+            {"id": "AN-12", "name": "Aisha West", "person": "Aisha West"}
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kristos Pharma",
+      "groups": [
+        {
+          "name": "Plan",
+          "items": [
+            {"id": "KR-01", "name": "Kristos Pharma - Account Plan FY27", "file": {"site": "ka-kristos-pharma", "path": "Kristos Pharma - Account Plan FY27.docx"}}
+          ]
+        },
+        {
+          "name": "Emails & meetings",
+          "items": [
+            {"id": "KR-02", "name": "Kristos 2027 forecast and Lombardy tender support", "mail": "Kristos 2027 forecast and Lombardy tender support"},
+            {"id": "KR-03", "name": "Kristos Pharma × Caldova — 2027 planning", "meeting": "Kristos Pharma × Caldova — 2027 planning"}
+          ]
+        },
+        {
+          "name": "People",
+          "items": [
+            {"id": "KR-04", "name": "Kim Ralls", "person": "Kim Ralls"}
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sabyn",
+      "groups": [
+        {
+          "name": "Partnership",
+          "items": [
+            {"id": "SB-05", "name": "KA - Sabyn", "site": "ka-sabyn"}
+          ]
+        },
+        {
+          "name": "Emails & meetings",
+          "items": [
+            {"id": "SB-02", "name": "RE Ostravir H2 performance and Onvexa co-promotion interest", "mail": "Ostravir H2 performance and Onvexa co-promotion interest"},
+            {"id": "SB-03", "name": "Sabyn × Caldova — partnership review", "meeting": "Sabyn × Caldova — partnership review"}
+          ]
+        },
+        {
+          "name": "People",
+          "items": [
+            {"id": "SB-04", "name": "Ed Banti", "person": "Ed Banti"}
+          ]
+        }
+      ]
+    }
+  ]
+}

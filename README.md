@@ -27,20 +27,22 @@ playbooks-demo/
 │  ├─ foundry-iq/              Foundry IQ knowledge-base documents (CANON §10)
 │  └─ web-iq.md                public market-context pages for Web IQ
 ├─ data/                       synthetic commercial data: generate.py, check_anchors.py, csv/, model/ (CANON §9)
-├─ skills/<name>/              master copies of the plugin skills (uploaded skills can't be downloaded), and the
-│                              Foundry agent's skills: business-plugins and workiq-preview-1 (Work IQ preview skill)
+├─ skills/<name>/              master copies of the plugin skills, and the Foundry agent's skills:
+│                              business-plugins and workiq-preview-1 (Work IQ preview skill)
 ├─ agents/                     the two Foundry prompt agents (with and without IQ) on the Copilot harness
 ├─ app/                        the web app: React page and Node server on Azure Container Apps (iq-template)
 ├─ infra/                      Terraform for the platform (iq-template); one ignored infra/terraform.tfvars
 ├─ workspace/                  the template's Fabric items (sample lakehouse and ontology), imported by the runner
 ├─ .github/skills/             Copilot skills, including deploy-platform and its runner (deploy.py)
-├─ plugin/spec.md              click-by-click curation spec for the "Caldova Sales" plugin
+├─ plugin/spec.md              the "Caldova Sales" plugin: texts, items and the 7 Dec portal build record
+├─ plugin/plugin.json          the plugin's sections, groups, item names and sources, for build_plugin.py
 ├─ scripts/
 │  ├─ build_office.py          content/sharepoint -> build/office (.docx, .pptx, .xlsx)
 │  ├─ setup_seeding_app.sh     Entra app registration for Graph seeding -> .env (bash)
 │  ├─ setup_seeding_app.ps1    the same in PowerShell 7, for Windows
 │  ├─ qa_consistency.py        restricted-figure, persona and fact checks across the content
-│  ├─ iq_js.py                 generates the Playwright scripts that built the plugin in the Microsoft IQ portal
+│  ├─ build_plugin.py          builds the plugin through the Fabric Playbook REST API: plan, apply, verify
+│  ├─ iq_js.py                 generated the Playwright scripts for the 7 Dec portal build; its spec reader is shared
 │  ├─ patch_workiq_skill.py    makes the workiq-preview-1 skill download business-plugin skills from production
 │  ├─ docx2md.py               converts a .docx to Markdown (used for the internal source guides)
 │  ├─ seed_config.json         the five Microsoft 365 groups/sites, owners and members (CANON §8)
@@ -83,7 +85,7 @@ The scripts run on Windows too. Differences from the commands in this README:
 
 [`HANDOFF.md`](HANDOFF.md) §5–§6 has the full Windows and GitHub Copilot app setup.
 
-Every script is idempotent (safe to re-run). The Python scripts that change the tenant or Azure (`seed_m365.py`, `reset_demo.py`, `load_fabric.py`, `create_kb.py`) have a `--dry-run` that needs no network access or credentials. The setup scripts ask you to confirm the tenant instead, or take it as an argument.
+Every script is idempotent (safe to re-run). The Python scripts that change the tenant or Azure (`seed_m365.py`, `reset_demo.py`, `load_fabric.py`, `create_kb.py`, `build_plugin.py`) have a `--dry-run` that needs no network access or credentials. The setup scripts ask you to confirm the tenant instead, or take it as an argument.
 
 ## End-to-end runbook
 
@@ -158,11 +160,17 @@ The script builds `caldova-sales-knowledge` on `<search-service>` from `content/
 
 > The knowledge base is demoed in **GitHub Copilot**, because Microsoft Copilot doesn't answer from Foundry IQ knowledge bases yet.
 
-### 7. Curate the business plugin
+### 7. Build the business plugin
 
-Follow [`plugin/spec.md`](plugin/spec.md) §5 in the Microsoft IQ portal (https://app.iq.microsoft.com/), signed in as the admin: header, groups and items, the three account sections, sensitivity label, endorsement and activation. Upload the skills from `skills/`, which hold the master copies. Plugins can't be created as code; on 7 Dec the build was driven by Playwright scripts that `scripts/iq_js.py` generates (run each with the Playwright MCP tool `browser_run_code_unsafe`), and the same steps work by hand. Finish with the spec's verify list (§6).
+```bash
+.venv/bin/python scripts/build_plugin.py --dry-run apply   # offline: the 33 items that would be written
+.venv/bin/python scripts/build_plugin.py plan              # look up every source and diff against the plugin
+.venv/bin/python scripts/build_plugin.py apply             # create or update, then verify
+```
 
-**Before curating, open each SharePoint file and site once as the admin.** The portal's Files, Emails and Sites tabs only list items the user has recently used; *Find context* and *Suggest relevant context* search everything (spec §5, step 0).
+Builds *Caldova Sales* in *Microsoft IQ workspace* through the Fabric Playbook REST API (preview), as the signed-in az user, who becomes its curator. The sections, groups, item names and sources come from [`plugin/plugin.json`](plugin/plugin.json); the description and every Summary and When to use come from [`plugin/spec.md`](plugin/spec.md). Skills are uploaded from `skills/`. Files, sites, mail, meetings and people are looked up, read-only, in the curator's own mailbox, calendar, sites and directory through the seeding app (step 3); the semantic model (step 5) and the knowledge base (step 6) by name. `apply` writes only what differs, then verifies, so re-run it after editing a skill or a text, or after a meeting is recreated; `verify` checks without writing, and `--prune` also deletes items the manifest doesn't list. A new plugin is active for its creator; `activate` and `deactivate --name "<plugin>"` change only your own preference.
+
+The API has no endorsement setting: set **Promoted** on the item in Fabric (⋯ › Settings › Endorsement). It accepts a sensitivity label only when a plugin is created; the build sets none. `getDefinition` isn't supported for plugins yet, so they can't go through Git or deployment pipelines. A renamed or deleted plugin's name stays reserved for some minutes, and `apply` waits for it. The first build, on 7 Dec, was done by hand in the portal (spec §5, with Playwright scripts from `scripts/iq_js.py`).
 
 ### 8. Deploy the web app and its Foundry agents
 

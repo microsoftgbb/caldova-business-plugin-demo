@@ -1,10 +1,10 @@
 # *Caldova Sales*: business plugin curation spec
 
-> **v3 (7 Dec 2026): single user, built.** The Caldova admin (*Microsoft Administrator*, `admin@<tenant>.onmicrosoft.com`) is the only curator and built every item on 7 Dec; §5 records how. The Deal desk section (§3.9) isn't built in v3. Persona curators and access contrasts are v2 history: in v3 they're talking points only (§4).
+> **v3 (7 Dec 2026): single user, built.** The Caldova admin (*Microsoft Administrator*, `admin@<tenant>.onmicrosoft.com`) is the only curator and built every item on 7 Dec; §5 records how. Since 9 Dec, `scripts/build_plugin.py` builds the same plugin from code; the portal build is kept, switched off, as *Caldova Sales (portal build)*. The Deal desk section (§3.9) isn't built in v3. Persona curators and access contrasts are v2 history: in v3 they're talking points only (§4).
 
-**What this is:** the step-by-step spec for building the business plugin *Caldova Sales* by hand in the Microsoft IQ portal (https://app.iq.microsoft.com/). Plugins can't be created as code (`getDefinition` isn't supported for `Playbook` items), so a person follows this document. Every name, number, file and site matches `CANON.md`; if anything here disagrees with the canon, the canon wins.
+**What this is:** the spec of the business plugin *Caldova Sales*. `scripts/build_plugin.py` builds it through the Fabric Playbook REST API (preview): `plugin/plugin.json` fixes the sections, groups, item names and sources, and this document supplies the texts (the §1 description, the §2 section descriptions and each item's §3 Summary and When to use). §5 records the first build, by hand in the Microsoft IQ portal (https://app.iq.microsoft.com/). `getDefinition` still isn't supported for `Playbook` items, so the plugin can't go through Git or deployment pipelines. Every name, number, file and site matches `CANON.md`; if anything here disagrees with the canon, the canon wins.
 
-**Master copies:** skills live in `skills/<name>/SKILL.md` and the Web IQ texts in `content/web-iq.md`. Uploaded skills can't be downloaded again, so always edit the repo first, then re-upload.
+**Master copies:** skills live in `skills/<name>/SKILL.md` and the Web IQ texts in `content/web-iq.md`. Edit the repo, then run `build_plugin.py apply`, which uploads only what changed.
 
 **Contents:** 1 Header · 2 Structure · 3 Context items · 4 Access matrix · 5 Build checklist · 6 Verify · 7 Notes
 
@@ -15,11 +15,11 @@
 | Plugin name | **Caldova Sales** |
 | Description | See below: **253 characters** (limit 256) |
 | Sensitivity label | **Confidential** (target; `Playbook` items can't be labelled yet, §5 step 5) |
-| Endorsement | **Promoted** (set 7 Dec; Certified needs the tenant's certification setting) |
+| Endorsement | **Promoted** on the 7 Dec portal build (Certified needs the tenant's certification setting). The API can't set it: on the code-built item, set it in Fabric (⋯ › Settings › Endorsement). |
 | Workspace | **Microsoft IQ workspace**, on capacity `<fabric-capacity>` |
 | Curator | **Microsoft Administrator** (`admin@<tenant>.onmicrosoft.com`), the only user in v3. v2 had Cassandra Dunn and David Power at the top and a curator per section. |
 | Sections | **Annterra Pharma · Kristos Pharma · Sabyn** (no Deal desk in v3) |
-| Plugin item | Fabric `Playbook` item `50fc1474-bcb9-4c7d-8a62-0ef7337a63c4` in *Microsoft IQ workspace* (`<workspace-id>`) |
+| Plugin item | Fabric `Playbook` item in *Microsoft IQ workspace*, found by name; created by `scripts/build_plugin.py` on 9 Dec |
 
 **Description** (paste exactly; 253 characters including spaces and punctuation):
 
@@ -379,6 +379,8 @@ The admin creates, curates and uses the plugin. Nobody else is added in v3, so t
 
 ## 5. Build checklist (v3, as done on 7 Dec)
 
+**Superseded by `scripts/build_plugin.py`** (README step 7), which builds the same plugin through the API. This section records the manual portal build.
+
 Everything is done in https://app.iq.microsoft.com/ as the admin, in a browser window used only for Caldova. `scripts/iq_js.py` generates the Playwright scripts that drove these steps (see its docstring); the same steps work by hand.
 
 ### Step 0 · Before you start
@@ -429,6 +431,7 @@ Everything is done in https://app.iq.microsoft.com/ as the admin, in a browser w
 ### 6.1 Structure
 - [x] Counts: top level **13**, § Annterra Pharma **12**, § Kristos Pharma **4**, § Sabyn **4**; each section shows the top-level items as inherited.
 - [x] Every item's saved Summary and When-to-use match §3 after a reload (`scripts/iq_js.py verify`, all 33 passed on 7 Dec).
+- [x] Code-built plugin: `scripts/build_plugin.py verify` reports no differences (9 Dec), and Work IQ *Discover* returns its items in the fresh web app only while it's active.
 - [x] Endorsement **Promoted**; no label option for `Playbook` items (Step 5).
 - [x] *Caldova Sales* is the only active plugin for the admin (*My first business plugin* deactivated 7 Dec).
 - [ ] Copilot Chat actually retrieves from it: on 7 Dec it didn't (`internal/test-runs/2026-12-07-copilot-chat.md`).
