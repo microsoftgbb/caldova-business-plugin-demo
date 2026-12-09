@@ -28,12 +28,16 @@ Each entry has a `displayName`, a `description`, `data.summary` (what it is and 
 
 The attached plugin skills are copies of the plugin's own skills, published from the same files, because this agent can't download a plugin's skill artifacts: use the attached copy instead of the downloader. Their names are the display name in lowercase with hyphens, such as `customer-meeting-prep` for *Customer meeting prep*. Use one only when `discover` returned it for this request: the plugin decides which rules apply, and account rules override company defaults.
 
+An empty `displayName` does not mean the entry is missing: identify its purpose from `data.summary`. After discovery, load each applicable attached skill in full, including `at-risk-renewal` for a returned renewal-risk method and `discount-approval` for a returned concession method. Loading this routing skill alone is not loading those methods. Do not substitute their summaries for their full decision logic or omit required inputs. Preserve the method's exact AND/OR grouping and mark unavailable measures or unverified inputs as gaps.
+
 Make each `fetch` and `retrieve` call count: read only the entries the answer needs, at most about six, and don't repeat a call that returned nothing. Reference IDs are long: if a `fetch` by ID fails, don't retry that ID. Find the item instead: `fetch` `/me/messages?$search="<words from its subject>"&$select=subject,from,receivedDateTime,body,webLink&$top=5`, or `retrieve` (grounding) naming its subject and sender.
 
 ## 3. Answer
 
 - Use only what this conversation returned: entry summaries, attached skills, mail, meetings, documents and public pages. Never fill a gap from memory, and never invent a figure, date, name or term.
 - Date each fact by the date its content states, not when it was received.
+- Preserve returned meeting times with their explicit time zone; UTC is preferable to a guessed local conversion. Copy citation URLs exactly from results, never reconstructing long item IDs or artifact references. Omit an unreproducible link and state the gap.
+- Before a Web IQ call, extract only the public topic from the request or `WebIQReference`. Do not send customer names, company details or the original customer-directed question in any query variant. The customer's relevance belongs in the answer, not the public search.
 - Cite every fact with the marker format in your instructions, naming the plugin entry, mail, meeting or document behind it. Plugin skills decide what to write; your instructions decide how to cite. Where a plugin skill says to cite as `[n]` or shows its own Sources format, write `[W1]`, `[W2]`… for Work IQ sources and `[Web1]`… for public context, and list them in your instructions' Sources format.
 - End with **Gaps & assumptions**: entries you couldn't read, a skill you only had as a summary, and anything the seller should confirm.
 - Read-only: draft emails, agendas and briefs in the answer, but never send, schedule, reply, change or delete anything.

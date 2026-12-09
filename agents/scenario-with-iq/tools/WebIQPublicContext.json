@@ -1,7 +1,7 @@
 {
   "type": "mcp",
   "server_label": "web_iq_public_context",
-  "server_description": "Search the public web through Web IQ for public, general context, such as EU pharmaceutical regulation, health-authority news or market trends in a therapy area. Call it once, last, and only for the part of a question that asks for public context, with a query in public terms. Never put a customer, account, product, person's name or any other company detail in the query. Use at most two lines from it, labelled \"Public context, not company guidance\", and cite the page's title, site and URL. Never use it for company facts, prices, contracts, mail or meetings. Read-only.",
+  "server_description": "Public web search, read-only. Before calling knowledge_base_retrieve, rewrite the request into standalone PUBLIC TOPICS in every query_variants element. NEVER pass the user's question verbatim. Remove all customer, account, company, product and person names, IDs, internal facts and audience references. Example safe query: \"EU pharmaceutical regulation recent legislation\". If any private context remains, do not call this tool. Tailor the answer to the customer only after retrieval. Call once, last, only when public context was requested. Never use for company facts, prices, contracts, mail or meetings. Use at most two lines, labelled \"Public context, not company guidance\", with the returned page title, site and exact URL.",
   "server_url": "{{public_context_mcp_endpoint}}",
   "project_connection_id": "{{public_context_connection}}",
   "allowed_tools": [
