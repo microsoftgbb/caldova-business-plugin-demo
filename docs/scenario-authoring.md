@@ -1,5 +1,7 @@
 # Scenario authoring contract
 
+> **In this demo:** the Caldova scenario predates this contract. Its content stays in the root `content/`, `data/`, `plugin/` and `scripts/` trees, and its agents reach the business plugin through Work IQ rather than a Fabric ontology ([`AGENTS.md`](../AGENTS.md)).
+
 Derived projects change the domain and workflow, not the platform architecture.
 Use one **Fabric -> knowledge -> prompt agents -> web app** core.
 The Web IQ account, public-search probe and public-context tool are standard

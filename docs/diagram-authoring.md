@@ -42,7 +42,7 @@ and source, and its `fileId` identifies the embedded SVG bytes.
 | Microsoft Azure, public service icons V24 | Microsoft Foundry, Foundry Agent Service, Foundry IQ, Foundry Models, Foundry Project, Azure AI Search, Worker Container App, Application Insights (`monitor/00012-icon-service-Application-Insights.svg`), App Registrations, Managed Identities, Resource Groups and the generic Browser glyph | [Azure architecture icons](https://learn.microsoft.com/azure/architecture/icons/), [V24 SVG archive](https://arch-center.azureedge.net/icons/Azure_Public_Service_Icons_V24.zip) |
 | Microsoft Fabric, `@fabric-msft/svg-icons` 11.0.0 | Fabric, OneLake, Lakehouse, Notebook, Ontology and Group Workspace | [Fabric icons](https://learn.microsoft.com/fabric/fundamentals/icons), [official versioned package](https://www.npmjs.com/package/@fabric-msft/svg-icons/v/11.0.0) |
 | Microsoft Entra, October 2023 | Microsoft Entra ID color icon | [Entra architecture icons](https://learn.microsoft.com/entra/architecture/architecture-icons) |
-| GitHub Octicons | `mark-github-24.svg`, `copilot-24.svg`, `workflow-24.svg`, `check-circle-24.svg`, `globe-24.svg` and `mail-24.svg` | [Pinned official sources](https://github.com/primer/octicons/tree/ab05d0e8bbf64ecd6b08375044b016ecdac9ef6d/icons) |
+| GitHub Octicons | `mark-github-24.svg`, `copilot-24.svg`, `workflow-24.svg`, `check-circle-24.svg`, `globe-24.svg`, `mail-24.svg` and `book-24.svg` | [Pinned official sources](https://github.com/primer/octicons/tree/ab05d0e8bbf64ecd6b08375044b016ecdac9ef6d/icons) |
 | HashiCorp Flight icons | `terraform-color-24.svg` | [Pinned official source](https://github.com/hashicorp/design-system/blob/c4a55d0e56ace0ab303ef65cfca9aa96c6d80b02/packages/flight-icons/svg/terraform-color-24.svg) |
 
 The Foundry IQ icon identifies a knowledge base hosted by **Azure AI Search**.
@@ -55,6 +55,8 @@ authoring/deployment assistant, not the app-facing prompt agents.
 
 The generic **Browser** glyph marks the signed-in user's agent and web app
 experience, not a deployed service. Web IQ and Work IQ have no official icon, so the
-neutral `globe-24.svg` and `mail-24.svg` Octicons mark them. The workflow and check
+neutral `globe-24.svg` and `mail-24.svg` Octicons mark them. Nor does a Microsoft IQ
+business plugin: the neutral `book-24.svg` Octicon marks *Caldova Sales* in the demo's
+diagrams, which leave the Microsoft IQ group itself without an icon. The workflow and check
 glyphs are neutral process symbols, not additional deployed services or a GitHub
 Actions pipeline.

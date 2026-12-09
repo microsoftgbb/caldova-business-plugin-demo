@@ -1,5 +1,7 @@
 # Developer setup and Copilot
 
+> **In this demo:** the runbook's scripts run with `.venv/bin/python` on the host ([runbook](runbook.md#prerequisites)). This page covers the platform's devcontainer, the Copilot setup and the deterministic runner that runbook step 8 uses.
+
 ## Codespaces or a local dev container
 
 In your **derived repository**, use **Code > Codespaces > Create codespace** on the intended branch. For a local checkout with Docker and VS Code's Dev Containers extension, run **Dev Containers: Reopen in Container**.

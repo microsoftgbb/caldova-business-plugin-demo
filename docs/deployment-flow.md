@@ -1,5 +1,7 @@
 # Deployment flow
 
+> **In this demo:** this flow is [runbook step 8](runbook.md#8-deploy-the-web-app-and-its-foundry-agents). Steps 1 to 7 seed the Microsoft 365, Fabric and Foundry IQ content and build the business plugin ([setting up the demo](diagrams/demo-setup.svg)).
+
 From a new derived repository to **verified DEV readiness** (steps 1-9 in the diagram), then the prompt agents and app (step 10). Read each row **left to right**, then continue down through the four phases. [Getting started](getting-started.md) is the canonical guide for prerequisites and commands.
 
 [![Ten stages from a derived repository through verified DEV readiness to publishing the Foundry prompt agents and building and deploying the Container Apps web app. Identity, platform, knowledge and app plans each require approval, separate from consent and the approvals to publish the agents and build the image.](diagrams/deployment-flow.svg)](diagrams/deployment-flow.svg)

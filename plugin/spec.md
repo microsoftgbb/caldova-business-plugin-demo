@@ -379,7 +379,7 @@ The admin creates, curates and uses the plugin. Nobody else is added in v3, so t
 
 ## 5. Build checklist (v3, as done on 7 Dec)
 
-**Superseded by `scripts/build_plugin.py`** (README step 7), which builds the same plugin through the API. This section records the manual portal build.
+**Superseded by `scripts/build_plugin.py`** ([runbook](../docs/runbook.md) step 7), which builds the same plugin through the API. This section records the manual portal build.
 
 Everything is done in https://app.iq.microsoft.com/ as the admin, in a browser window used only for Caldova. `scripts/iq_js.py` generates the Playwright scripts that drove these steps (see its docstring); the same steps work by hand.
 

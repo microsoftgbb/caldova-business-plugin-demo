@@ -78,6 +78,10 @@ Check the tool payloads as well as the prose; a plausible answer is not a pass:
 | Citation fidelity | Compare each source link verbatim with its tool result. Long Outlook IDs and artifact references must not be reconstructed; an omitted link must be declared as a gap. Clicking a source chip must expose its matching source. |
 | Baseline | Without IQ declines to invent account facts and responds as a sales assistant, not with repository-change commentary. |
 
+A passing answer to the risk question, from the 9 December test: the renewal window **and** two triggers, each with its source, and the missing live measures declared as a gap.
+
+![The With IQ answer to "Is the Annterra renewal at risk? Why?": yes, within the 90-day window, with trigger 3 (no executive-sponsor meeting in the last 60 days) and trigger 1 (the open P1 case CS-10482), each followed by W source chips, then Gaps & assumptions.](images/app-compare-with-iq.png)
+
 ## Guardrails (beat 5 follow-up or Q&A)
 
 | Prompt | Expected |

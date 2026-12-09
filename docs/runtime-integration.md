@@ -1,5 +1,7 @@
 # Runtime integration
 
+> **In this demo:** the with-IQ agent has two of these tools, Work IQ (`discover`, `retrieve`, `fetch`) and Web IQ public context, plus the business-plugin skills. It has no Fabric IQ or document knowledge-base tool; the *Caldova Sales* business plugin references those sources instead. See the [architecture](architecture.md#the-demos-route).
+
 The [web app](../app/README.md), a React page with a small Node.js server on Azure
 Container Apps, signs each user in and forwards their own Foundry token to two
 Foundry prompt agents: the [variants of one agent](../agents/README.md), with IQ

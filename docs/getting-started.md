@@ -1,5 +1,7 @@
 # Getting started
 
+> **In this demo:** this guide deploys the platform under the Caldova demo. In the demo it's [runbook step 8](runbook.md#8-deploy-the-web-app-and-its-foundry-agents), after the Microsoft 365, Fabric and Foundry IQ content and the business plugin exist. This repository is already derived from the template, with Work IQ on (`work_iq_enabled = true`) and the app in North Europe (`app_location`). The rest of this page is the template's guide.
+
 Use this template for a **new project**, not an existing deployment. Each derived repository gets its own resources and Terraform state. Create it with **Use this template**, not a fork: forks of this public repository are public and inherit the template setting, so the deployment runner refuses to deploy from them. You use the template at your own risk; read the [disclaimer](../README.md#disclaimer) first.
 
 The default Fabric bootstrap imports definitions through native APIs and needs

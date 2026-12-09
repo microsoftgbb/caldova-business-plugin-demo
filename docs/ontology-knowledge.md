@@ -1,5 +1,7 @@
 # Seeded ontologies in Foundry IQ
 
+> **In this demo:** the template's Site/Asset ontology and starter document are deployed and verified by the runner, but the Caldova agents don't use them. Caldova's numbers are in the *Caldova Commercial* semantic model, which the business plugin references ([architecture](architecture.md#the-platform-underneath)).
+
 The template includes a Git-owned **Site/Asset ontology**, seeded lakehouse data, a starter document and a deployment-plan action that binds them in the target workspace. Terraform registers the lakehouse's document folders as indexed knowledge sources of the agents' knowledge base, and this and additional DEV ontologies as live sources of a separate, **check-only** knowledge base.
 
 This uses the native [`fabricOntology` knowledge source (preview)](https://learn.microsoft.com/azure/search/agentic-knowledge-source-how-to-fabric-ontology), not document export or a custom MCP proxy. The source queries Fabric at retrieval time; it doesn't create an index, copy table rows to Search, or use the folder sources' five-minute schedule.
