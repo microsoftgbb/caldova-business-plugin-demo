@@ -72,6 +72,7 @@ Check the tool payloads as well as the prose; a plausible answer is not a pass:
 |---|---|
 | Public query | Expand the Web IQ **Query**. Every `query_variants` entry contains public topics only, never Annterra, Caldova, a product, person, internal fact or the original customer-directed question. |
 | Skill loading | After discovery, the timeline shows the applicable attached method and account-rules skills loaded in full; loading only `business-plugins` is not enough. Empty discovery display names are not missing entries. |
+| Document scope | Document grounding uses `OneDriveAndSharePoint`; `items_by_url` contains only actual returned document URLs, never `SPO_` IDs or catalog artifact-reference addresses. Do not simulate unavailable semantic-model measures with an unsupported Dataverse grounding call. |
 | Risk rule | For **"Is the Annterra renewal at risk? Why?"**, require the renewal window **AND** at least one trigger, not either the window or a trigger alone. Unavailable live measures are labelled, not presented as a verified model cross-check. |
 | Meeting time | Compare the answer with the meeting **fetch Response**. Preserve its time zone; a returned 09:00 UTC must not become 11:00 CET. |
 | Citation fidelity | Compare each source link verbatim with its tool result. Long Outlook IDs and artifact references must not be reconstructed; an omitted link must be declared as a gap. Clicking a source chip must expose its matching source. |
