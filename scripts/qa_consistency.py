@@ -11,7 +11,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TEXT_EXT = {".md", ".json", ".csv", ".py", ".dax", ".tmdl"}
-SKIP_DIRS = {".venv", "build", "__pycache__", "internal"}  # internal/ is reference material, not demo content
+SKIP_DIRS = {
+    ".venv", "build", "__pycache__", "internal", ".git", ".terraform",
+    "node_modules", "dist", "dist-server", ".impeccable",
+}
 
 PERSONAS = {
     "Cassandra Dunn", "David Power", "Daniella Booker", "Kian Lambert",

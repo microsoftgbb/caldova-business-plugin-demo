@@ -65,6 +65,11 @@ jobs:
         run: python -B -m unittest discover -s .github/skills/runtime-integration/tests
       - name: Fabric notebook tests (offline binder and seeder)
         run: python -B -m unittest discover -s .github/skills/fabric-workspace/tests
+      - name: Scenario consistency checks
+        run: |
+          python -B -m unittest discover -s scripts/tests
+          python -B scripts/qa_consistency.py
+          python -B data/check_anchors.py
 
   app:
     name: App
