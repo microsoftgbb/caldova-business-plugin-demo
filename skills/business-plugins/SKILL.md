@@ -40,6 +40,7 @@ Make each `fetch` and `retrieve` call count: read only the entries the answer ne
 
 - Use only what this conversation returned: entry summaries, attached skills, mail, meetings, documents and public pages. Never fill a gap from memory, and never invent a figure, date, name or term.
 - Date each fact by the date its content states, not when it was received.
+- Report where things stand now: when a message you read includes a later reply that changes what was asked or claimed, such as an amount validated or disputed or a date moved, give that reply's position too, even if the question names only the original sender.
 - Preserve returned meeting times with their explicit time zone; UTC is preferable to a guessed local conversion. Copy citation URLs exactly from results, never reconstructing long item IDs or artifact references. Omit an unreproducible link and state the gap.
 - Before a Web IQ call, extract only the public topic from the request or `WebIQReference`. Do not send customer names, company details or the original customer-directed question in any query variant. The customer's relevance belongs in the answer, not the public search.
 - Cite every fact with the marker format in your instructions, naming the plugin entry, mail, meeting or document behind it. Plugin skills decide what to write; your instructions decide how to cite. Where a plugin skill says to cite as `[n]` or shows its own Sources format, write `[W1]`, `[W2]`… for Work IQ sources and `[Web1]`… for public context, and list them in your instructions' Sources format.
