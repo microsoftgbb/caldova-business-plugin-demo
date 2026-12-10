@@ -2,7 +2,7 @@
 """Load the Caldova commercial extract (data/csv) into Microsoft Fabric.
 
 Idempotent steps (safe to re-run):
-  1. Find the capacity by display name (default: <fabric-capacity>).
+  1. Find the capacity by display name (--capacity, or FABRIC_CAPACITY in the environment or .env).
   2. Create or get the workspace "Caldova Sales Data" and assign it to that capacity.
   3. Create or get the lakehouse "CaldovaCommercial" (created without schemas: the Load Table API needs that).
   4. Upload data/csv/*.csv to Files/csv/ through the OneLake DFS endpoint (create, append, flush).
@@ -26,6 +26,7 @@ import base64
 import csv
 import json
 import logging
+import os
 import re
 import shutil
 import subprocess
@@ -37,6 +38,7 @@ from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1]
 CSV_DIR = ROOT / "data" / "csv"
+ENV_FILE = ROOT / ".env"
 TMDL_DIR = ROOT / "data" / "model" / "tmdl"
 MEASURES_DAX = ROOT / "data" / "model" / "measures.dax"
 TABLES = ["accounts", "products", "opportunities", "revenue_monthly", "contracts", "service_cases",
@@ -616,6 +618,18 @@ def grant_viewers(c: Client, ws_id: str, people: list[str], model_id: str | None
 # ======================================================================================
 # CLI
 # ======================================================================================
+def env_setting(name: str, env_file: Path = ENV_FILE) -> str | None:
+    """A setting from the environment, else from the ignored .env file (KEY=value lines)."""
+    if os.environ.get(name):
+        return os.environ[name]
+    if env_file.is_file():
+        for line in env_file.read_text(encoding="utf-8").splitlines():
+            key, sep, value = line.partition("=")
+            if sep and key.strip() == name and value.strip():
+                return value.strip()
+    return None
+
+
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Load data/csv into a Fabric lakehouse and (optionally) deploy the 'Caldova Commercial' "
@@ -623,7 +637,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         formatter_class=argparse.ArgumentDefaultsHelpFormatter)
     parser.add_argument("--dry-run", action="store_true",
                         help="print the planned calls and validate local files; no network access or az needed")
-    parser.add_argument("--capacity", default="<fabric-capacity>", help="capacity display name")
+    parser.add_argument("--capacity", default=env_setting("FABRIC_CAPACITY"),
+                        help="capacity display name (default: FABRIC_CAPACITY in the environment or .env)")
     parser.add_argument("--workspace", default="Caldova Sales Data", help="workspace display name")
     parser.add_argument("--lakehouse", default="CaldovaCommercial", help="lakehouse display name")
     parser.add_argument("--csv-dir", type=Path, default=CSV_DIR, help="folder with the generated CSV files")
@@ -649,7 +664,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                         help="OneLake DFS endpoint, e.g. https://swedencentral-onelake.dfs.fabric.microsoft.com")
     parser.add_argument("--timeout", type=int, default=900, help="seconds to wait for each long-running operation")
     parser.add_argument("-v", "--verbose", action="store_true", help="debug logging")
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    if not args.capacity:
+        parser.error("name the Fabric capacity: set FABRIC_CAPACITY in .env (see .env.example) or pass --capacity")
+    return args
 
 
 def run(args: argparse.Namespace) -> None:

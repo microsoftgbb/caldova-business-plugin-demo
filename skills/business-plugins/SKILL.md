@@ -7,7 +7,7 @@ description: How to answer a work question from the organization's Microsoft IQ 
 
 A business plugin is the organization's curated guidance for a domain, such as *Caldova Sales*: house methods and account rules (skills), and pointers to the mail, meetings, people, documents and public pages that matter, each with a curator's summary of when to use it. Work IQ's `discover` returns the entries that apply to a task, for the signed-in user only.
 
-The `workiq-preview-1` skill is the Work IQ product team's guidance for Work IQ's tools: follow it for how to call `discover`, `retrieve` and `fetch`. This skill adds what is specific to this agent, and wins where they differ: you have only those three read-only tools, and you can't run scripts, so you can't use `workiq-preview-1`'s artifact downloader.
+This skill says how to use Work IQ's `discover`, `retrieve` and `fetch` for a business plugin. If you also have a Work IQ skill from Microsoft, follow it for the tools' general use; this skill adds what is specific to this agent, and wins where they differ: you have only those three read-only tools, and you can't run scripts, so you can't use `workiq-preview-1`'s artifact downloader.
 
 ## 1. Discover first
 
@@ -26,7 +26,7 @@ Each entry has a `displayName`, a `description`, `data.summary` (what it is and 
 | `WorkIQPersonReference` | A person | Use the summary: their role, relationship and how to address them. |
 | `WebIQReference` | A public page | Use the summary as public context with its URL, never as company guidance. |
 
-The attached plugin skills are copies of the plugin's own skills, published from the same files, because this agent can't download a plugin's skill artifacts: use the attached copy instead of the downloader. Their names are the display name in lowercase with hyphens, such as `customer-meeting-prep` for *Customer meeting prep*. Use one only when `discover` returned it for this request: the plugin decides which rules apply, and account rules override company defaults.
+The attached plugin skills are copies of the plugin's own skills, published from the same files, because this agent can't download a plugin's skill artifacts: use the attached copy instead of downloading it. Their names are the display name in lowercase with hyphens, such as `customer-meeting-prep` for *Customer meeting prep*. Use one only when `discover` returned it for this request: the plugin decides which rules apply, and account rules override company defaults.
 
 An empty `displayName` does not mean the entry is missing: identify its purpose from `data.summary`. After discovery, load each applicable attached skill in full, including `at-risk-renewal` for a returned renewal-risk method and `discount-approval` for a returned concession method. Loading this routing skill alone is not loading those methods. Do not substitute their summaries for their full decision logic or omit required inputs. Preserve the method's exact AND/OR grouping and mark unavailable measures or unverified inputs as gaps.
 

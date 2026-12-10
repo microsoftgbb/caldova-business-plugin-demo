@@ -32,7 +32,7 @@ The [prompt sheet](docs/prompts.md) lists every demo question with the facts its
 | Part | What it does | Where it lives |
 |---|---|---|
 | Web app | The *Caldova Sales assistant*: a React page and a Node server on Azure Container Apps. The seller signs in with Microsoft Entra; the server checks the token and forwards it to the agent the seller chose. It holds no secret. | [`app/`](app/README.md) |
-| Agents | Two Foundry prompt agents on the Copilot harness. The with-IQ agent has the Work IQ tool (`discover`, `retrieve`, `fetch`, read-only), Web IQ public context and six skills: `workiq-preview-1`, `business-plugins` and the plugin's four. | [`agents/`](agents/README.md), [`skills/`](skills/) |
+| Agents | Two Foundry prompt agents on the Copilot harness. The with-IQ agent has the Work IQ tool (`discover`, `retrieve`, `fetch`, read-only), Web IQ public context and five skills: `business-plugins` and the plugin's four. | [`agents/`](agents/README.md), [`skills/`](skills/) |
 | Business plugin | *Caldova Sales*, a Fabric `Playbook` item in *Microsoft IQ workspace*, built from code. | [`plugin/`](plugin/), [`scripts/build_plugin.py`](scripts/build_plugin.py) |
 | Sources | Sites, files, mail, meetings and people in the Caldova Microsoft 365 tenant; the *Caldova Commercial* semantic model (Fabric IQ) and the *caldova-sales-knowledge* knowledge base (Foundry IQ). | [`content/`](content/), [`data/`](data/), [`scripts/`](scripts/) |
 | Platform | Fabric, Foundry, Azure AI Search, Web IQ, Container Apps and monitoring, deployed by the iq-template runner. | [`infra/`](infra/), [architecture](docs/architecture.md) |
@@ -92,17 +92,14 @@ The [runbook](docs/runbook.md) has the prerequisites and every command. In short
 2. **Ask:** sign in to the web app as the Caldova admin, choose **With IQ** and ask the hero question. Accept the Work IQ consent card the first time.
 3. **Show the evidence:** open the timeline, a `discover` response and the Sources. Then use **Ask both** on the renewal-risk question, the 8% discount ask and the EU pharma question ([prompt sheet](docs/prompts.md)).
 
-[`HANDOFF.md`](HANDOFF.md) has the current status, the tenant inventory and the next steps.
 
 ## Repository
 
 ```
 playbooks-demo/
 ├─ README.md                   this page
-├─ HANDOFF.md                  current status, tenant inventory and next steps (start here on a new machine)
 ├─ CANON.md                    scenario canon: people, accounts, rules, sites, mail, meetings
 ├─ AGENTS.md                   repository guidance for Copilot (template rules plus this demo's notes)
-├─ internal/                   plan, test runs and agent brief (internal, private details); source guides stay out of git
 ├─ .env.example                credential/settings template (copy to .env; .env is gitignored)
 ├─ requirements.txt            python-docx, python-pptx, openpyxl, msal, requests (+ tzdata on Windows)
 ├─ content/
@@ -114,8 +111,7 @@ playbooks-demo/
 ├─ plugin/
 │  ├─ plugin.json              the plugin's sections, groups, item names and sources, for build_plugin.py
 │  └─ spec.md                  the plugin's texts and the record of the 7 Dec portal build
-├─ skills/<name>/              master copies of the plugin skills, and the Foundry agent's skills:
-│                              business-plugins and workiq-preview-1 (Work IQ preview skill)
+├─ skills/<name>/              master copies of the plugin skills, and the Foundry agent's own skill, business-plugins
 ├─ agents/                     the two Foundry prompt agents (with and without IQ) on the Copilot harness
 ├─ app/                        the web app: React page and Node server on Azure Container Apps
 ├─ scripts/
@@ -130,8 +126,7 @@ playbooks-demo/
 │  ├─ reset_demo.py            moves the "next week" meetings before each demo
 │  ├─ qa_consistency.py        restricted-figure, persona and fact checks across the content
 │  ├─ iq_js.py                 generated the Playwright scripts for the 7 Dec portal build; its spec reader is shared
-│  ├─ patch_workiq_skill.py    makes the workiq-preview-1 skill download business-plugin skills from production
-│  └─ docx2md.py               converts a .docx to Markdown (used for the internal source guides)
+│  └─ docx2md.py               converts a .docx to Markdown
 ├─ docs/                       runbook, architecture, business plugin, prompt sheet, images/ and diagrams/,
 │                              plus the platform's guides from iq-template
 ├─ infra/                      Terraform for the platform (iq-template); one ignored infra/terraform.tfvars
@@ -151,7 +146,6 @@ playbooks-demo/
 | [Prompt sheet](docs/prompts.md) | Demo questions and the facts each answer must contain |
 | [`CANON.md`](CANON.md) | The scenario canon: people, accounts, figures, sites, mail and meetings |
 | [`plugin/spec.md`](plugin/spec.md) | The plugin's texts and the record of its first, manual build |
-| [`HANDOFF.md`](HANDOFF.md) | Status, tenant inventory and next steps |
 
 The platform comes from [iq-template](https://github.com/microsoftgbb/iq-template). Its reference guides are listed in the [docs index](docs/README.md): getting started, the deployment flow, developer setup, runtime integration, scenario authoring, ontology knowledge, Copilot tooling, diagram authoring and the [manual preparation checklist](preparation.md).
 

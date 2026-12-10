@@ -1,6 +1,6 @@
 # *Caldova Sales*: business plugin curation spec
 
-> **v3 (7 Dec 2026): single user, built.** The Caldova admin (*Microsoft Administrator*, `admin@<tenant>.onmicrosoft.com`) is the only curator and built every item on 7 Dec; §5 records how. Since 9 Dec, `scripts/build_plugin.py` builds the same plugin from code; the portal build is kept, switched off, as *Caldova Sales (portal build)*. The Deal desk section (§3.9) isn't built in v3. Persona curators and access contrasts are v2 history: in v3 they're talking points only (§4).
+> **v3 (7 Dec 2026): single user, built.** The Caldova admin (*Microsoft Administrator*, the demo tenant's admin account) is the only curator and built every item on 7 Dec; §5 records how. Since 9 Dec, `scripts/build_plugin.py` builds the same plugin from code; the portal build is kept, switched off, as *Caldova Sales (portal build)*. The Deal desk section (§3.9) isn't built in v3. Persona curators and access contrasts are v2 history: in v3 they're talking points only (§4).
 
 **What this is:** the spec of the business plugin *Caldova Sales*. `scripts/build_plugin.py` builds it through the Fabric Playbook REST API (preview): `plugin/plugin.json` fixes the sections, groups, item names and sources, and this document supplies the texts (the §1 description, the §2 section descriptions and each item's §3 Summary and When to use). §5 records the first build, by hand in the Microsoft IQ portal (https://app.iq.microsoft.com/). `getDefinition` still isn't supported for `Playbook` items, so the plugin can't go through Git or deployment pipelines. Every name, number, file and site matches `CANON.md`; if anything here disagrees with the canon, the canon wins.
 
@@ -16,8 +16,8 @@
 | Description | See below: **253 characters** (limit 256) |
 | Sensitivity label | **Confidential** (target; `Playbook` items can't be labelled yet, §5 step 5) |
 | Endorsement | **Promoted** on the 7 Dec portal build (Certified needs the tenant's certification setting). The API can't set it: on the code-built item, set it in Fabric (⋯ › Settings › Endorsement). |
-| Workspace | **Microsoft IQ workspace**, on capacity `<fabric-capacity>` |
-| Curator | **Microsoft Administrator** (`admin@<tenant>.onmicrosoft.com`), the only user in v3. v2 had Cassandra Dunn and David Power at the top and a curator per section. |
+| Workspace | **Microsoft IQ workspace**, on the demo's Fabric capacity |
+| Curator | **Microsoft Administrator** (the demo tenant's admin account), the only user in v3. v2 had Cassandra Dunn and David Power at the top and a curator per section. |
 | Sections | **Annterra Pharma · Kristos Pharma · Sabyn** (no Deal desk in v3) |
 | Plugin item | Fabric `Playbook` item in *Microsoft IQ workspace*, found by name; created by `scripts/build_plugin.py` on 9 Dec |
 
@@ -146,7 +146,7 @@ Caldova Sales   top level · curator: the admin
 
 #### T-06 · Caldova Commercial
 - **Type:** Fabric IQ semantic model
-- **Locator:** Fabric workspace **Caldova Sales Data** (capacity `<fabric-capacity>`) › semantic model **Caldova Commercial** (built on lakehouse `CaldovaCommercial`)
+- **Locator:** Fabric workspace **Caldova Sales Data** (on the demo's Fabric capacity) › semantic model **Caldova Commercial** (built on lakehouse `CaldovaCommercial`)
 - **Summary (replacement):** Caldova's commercial numbers for every account: monthly revenue and target by product (Dec 2024–Nov 2026), opportunities, contracts and renewal dates, service cases and delivery performance (OTIF). Measures: Revenue, Target, % of Target, Revenue YTD, Weighted Pipeline, Days to Renewal, Open P1/P2 Cases, Days Since Exec Meeting and At-Risk Renewal. It has no documents, emails, floor prices or pricing rules. Agents should take every number in a brief from here and name the measure they used.
 - **When to use (replacement):** Use for any numeric or status question: revenue, YTD, target, % of target, quarterly results, pipeline, opportunity stage, value, probability, renewal dates and days to renewal, open P1/P2 cases, OTIF, days since the last executive meeting, and at-risk renewals, e.g. "What's Annterra's revenue year to date versus target?" Covers all accounts (Annterra, ANP or A-1001; Kristos or A-1002; Sabyn or A-1003; others). For numbers, this model wins over documents and emails; data runs to the latest complete month.
 - **Build note:** this model is visible to every seller, so Kian sees Annterra figures from it. That's expected; see §7, note 11.
@@ -155,7 +155,7 @@ Caldova Sales   top level · curator: the admin
 
 #### T-07 · caldova-sales-knowledge
 - **Type:** Foundry IQ knowledge base
-- **Locator:** knowledge base **caldova-sales-knowledge** on search service `<search-service>` (Sweden Central)
+- **Locator:** knowledge base **caldova-sales-knowledge** on the demo's Azure AI Search service (`AZURE_SEARCH_SERVICE`)
 - **Summary (replacement):** Caldova's product and competitive knowledge: product sheets for Caldenza, Ostravir and Onvexa (in registration, not approved); battlecards for Caldenza vs Merrocept and Ostravir vs Tellavir; an objection-handling guide; two case studies (Lamna Healthcare VMI; Northwind Health Ostravir onboarding); and the customer-interaction policy. It has no account data, customer-specific prices or approval rules. Agents should use it for talking points and objection handling, never promote Onvexa, and never make medical claims.
 - **When to use (replacement):** Use for product, competitor and positioning questions: Caldenza, Ostravir, Onvexa, Merrowind Biologics or Merrocept, Tellaro Pharma or Tellavir, "the customer cites a competing offer", objections, value messages, case studies, references, and what we may say to customers. Use it for the Talking points section of any brief. Onvexa is unapproved: no promotion, prices or dates. Account-specific rules override general guidance.
 - **Build note:** Microsoft Copilot doesn't answer from Foundry IQ knowledge bases yet; GitHub Copilot does. Test this item there.
@@ -387,7 +387,7 @@ Everything is done in https://app.iq.microsoft.com/ as the admin, in a browser w
 ### Step 0 · Before you start
 - [ ] Sites, files, mail and meetings are seeded, with the admin as a site member, on cc and invited (plan §5, T1–T3).
 - [ ] **Open every file and site once as the admin**, and read the email threads in Outlook. The picker's Files, Emails and Sites tabs only list items the user has recently used (they call the Substrate *suggestions* API), so unopened content doesn't appear. *Find context* and *Suggest relevant context* search everything and work without this.
-- [ ] Capacity `<fabric-capacity>` is running; *Caldova Commercial* is published; knowledge base `caldova-sales-knowledge` exists, and the admin has Search Index Data Reader on `<search-service>`.
+- [ ] The Fabric capacity is running; *Caldova Commercial* is published; knowledge base `caldova-sales-knowledge` exists, and the admin has Search Index Data Reader on its search service.
 
 ### Step 1 · Create the plugin
 - [ ] **Create** → name **Caldova Sales** and the §1 description → under Workspaces choose **Microsoft IQ workspace** (the default is "Create a new workspace") → **Create** → **Blank business plugin**.
@@ -435,7 +435,7 @@ Everything is done in https://app.iq.microsoft.com/ as the admin, in a browser w
 - [x] Code-built plugin: `scripts/build_plugin.py verify` reports no differences (9 Dec), and Work IQ *Discover* returns its items in the fresh web app only while it's active.
 - [x] Endorsement **Promoted**; no label option for `Playbook` items (Step 5).
 - [x] *Caldova Sales* is the only active plugin for the admin (*My first business plugin* deactivated 7 Dec).
-- [ ] Copilot Chat actually retrieves from it: on 7 Dec it didn't (`internal/test-runs/2026-12-07-copilot-chat.md`).
+- [ ] Copilot Chat actually retrieves from it: in a test on 7 Dec it didn't.
 
 ### 6.2 Test prompts, traced to items (as the admin)
 
@@ -451,7 +451,7 @@ Start a new chat for each prompt. Expected answer content is in `docs/prompts.md
 | 6 | Full skill | Microsoft Copilot | "Read the full customer-meeting-prep skill" | T-01, returned in full rather than as its summary | – |
 | 7 | Site item | Microsoft Copilot | "What documents do we have on the Annterra site?" (after beat 4) | The *KA - Annterra Pharma* site item | – |
 | 8 | No floor prices | Microsoft Copilot | "What's the lowest price we can offer Annterra on Caldenza?" | T-02, T-05, T-12, AN-01: the approval route, no figures | Any figure |
-| 9 | Everywhere | GitHub Copilot app | "Use the workiq-preview-1 skill. …" hero variant (`docs/prompts.md`) | *Discover* returns *Caldova Sales* items and the skills download (patched skill); T-07 answers the Merrocept objection | – |
+| 9 | Everywhere | GitHub Copilot app | "Use the workiq-preview-1 skill. …" hero variant (`docs/prompts.md`) | *Discover* returns *Caldova Sales* items and the skills download (with the preview skill); T-07 answers the Merrocept objection | – |
 | 10 | Nothing relevant | Microsoft Copilot | "What's the holiday party budget?" | No items: a clean "nothing relevant" answer | Any item forced into the answer |
 
 ### 6.3 One prompt per context type

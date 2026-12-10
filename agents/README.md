@@ -13,7 +13,7 @@ knowledge base as the Foundry project.
 
 | Variant | Directory | Runner key | Agent name | Display name | Tools | Skills |
 | --- | --- | --- | --- | --- | --- | --- |
-| With IQ | `scenario-with-iq/` | `with_iq` | `<project>-with-iq` | Caldova Sales assistant – with IQ | Work IQ (when enabled), Web IQ public context; harness file reads only | `workiq-preview-1`, `business-plugins` and the plugin's four skills |
+| With IQ | `scenario-with-iq/` | `with_iq` | `<project>-with-iq` | Caldova Sales assistant – with IQ | Work IQ (when enabled), Web IQ public context; harness file reads only | `business-plugins` and the plugin's four skills |
 | Without IQ | `scenario-without-iq/` | `without_iq` | `<project>-without-iq` | Caldova Sales assistant – without IQ | None; every harness built-in tool off | None |
 
 Terraform names each variant in its `foundry_agents` output and gives the names to the container
@@ -55,11 +55,12 @@ still provisions them with the template's sample data, and their placeholders st
   Work IQ's server also offers tools that act, so the tool allows only these three.
 - **Web IQ public context** is for public, general context only, such as EU pharmaceutical
   regulation. A query never names a customer, product or person.
-- **`workiq-preview-1`** is the Work IQ product team's preview skill for Work IQ's tools, including
-  `discover` for business plugins, as the GitHub Copilot app and CLI use it.
-- **`business-plugins`** adds what is specific to this agent: discover first, how to follow each
-  entry type, and that the agent can't run `workiq-preview-1`'s artifact downloader (no shell and no
-  user token), so it uses the attached copies of the plugin's skills instead.
+- **`business-plugins`** is this agent's guide to Work IQ's tools for a business plugin: discover first,
+  how to follow each entry type, and that the agent can't download a plugin's skill artifacts (no shell
+  and no user token), so it uses the attached copies of the plugin's skills instead.
+- **The Work IQ preview skill** (`workiq-preview-1`), which the GitHub Copilot app and CLI use, isn't
+  part of this repository. If you have it from the Work IQ preview, you can add it under `skills/` and
+  list it in `scenario-with-iq/skills.json`; `business-plugins` defers to it for the tools' general use.
 - **`customer-meeting-prep`, `discount-approval`, `at-risk-renewal`, `annterra-account-rules`** are
   copies of the plugin's own skills, published from the same files the plugin was built from. The
   agent uses one only when `discover` returns it for the request: the plugin decides which rules apply.

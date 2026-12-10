@@ -2411,7 +2411,7 @@ class AgentAndAppTests(unittest.TestCase):
     AGENTS = {"with_iq": ("demo-with-iq", "Scenario assistant – with IQ"),
               "without_iq": ("demo-without-iq", "Scenario assistant – without IQ")}
     WITH_IQ_TOOLS = ["web_iq_public_context", "work_iq"]
-    SKILLS = ["workiq-preview-1", "business-plugins", "customer-meeting-prep", "discount-approval", "at-risk-renewal",
+    SKILLS = ["business-plugins", "customer-meeting-prep", "discount-approval", "at-risk-renewal",
               "annterra-account-rules"]
     REGISTRY = "crdemoab12"
     APP_URL = "https://ca-demo.blue-sea-123.swedencentral.azurecontainerapps.io"
@@ -2634,9 +2634,9 @@ class AgentAndAppTests(unittest.TestCase):
         ctx, http = self.agent_context()
         ctx.args.yes = True
         http.skill_errors = [reply(400, {"error": {"code": "invalid", "message": "rejected"}})]
-        with self.assertRaisesRegex(deploy.Blocked, "Publishing skill workiq-preview-1 failed with HTTP 400"):
+        with self.assertRaisesRegex(deploy.Blocked, "Publishing skill business-plugins failed with HTTP 400"):
             deploy.phase_agent(ctx)
-        self.assertEqual(ctx.state.section("skills")["workiq-preview-1"]["status"], "failed")
+        self.assertEqual(ctx.state.section("skills")["business-plugins"]["status"], "failed")
         self.assertFalse(http.posts(r"/agents"))
 
     def test_a_refused_or_failed_publish_is_recorded_and_not_reported_ready(self):

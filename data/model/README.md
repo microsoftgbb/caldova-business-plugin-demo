@@ -19,7 +19,7 @@ Fictional commercial data for the Caldova Sales demo (Fabric IQ). Everything mat
 .venv/bin/python data/check_anchors.py     # all checks must pass
 .venv/bin/python scripts/load_fabric.py --dry-run --semantic-model   # review the planned calls
 
-az login                                    # an account with rights on capacity <fabric-capacity>
+az login                                    # an account with rights on the capacity in FABRIC_CAPACITY
 .venv/bin/python scripts/load_fabric.py --semantic-model \
     --grant "Daniella Booker,Kian Lambert,Serena Ribeiro,Cassandra Dunn" --build-permission
 ```
@@ -199,7 +199,7 @@ These can't be tested locally and need checking on the first real run:
 4. **Direct Lake TMDL is best effort.** It's hand-written: compatibility level 1604, `definition.pbism` version 5.0, `entity` partitions with `mode: directLake`, measure descriptions as `///` comments. If the service rejects it, read the error, then use fallback (b).
 5. **Framing.** A new Direct Lake model may need one refresh before it answers queries. The script requests it; you can also select **Refresh** on the model.
 6. **Verification query.** `executeQueries` needs the tenant setting *Dataset Execute Queries REST API*. If it's off, the script only warns.
-7. **Capacity.** `<fabric-capacity>` must be **Active** (resume it if paused) and you must be allowed to assign workspaces to it.
+7. **Capacity.** The capacity in `FABRIC_CAPACITY` must be **Active** (resume it if paused) and you must be allowed to assign workspaces to it.
 8. **Data residency.** The default OneLake endpoint is global. For Sweden Central, pass `--onelake-endpoint https://swedencentral-onelake.dfs.fabric.microsoft.com`.
 9. **Dates.** The data is a snapshot at 30 Nov 2026, so YTD means Jan–Nov 2026. The at-risk results above hold for any "today" from 30 Nov 2026 to 24 Jan 2027; after that, ageing executive-meeting dates start adding accounts.
 

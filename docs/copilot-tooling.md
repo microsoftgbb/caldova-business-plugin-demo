@@ -1,6 +1,6 @@
 # Official Copilot tooling
 
-> **In this demo:** the GitHub Copilot app and CLI also use the Work IQ preview skill (`workiq-preview-1`), patched once with `scripts/patch_workiq_skill.py` ([runbook prerequisites](runbook.md#prerequisites)).
+> **In this demo:** the GitHub Copilot app and CLI can also use the Work IQ preview skill (`workiq-preview-1`), which comes with the Work IQ preview, not with this repository ([runbook prerequisites](runbook.md#prerequisites)).
 
 The devcontainer installs the official Microsoft capability packages below for
 its `vscode` user. Repository skills remain the project workflow contract;

@@ -60,8 +60,10 @@ scratch.md
 Thumbs.db
 # Demo project (playbooks-demo)
 build/
-# Local material that stays out of git
-internal/source/
-internal/workiq-preview-1/
+# Local notes and material that must never be committed
+internal/
+HANDOFF.md
+# A locally added Work IQ preview skill (it comes with the preview, not with this repository)
+skills/workiq-preview-1/
 # Playwright MCP snapshots, console logs and screenshots
 .playwright-mcp/

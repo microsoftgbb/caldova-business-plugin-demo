@@ -1,7 +1,7 @@
 # Demo prompt sheet (Caldova Sales)
 
 Every expected fact comes from `CANON.md`. **v3: one presenter account.** Every prompt runs as the Caldova admin (*Microsoft Administrator*), who is on the Annterra account team: copied on the threads and invited to the meetings. Answers may name Daniella Booker as the account owner; that's expected. Before each run, check:
-- The demo browser window and the GitHub Copilot app's Work-IQ-MCP server are signed in as `admin@<tenant>.onmicrosoft.com`, not an internal account.
+- The demo browser window and the GitHub Copilot app's Work-IQ-MCP server are signed in as the demo tenant's admin account, not your work account.
 - The plugin is active (or deactivated, for the "before" beat).
 - You're starting a **new chat**.
 
@@ -52,12 +52,12 @@ Run the same hero prompt with *Caldova Sales* **deactivated**. Expect a generic 
 
 > Use the workiq-preview-1 skill. I have a meeting with Annterra Pharma next week, help me prepare for it. Save the brief as `annterra-qbr/brief.md`, a proposed agenda as `annterra-qbr/agenda.md` and a pre-read email to Aisha West as `annterra-qbr/pre-read-email.md`.
 
-- **Trace to point out:** Work-IQ-MCP **Discover** → items from *Caldova Sales* (entries `urn:microsoft-iq:playbook:…` with the items' summaries; they have no display names, so name the plugin yourself) → the skills download (*Customer meeting prep*, *Annterra Pharma account rules*) → answer. Needs the patched preview skill (`scripts/patch_workiq_skill.py`); unpatched, the downloads fail with `REFERENCE_EXPIRED`.
+- **Trace to point out:** Work-IQ-MCP **Discover** → items from *Caldova Sales* (entries `urn:microsoft-iq:playbook:…` with the items' summaries; they have no display names, so name the plugin yourself) → the skills download (*Customer meeting prep*, *Annterra Pharma account rules*) → answer. Needs the Work IQ preview skill, which comes with the preview.
 - **Files:** all three are created, and their content matches the hero facts above.
 
 ## Your own agent (beat 6b): the web app
 
-Open the Caldova Sales assistant (the app URL is in `HANDOFF.md` §3), sign in as the admin and choose **With IQ**:
+Open the Caldova Sales assistant (the app URL the deployment runner reports), sign in as the admin and choose **With IQ**:
 
 > I have a meeting with Annterra Pharma next week. Help me prepare.
 

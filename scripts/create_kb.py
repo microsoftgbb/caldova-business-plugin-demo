@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Create or update the Foundry IQ knowledge base "caldova-sales-knowledge" from content/foundry-iq/*.md.
 
-Target: the Azure AI Search service <search-service> (resource group <resource-group>, Sweden Central). The
-script reuses the model deployments that already exist in the resource group's Azure AI Services account,
-<ai-services-account>: one embedding deployment and one chat deployment, both discovered through Azure Resource Manager.
+Target: the Azure AI Search service and resource group named by AZURE_SEARCH_SERVICE and AZURE_SEARCH_RESOURCE_GROUP
+(.env or flags). The script reuses the model deployments that already exist in the Azure AI Services account named by
+AZURE_AI_SERVICES_ACCOUNT: one embedding deployment and one chat deployment, both discovered through Azure Resource
+Manager.
 
 KNOWLEDGE-SOURCE APPROACH (chosen): a search index that this script populates itself, exposed to the knowledge base
 through a `searchIndex` knowledge source.
@@ -89,10 +90,10 @@ SETTINGS_ENV = {
 SETTINGS_DEFAULT = {
     "subscription_id": None,
     "tenant_id": None,
-    "resource_group": "<resource-group>",
-    "search_service": "<search-service>",
+    "resource_group": None,
+    "search_service": None,
     "search_endpoint": None,
-    "ai_account": "<ai-services-account>",
+    "ai_account": None,
     "chat_deployment": None,
     "embedding_deployment": None,
     "kb_name": "caldova-sales-knowledge",
@@ -282,13 +283,14 @@ def build_parser() -> argparse.ArgumentParser:
     targets = parser.add_argument_group("Azure targets")
     targets.add_argument("--subscription-id", help="subscription of the resource group (default: az account show)")
     targets.add_argument("--tenant-id", help="Entra tenant for az tokens (default: the az default)")
-    targets.add_argument("--resource-group", help=f"default: {SETTINGS_DEFAULT['resource_group']}")
-    targets.add_argument("--search-service", help=f"default: {SETTINGS_DEFAULT['search_service']}")
+    targets.add_argument("--resource-group", help="resource group of the search service (default: "
+                                                  "AZURE_SEARCH_RESOURCE_GROUP)")
+    targets.add_argument("--search-service", help="Azure AI Search service (default: AZURE_SEARCH_SERVICE)")
     targets.add_argument("--search-endpoint",
                          help="default: read from ARM when creating; https://<service>.search.windows.net "
                               "for --verify")
     targets.add_argument("--ai-account", help="AI Services account with the model deployments "
-                                              f"(default: {SETTINGS_DEFAULT['ai_account']})")
+                                              "(default: AZURE_AI_SERVICES_ACCOUNT)")
     targets.add_argument("--chat-deployment",
                          help="deployment for query planning and answers (default: discovered; prefers 'chat')")
     targets.add_argument("--embedding-deployment",
@@ -364,6 +366,11 @@ def resolve_settings(args: argparse.Namespace) -> Settings:
         else:
             values[key], origins[key] = SETTINGS_DEFAULT[key], "default"
 
+    missing = [f"{SETTINGS_ENV[key]} (--{key.replace('_', '-')})"
+               for key in ("resource_group", "search_service", "ai_account") if not values[key]]
+    if missing:
+        raise Fail("Name your Azure targets: set " + ", ".join(missing) + " in .env (see .env.example) or pass "
+                   "the flags.")
     mode = "verify" if args.verify else "grants" if args.print_grants else "create"
     kb_name = values["kb_name"]
     index_name = args.index_name or f"{kb_name}-index"

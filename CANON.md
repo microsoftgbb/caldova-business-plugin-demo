@@ -44,7 +44,7 @@ Every generated artifact (documents, emails, meetings, data, skills, plugin spec
 | Aisha West | Sales Manager, Annterra Pharma | **Customer contact** (Annterra) |
 | Kim Ralls | Sales Manager, Kristos Pharma | **Customer contact** (Kristos) |
 | Ed Banti | Business Development Director, Sabyn | **Partner contact** (Sabyn) |
-| Microsoft Administrator | (no title; `admin@<tenant>.onmicrosoft.com`) | **The presenter, and the only account that signs in** (plan v3). A member of every key-account team: copied on all account email, invited to all account meetings, a member of every site except Caldova Deal Desk. Curates the plugin. |
+| Microsoft Administrator | (no title; the demo tenant's admin account) | **The presenter, and the only account that signs in** (plan v3). A member of every key-account team: copied on all account email, invited to all account meetings, a member of every site except Caldova Deal Desk. Curates the plugin. |
 
 Some fictional people aren't tenant users. Mention them in text only, never as mail recipients:
 - **Pieter Vos:** Head of Procurement at Annterra, and the renewal decision-maker.
@@ -233,7 +233,7 @@ For the Annterra renewal, the Deal desk would support at most a **4.5% rebate ti
 
 ## 9. Fabric IQ
 
-- **Workspace:** *Caldova Sales Data*, on capacity `<fabric-capacity>`.
+- **Workspace:** *Caldova Sales Data*, on the demo's Fabric capacity (`FABRIC_CAPACITY` in `.env`).
 - **Lakehouse:** `CaldovaCommercial`.
 - **Semantic model:** **Caldova Commercial**.
 - **Tables:** `accounts`, `products`, `opportunities`, `revenue_monthly` (Dec 2024–Nov 2026), `contracts`, `service_cases`, `delivery_performance`.
@@ -247,7 +247,7 @@ For the Annterra renewal, the Deal desk would support at most a **4.5% rebate ti
   - Objection-handling guide
   - Case studies: Lamna Healthcare VMI; Northwind Health Ostravir onboarding
   - Customer-interaction policy
-- **Search service:** `<search-service>` (Sweden Central).
+- **Search service:** the demo's Azure AI Search service (`AZURE_SEARCH_SERVICE` in `.env`).
 
 ## 11. Markdown → Office conventions (`scripts/build_office.py`)
 

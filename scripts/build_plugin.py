@@ -356,7 +356,11 @@ class Resolver:
         return "FabricIQ", "SemanticModel", {"workspaceId": workspace["id"], "itemId": model["id"]}
 
     def _knowledgeBase(self, source: dict):
-        return "FoundryIQ", "KnowledgeBase", {"foundryIQService": self.search_service or source["service"],
+        service = self.search_service or source.get("service")
+        if not service:
+            raise BuildError("name the knowledge base's search service: set AZURE_SEARCH_SERVICE in .env or pass "
+                             "--search-service")
+        return "FoundryIQ", "KnowledgeBase", {"foundryIQService": service,
                                               "knowledgeBaseName": source["name"], "api-version": source["apiVersion"]}
 
     def _web(self, url: str):
@@ -519,7 +523,7 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument("--workspace", help="Fabric workspace name or ID (default: the manifest's workspace)")
     parser.add_argument("--name", help="plugin name (default: the manifest's name)")
     parser.add_argument("--mailbox", help="whose mail and calendar to reference (default: the signed-in az user)")
-    parser.add_argument("--search-service", help="search service of the knowledge base (default: the manifest's)")
+    parser.add_argument("--search-service", help="search service of the knowledge base (default: AZURE_SEARCH_SERVICE)")
     parser.add_argument("--env-file", type=Path, default=ROOT / ".env", help="seeding app credentials (default: .env)")
     parser.add_argument("--prune", action="store_true", help="apply: also delete what the manifest doesn't list")
     parser.add_argument("--dry-run", action="store_true", help="offline: show what would be written; no calls")
@@ -563,7 +567,8 @@ def run(args: argparse.Namespace) -> int:
             raise BuildError("the seeding app in .env and the signed-in az user are in different tenants")
         graph = Graph(False, os.environ["TENANT_ID"], os.environ["CLIENT_ID"], os.environ["CLIENT_SECRET"])
     print(f"Plugin '{root}' as {caller}; looking up {len(manifest_items(manifest))} sources...", flush=True)
-    resolver = Resolver(client, graph, args.mailbox or caller, claims.get("tid"), args.search_service)
+    resolver = Resolver(client, graph, args.mailbox or caller, claims.get("tid"),
+                        args.search_service or os.environ.get("AZURE_SEARCH_SERVICE"))
     want = desired_state(manifest, resolver)
     print(f"{'Found' if playbook else 'No'} plugin '{root}'; {counts(want)}.", flush=True)
     changes = diff(api, playbook, want)

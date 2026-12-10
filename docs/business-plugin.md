@@ -38,7 +38,7 @@ The with-IQ agent calls Work IQ `discover` first, with the seller's request as t
 
 From there:
 
-- **Skills.** The agent has the plugin's four skills attached, alongside `business-plugins`, which explains how to use discovered entries, and `workiq-preview-1`. Work IQ's preview skill downloads a plugin's skill files with a shell, which the Foundry runtime doesn't offer, so the attached copies stand in. They're the same files the plugin is built from.
+- **Skills.** The agent has the plugin's four skills attached, alongside `business-plugins`, which explains how to use discovered entries. Downloading a plugin's skill files takes a shell, which the Foundry runtime doesn't offer, so the attached copies stand in. They're the same files the plugin is built from.
 - **Mail and meetings.** The agent reads a referenced message or meeting with Work IQ `fetch`. Mail IDs are long and repetitive, and the agent has miscopied them, so each email item's summary also states the message's exact subject in a `Mail subject:` line. The `business-plugins` skill has the agent fetch the message by that subject instead of copying the ID.
 - **Documents.** The agent reads passages with Work IQ `retrieve`, by document title.
 - **Identity.** Work IQ runs as the signed-in seller through the `work-iq` connection's identity passthrough. The plugin points to sources; it never grants access to them.

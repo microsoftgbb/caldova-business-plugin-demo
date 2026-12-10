@@ -28,7 +28,7 @@ VALUES = {
 WITHOUT_MAIL = {key: value for key, value in VALUES.items() if not key.startswith("work_iq_mail_")}
 WITH_IQ = REPO / foundry.VARIANTS["with_iq"]
 WITHOUT_IQ = REPO / foundry.VARIANTS["without_iq"]
-SKILLS = ["workiq-preview-1", "business-plugins", "customer-meeting-prep", "discount-approval", "at-risk-renewal",
+SKILLS = ["business-plugins", "customer-meeting-prep", "discount-approval", "at-risk-renewal",
           "annterra-account-rules"]
 # Any source marker, such as [W1] or [Web1].
 MARKER = re.compile(r"\[([A-Za-z]+)\d+(?:\s*§\s*[\w.-]+)?\]")

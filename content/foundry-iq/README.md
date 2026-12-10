@@ -1,6 +1,6 @@
 # Foundry IQ knowledge base: caldova-sales-knowledge
 
-These Markdown files are the source for the Foundry IQ knowledge base **`caldova-sales-knowledge`** on the Azure AI Search service `<search-service>` (Sweden Central). In the *Caldova Sales* business plugin, it's the company-level item in the **Product & competition** group (T-07 in `plugin/spec.md`).
+These Markdown files are the source for the Foundry IQ knowledge base **`caldova-sales-knowledge`** on the demo's Azure AI Search service (`AZURE_SEARCH_SERVICE` in `.env`). In the *Caldova Sales* business plugin, it's the company-level item in the **Product & competition** group (T-07 in `plugin/spec.md`).
 
 ## Purpose
 
@@ -38,7 +38,7 @@ The Summary and When-to-use text below match T-07 in `plugin/spec.md`. Paste the
 
 ## Build and access
 
-- `scripts/create_kb.py` splits each file at its `##` headings, embeds the chunks with the embedding deployment in `<ai-services-account>`, and loads them into the index `caldova-sales-knowledge-index`, which the knowledge source `caldova-sales-knowledge-source` (kind `searchIndex`) exposes.
+- `scripts/create_kb.py` splits each file at its `##` headings, embeds the chunks with the embedding deployment in the Azure AI Services account named by `AZURE_AI_SERVICES_ACCOUNT`, and loads them into the index `caldova-sales-knowledge-index`, which the knowledge source `caldova-sales-knowledge-source` (kind `searchIndex`) exposes.
 - Rerun it after any edit: it upserts everything and removes stale chunks. `--dry-run` previews the calls; `--verify` tests a retrieval.
 - Personas query as themselves, so each needs **Search Index Data Reader** on the search service. `--print-grants` prints the commands.
 - Microsoft Copilot doesn't answer from Foundry IQ knowledge bases yet, so demo this source in GitHub Copilot.

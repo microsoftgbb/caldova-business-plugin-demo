@@ -25,7 +25,7 @@
         {
           "name": "Product & competition",
           "items": [
-            {"id": "T-07", "name": "caldova-sales-knowledge", "knowledgeBase": {"service": "<search-service>", "name": "caldova-sales-knowledge", "apiVersion": "2026-04-01"}}
+            {"id": "T-07", "name": "caldova-sales-knowledge", "knowledgeBase": {"name": "caldova-sales-knowledge", "apiVersion": "2026-04-01"}}
           ]
         },
         {

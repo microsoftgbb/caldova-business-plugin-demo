@@ -13,17 +13,16 @@ Every step from an empty Caldova tenant to a demo-ready app, in order. Each scri
   az login --tenant <caldova-tenant-id> --allow-no-subscriptions
   az account show --query "{tenant:tenantId, user:user.name}"   # check before every scripted step
   ```
-  `load_fabric.py` and `create_kb.py` also need the subscription that holds `<resource-group>` and the Fabric capacity `<fabric-capacity>`, which must be **running**. A principal outside the Caldova directory (likely subscription cost governance) suspends that capacity every night at about 23:36 UTC, so resume it first: `az resource invoke-action --action resume --ids $(az resource show -g <resource-group> -n <fabric-capacity> --resource-type Microsoft.Fabric/capacities --query id -o tsv)`. Fabric can report it as inactive for a minute after Azure shows it running.
+  `load_fabric.py` and `create_kb.py` also need the subscription that holds your Fabric capacity and Azure AI Search service. Name them in `.env` (`FABRIC_CAPACITY`, `AZURE_SEARCH_RESOURCE_GROUP`, `AZURE_SEARCH_SERVICE`, `AZURE_AI_SERVICES_ACCOUNT`; see `.env.example`). The capacity must be **running**; if a cost policy pauses it, resume it first: `az resource invoke-action --action resume --ids $(az resource show -g <resource-group> -n <capacity> --resource-type Microsoft.Fabric/capacities --query id -o tsv)`. Fabric can report it as inactive for a minute after Azure shows it running. While the capacity that hosts the plugin's workspace is paused, the Microsoft IQ portal can't load the plugin ("Content couldn't be loaded") and Work IQ `discover` returns none of its entries.
 - **Python virtual environment** with the packages in `requirements.txt`. Run every script with `.venv/bin/python`:
   ```bash
   python3 -m venv .venv && .venv/bin/pip install -r requirements.txt   # only if .venv doesn't exist yet
   ```
-- **PowerShell 7** for the GitHub Copilot preview skill (`workiq-preview-1`), which the GitHub Copilot app and CLI use with the Work IQ MCP server:
+- **PowerShell 7**, if you use the Work IQ preview skill (`workiq-preview-1`) with the GitHub Copilot app and CLI. The skill comes with the Work IQ preview, not with this repository:
   ```bash
   brew install --cask powershell && pwsh --version
   ```
   The skill calls `pwsh` by name. The preview cask (`powershell@preview`) installs `pwsh-preview` instead, so link it once: `ln -s /usr/local/microsoft/powershell/7-preview/pwsh ~/.local/bin/pwsh`.
-  After installing the skill, patch it once: `.venv/bin/python scripts/patch_workiq_skill.py ~/.copilot/skills/workiq-preview-1`. Its guide sends artifact downloads to the test service, which fails with `REFERENCE_EXPIRED` against the production Work IQ server. The script is safe to re-run (`--check` reports the state).
 - **Copilot settings in the Microsoft 365 admin center** (Copilot › Settings › View all), checked 7 Dec: *Copilot Frontier* on for all users; *Fabric data in Microsoft Copilot* for all users; **GitHub Copilot access (Frontier)** for all users. That last one was *No users*, which blocks Work IQ (and so business plugins) in GitHub Copilot; only a Global Administrator can change it.
 
 ### On Windows
@@ -35,7 +34,6 @@ The scripts run on Windows too. Differences from the commands in this runbook:
 - Install PowerShell 7 with `winget install --id Microsoft.PowerShell`. The preview skill finds `pwsh` on PATH.
 - Keep the working copy outside OneDrive, so `.venv/` and `build/` don't sync.
 
-[`HANDOFF.md`](../HANDOFF.md) §5–§6 has the full Windows and GitHub Copilot app setup.
 
 Every script is idempotent (safe to re-run). The Python scripts that change the tenant or Azure (`seed_m365.py`, `reset_demo.py`, `load_fabric.py`, `create_kb.py`, `build_plugin.py`) have a `--dry-run` that needs no network access or credentials. The setup scripts ask you to confirm the tenant instead, or take it as an argument.
 
@@ -98,7 +96,7 @@ Useful options: `--only ka-annterra-pharma,annterra-q4-qbr` limits a run to some
   --grant "Cassandra Dunn,David Power,Daniella Booker,Kian Lambert,Serena Ribeiro" --build-permission
 ```
 
-Creates or reuses the workspace **Caldova Sales Data** on capacity `<fabric-capacity>` and the lakehouse **CaldovaCommercial**, uploads `data/csv/*.csv` and loads them as Delta tables. `--semantic-model` creates the **Caldova Commercial** semantic model from `data/model/tmdl`; if that deployment fails, `--model-source tables` creates a tables-only model instead, and you add the relationships and paste `data/model/measures.dax` in the web UI. `--grant` adds the personas who use the model (curators, sellers and RevOps) as workspace Viewers, and `--build-permission` also gives them Read and Build on the model; in v3 only the admin, who owns the workspace, queries it. See `--help` for the other options.
+Creates or reuses the workspace **Caldova Sales Data** on the capacity in `FABRIC_CAPACITY` and the lakehouse **CaldovaCommercial**, uploads `data/csv/*.csv` and loads them as Delta tables. `--semantic-model` creates the **Caldova Commercial** semantic model from `data/model/tmdl`; if that deployment fails, `--model-source tables` creates a tables-only model instead, and you add the relationships and paste `data/model/measures.dax` in the web UI. `--grant` adds the personas who use the model (curators, sellers and RevOps) as workspace Viewers, and `--build-permission` also gives them Read and Build on the model; in v3 only the admin, who owns the workspace, queries it. See `--help` for the other options.
 
 ### 6. Create the Foundry IQ knowledge base
 
@@ -106,9 +104,9 @@ Creates or reuses the workspace **Caldova Sales Data** on capacity `<fabric-capa
 2. **Create:** `.venv/bin/python scripts/create_kb.py` creates or updates the index, the knowledge source and the knowledge base.
 3. **Test:** `.venv/bin/python scripts/create_kb.py --verify` runs a test retrieval as you.
 4. **Grant:** `.venv/bin/python scripts/create_kb.py --print-grants` prints the `az role assignment create` commands that let the personas query the knowledge base as themselves. Run its output as an **Owner** (or User Access Administrator) of the search service.
-5. **Check each persona:** wait about 10 minutes for the role assignments to apply. Then each persona signs in with `az login` as themselves and runs `.venv/bin/python scripts/create_kb.py --verify`. In v3 only the admin queries it; the admin already has Search Index Data Reader on `<search-service>`.
+5. **Check each persona:** wait about 10 minutes for the role assignments to apply. Then each persona signs in with `az login` as themselves and runs `.venv/bin/python scripts/create_kb.py --verify`. In v3 only the admin queries it; the admin already has Search Index Data Reader on the search service.
 
-The script builds `caldova-sales-knowledge` on `<search-service>` from `content/foundry-iq/*.md`, reusing the model deployments in `<ai-services-account>`. The defaults match CANON §10; override them with flags or the optional `AZURE_*` and `FOUNDRY_IQ_KB_NAME` settings in `.env` (see `.env.example`).
+The script builds `caldova-sales-knowledge` on the search service in `AZURE_SEARCH_SERVICE` from `content/foundry-iq/*.md`, reusing the model deployments in the account in `AZURE_AI_SERVICES_ACCOUNT`. Name the search service, its resource group and the account in `.env` (see `.env.example`) or with flags; the other defaults match CANON §10.
 
 > The knowledge base is demoed in **GitHub Copilot**, because Microsoft Copilot doesn't answer from Foundry IQ knowledge bases yet.
 
@@ -147,7 +145,7 @@ The template's deterministic runner deploys everything: Entra registrations and 
 .venv/bin/python scripts/reset_demo.py
 ```
 
-Moves the relative meetings (Q4 QBR Tuesday 10:00–11:30, internal prep Monday 15:00–15:45, Kristos planning Thursday 14:00–15:00) to **next week**, counted from today in Europe/Stockholm, by updating each organizer's meeting; attendees receive the update. `--date YYYY-MM-DD` plans from another day and `--week-offset N` picks another week. If a meeting is missing, run `seed_m365.py events`. Then resume the capacity if it's suspended ([HANDOFF](../HANDOFF.md) §4) and warm up each surface with the hero prompt, because the first answer after activation is slow.
+Moves the relative meetings (Q4 QBR Tuesday 10:00–11:30, internal prep Monday 15:00–15:45, Kristos planning Thursday 14:00–15:00) to **next week**, counted from today in Europe/Stockholm, by updating each organizer's meeting; attendees receive the update. `--date YYYY-MM-DD` plans from another day and `--week-offset N` picks another week. If a meeting is missing, run `seed_m365.py events`. Then resume the capacity if it's paused ([prerequisites](#prerequisites)) and warm up each surface with the hero prompt, because the first answer after activation is slow.
 
 The seeding secret expires 30 days after step 3. Re-run `scripts/setup_seeding_app.sh` to get a new one; it reuses the existing app.
 
@@ -173,7 +171,7 @@ The seeding secret expires 30 days after step 3. Re-run `scripts/setup_seeding_a
    az rest --method delete --resource https://api.fabric.microsoft.com --url "https://api.fabric.microsoft.com/v1/workspaces/$ws"
    ```
    This doesn't touch the shared capacity or the plugin, which lives in the *Microsoft IQ workspace*. During demo week, deactivate the plugin rather than deleting items (deleted items can reappear).
-4. **Optionally delete the Foundry IQ objects** (`caldova-sales-knowledge` and its knowledge source and index) on `<search-service>` in the Azure portal.
+4. **Optionally delete the Foundry IQ objects** (`caldova-sales-knowledge` and its knowledge source and index) on your search service in the Azure portal.
 
 ## Notes and troubleshooting
 
