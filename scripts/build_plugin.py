@@ -111,7 +111,7 @@ def spec_texts(spec: Path = SPEC) -> tuple[str, dict[str, str], dict[str, dict]]
 
 def summary_markdown(texts: dict, subject: str | None = None) -> str:
     """One Markdown summary holding both portal fields, exactly as the portal stores them. A mail item also states its
-    message's exact subject, so an agent can find the message by subject when a fetch by its long ID fails."""
+    message's exact subject, so an agent can find the message by subject instead of copying its long ID."""
     subject_line = f"\n\nMail subject: {subject}" if subject else ""
     return f"## Summary\n\n{texts['summary']}{subject_line}\n\n## When to use\n\n{texts['when']}\n"
 
