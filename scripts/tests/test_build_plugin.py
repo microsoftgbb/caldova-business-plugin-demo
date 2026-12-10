@@ -40,6 +40,13 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(len(want.sections), 3)
         self.assertLessEqual(len(want.description), bp.DESCRIPTION_LIMIT)
 
+    def test_only_mail_summaries_state_the_message_subject(self):
+        want = bp.desired_state(bp.load_manifest(), bp.Placeholders())
+        for item, body in want.contexts.values():
+            self.assertEqual("\n\nMail subject: " in body["summary"], item.kind == "mail", item.id)
+        self.assertEqual(bp.summary_markdown({"summary": "S", "when": "W"}, "RE: Renewal"),
+                         "## Summary\n\nS\n\nMail subject: RE: Renewal\n\n## When to use\n\nW\n")
+
     def test_a_source_must_be_unambiguous(self):
         manifest = {"name": ROOT, "sections": [{"name": "", "groups": [{"name": "G", "items": [
             {"id": "T-01", "name": "x", "skill": "customer-meeting-prep", "web": "https://example.invalid/"}]}]}]}

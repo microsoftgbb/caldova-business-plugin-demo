@@ -109,9 +109,11 @@ def spec_texts(spec: Path = SPEC) -> tuple[str, dict[str, str], dict[str, dict]]
     return found.group(1).strip(), sections, load_items()
 
 
-def summary_markdown(texts: dict) -> str:
-    """One Markdown summary holding both portal fields, exactly as the portal stores them."""
-    return f"## Summary\n\n{texts['summary']}\n\n## When to use\n\n{texts['when']}\n"
+def summary_markdown(texts: dict, subject: str | None = None) -> str:
+    """One Markdown summary holding both portal fields, exactly as the portal stores them. A mail item also states its
+    message's exact subject, so an agent can find the message by subject when a fetch by its long ID fails."""
+    subject_line = f"\n\nMail subject: {subject}" if subject else ""
+    return f"## Summary\n\n{texts['summary']}{subject_line}\n\n## When to use\n\n{texts['when']}\n"
 
 
 def section_path(root: str, section: str) -> str:
@@ -276,6 +278,7 @@ class Resolver:
         self.search_service = search_service
         self.directory = Directory(graph) if graph else None
         self.sites: dict[str, dict] = {}
+        self.subjects: dict[str, str] = {}
         self.workspaces: list[dict] | None = None
 
     def reference(self, item: Item) -> dict:
@@ -284,6 +287,10 @@ class Resolver:
         except (GraphError, SeedError, FabricError) as exc:
             raise BuildError(f"{item.id} {item.name}: {exc}") from exc
         return {"sourceType": ref[0], "itemType": ref[1], "identifiers": ref[2]}
+
+    def subject(self, item: Item) -> str | None:
+        """The exact subject of the message a mail item references (a reply keeps its RE: prefix)."""
+        return self.subjects.get(item.source) if item.kind == "mail" else None
 
     def _site_info(self, nickname: str) -> dict:
         if nickname not in self.sites:
@@ -318,6 +325,7 @@ class Resolver:
         message = latest_message(found, subject)
         if not message:
             raise BuildError(f"no message '{subject}' in {self.mailbox}'s mailbox")
+        self.subjects[subject] = message["subject"]
         return "WorkIQ", "Mail", {"itemId": message["id"]}
 
     def _meeting(self, subject: str):
@@ -362,6 +370,9 @@ class Placeholders:
         source = item.source if isinstance(item.source, str) else "/".join(str(v) for v in item.source.values())
         return {"sourceType": "?", "itemType": item.kind, "identifiers": {"lookup": f"<{source}>"}}
 
+    def subject(self, item: Item) -> str | None:
+        return item.source if item.kind == "mail" else None
+
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Plan, apply and verify
@@ -399,13 +410,14 @@ def desired_state(manifest: dict, resolver) -> Desired:
     for item in manifest_items(manifest):
         if not (texts.get(item.id) or {}).get("summary") or not texts[item.id].get("when"):
             raise BuildError(f"spec §3 has no Summary and When to use for {item.id}")
-        body = {"summary": summary_markdown(texts[item.id])}
+        if item.kind == "skill":
+            source = {"content": {"type": "text/markdown",
+                                  "data": base64.b64encode(skill_bytes(item.source)).decode()}}
+        else:
+            source = {"reference": resolver.reference(item)}
+        body = {"summary": summary_markdown(texts[item.id], resolver.subject(item)), **source}
         if len(body["summary"].encode()) > SUMMARY_LIMIT:
             raise BuildError(f"{item.id}: the summary is over {SUMMARY_LIMIT} bytes")
-        if item.kind == "skill":
-            body["content"] = {"type": "text/markdown", "data": base64.b64encode(skill_bytes(item.source)).decode()}
-        else:
-            body["reference"] = resolver.reference(item)
         contexts[context_path(root, item)] = (item, body)
     return Desired(root, description, sections, groups, contexts)
 

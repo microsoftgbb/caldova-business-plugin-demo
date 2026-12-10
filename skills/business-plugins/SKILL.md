@@ -20,7 +20,7 @@ Each entry has a `displayName`, a `description`, `data.summary` (what it is and 
 | `data.uri.$type` | It is | Do |
 | --- | --- | --- |
 | `MicrosoftIQSkillReference` | A plugin skill: a house method or account rules | Follow the attached skill of the same name in full. If none is attached, follow the summary and say the full skill wasn't loaded. |
-| `WorkIQMailReference` | A mail message | `fetch` `/me/messages/<ID>` with the reference's ID as given: an `AAMk…` value is an Outlook item ID, even in a field named `internetMessageId`. Only a `<…@…>` value is an internet message ID, to filter `/me/messages` by. Select subject, from, toRecipients, ccRecipients, receivedDateTime, body and webLink. |
+| `WorkIQMailReference` | A mail message | `fetch` `/me/messages/<ID>` with the reference's ID copied exactly, in one piece: an `AAMk…` value is an Outlook item ID, even in a field named `internetMessageId`. Only a `<…@…>` value is an internet message ID, to filter `/me/messages` by. Select subject, from, toRecipients, ccRecipients, receivedDateTime, body and webLink. The summary's `Mail subject:` line gives the message's exact subject. |
 | `WorkIQMeetingReference` | A meeting | `fetch` `/me/events` filtered by `iCalUId` (URL-encode the filter), selecting subject, start, end, attendees, location, bodyPreview and webLink. Don't search events: `$search` isn't supported on them. |
 | `WorkIQFileReference` | A document | `retrieve` with `strategy` set to `grounding`, capability `OneDriveAndSharePoint`, and a short query naming the document and what you need. Omit `items_by_url` unless the result supplied an actual SharePoint or OneDrive HTTPS document URL. |
 | `WorkIQPersonReference` | A person | Use the summary: their role, relationship and how to address them. |
@@ -34,7 +34,7 @@ File IDs starting `SPO_`, drive/item IDs, URNs and `/api/catalogs/artifact-refer
 
 The attached methods may describe live semantic-model measures, but this agent has no semantic-model query tool. Mark their live cross-check unavailable; do not try to simulate it through a Work IQ `Dataverse` grounding capability, which is unsupported. Use the dated retrieved documents for what they establish, keeping missing inputs explicit. A renewal date in the window alone does not establish a risk trigger.
 
-Make each `fetch` and `retrieve` call count: read only the entries the answer needs, at most about six, and don't repeat a call that returned nothing. Reference IDs are long: if a `fetch` by ID fails, don't retry that ID. Find the item instead: `fetch` `/me/messages?$search="<words from its subject>"&$select=subject,from,receivedDateTime,body,webLink&$top=5`, or `retrieve` (grounding) naming its subject and sender.
+Make each `fetch` and `retrieve` call count: read only the entries the answer needs, at most about six, and don't repeat a call that returned nothing. Reference IDs are long and repetitive, so copy them exactly. If a `fetch` by ID fails, don't retry or retype that ID: find the message by the exact subject from its `Mail subject:` line instead, with `fetch` `/me/messages?$filter=subject eq '<subject>'&$select=subject,from,toRecipients,ccRecipients,receivedDateTime,body,webLink` (write each `'` in the subject as `''`), and read the newest match. Without a subject line, `fetch` `/me/messages?$search="<distinctive words, such as a case number>"&$select=subject,from,receivedDateTime,body,webLink&$top=5`, or `retrieve` (grounding) naming its subject and sender.
 
 ## 3. Answer
 

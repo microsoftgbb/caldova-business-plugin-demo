@@ -39,7 +39,7 @@ The with-IQ agent calls Work IQ `discover` first, with the seller's request as t
 From there:
 
 - **Skills.** The agent has the plugin's four skills attached, alongside `business-plugins`, which explains how to use discovered entries, and `workiq-preview-1`. Work IQ's preview skill downloads a plugin's skill files with a shell, which the Foundry runtime doesn't offer, so the attached copies stand in. They're the same files the plugin is built from.
-- **Mail and meetings.** The agent reads a referenced message or meeting with Work IQ `fetch`.
+- **Mail and meetings.** The agent reads a referenced message or meeting with Work IQ `fetch`. Mail IDs are long and repetitive, and the agent has miscopied them, so each email item's summary also states the message's exact subject in a `Mail subject:` line. If a `fetch` by ID fails, the `business-plugins` skill has the agent filter its mail by that subject instead of retyping the ID.
 - **Documents.** The agent reads passages with Work IQ `retrieve`, by document title.
 - **Identity.** Work IQ runs as the signed-in seller through the `work-iq` connection's identity passthrough. The plugin points to sources; it never grants access to them.
 - **Activation.** A plugin takes part in a user's answers only while it's active for that user. A new plugin is active for its creator; [`build_plugin.py`](../scripts/build_plugin.py) `activate` and `deactivate` change your own setting.
@@ -74,7 +74,7 @@ The `id` joins the item to its texts in the spec. The script looks up each sourc
 | `skill` | Uploaded Markdown, stored as a ZIP that holds `<name>.md` | `skills/<name>/SKILL.md` |
 | `file` | Work IQ file: `SPO_<base64url(site collection, web, list)>_<drive item>` and the extension | The group's site, drive, list and item through Microsoft Graph |
 | `site` | Work IQ site: the Graph site ID | The group's root site through Microsoft Graph |
-| `mail` | Work IQ mail: the Graph message ID in the curator's mailbox | The newest message whose subject is the thread's subject or its reply |
+| `mail` | Work IQ mail: the Graph message ID in the curator's mailbox. The summary gets the message's exact subject, as a `Mail subject:` line after the Summary paragraph | The newest message whose subject is the thread's subject or its reply |
 | `meeting` | Work IQ meeting: the iCalUId and the organizer's address | The curator's calendar, by subject |
 | `person` | Work IQ person: `<objectId>@<tenantId>` | The directory, by display name |
 | `semanticModel` | Fabric IQ semantic model: workspace and item IDs | Fabric, by workspace and model name |

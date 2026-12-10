@@ -107,6 +107,7 @@ Caldova Sales   top level · curator: the admin
 - **Conflict rules used throughout:** account-specific rules override company defaults; prefer the most recent data; numbers come from *Caldova Commercial*.
 - The "When should agents use this context?" field is shortened to **When to use** below.
 - **Portal limits:** Summary up to **1,024** characters; When to use up to **512**. Above either limit the portal keeps *Add to business plugin* disabled without saying why (found 7 Dec). Every text below fits.
+- **Mail subject.** For each Work IQ email item, `scripts/build_plugin.py` adds the referenced message's exact subject to the stored summary, as a `Mail subject:` line after the Summary paragraph. The agent finds the message by that subject when a `fetch` by its long ID fails. The line isn't part of the texts below.
 - **v3 sources.** The admin is a member of the four account and hub sites, on cc of every thread and an attendee of every meeting (CANON §2, §6, §7), so every item points at the admin's own copy. Where a thread has a reply-all, the item is the **reply** (it quotes the original). Texts that name Daniella Booker or Kian Lambert as owners stay as they are: they're the account owners, and the presenter is on their account team.
 
 ### 3.1 Top level ▸ How we sell
