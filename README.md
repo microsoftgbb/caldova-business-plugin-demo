@@ -159,7 +159,7 @@ The platform comes from [iq-template](https://github.com/microsoftgbb/iq-templat
 
 - **Previews.** Microsoft IQ business plugins and the Fabric Playbook API, the Work IQ MCP server, Web IQ, Foundry IQ and the Foundry Copilot harness are previews. They can change or stop working without notice.
 - **One account.** Only the Caldova admin signs in (plan v3), so isolation between users isn't demonstrated.
-- **Answers vary.** The agent sometimes relies on a discovered summary instead of loading a skill in full, and it has miscopied a long mail ID, so a `fetch` failed and the answer missed that evidence. Check the timeline before you quote an answer.
+- **Answers vary.** The agent sometimes relies on a discovered summary instead of loading a skill in full, or answers too literally: asked what Aisha said, it often gives only her claim, so follow up with "Where does that claim stand now?". Check the timeline before you quote an answer.
 - **No live numbers in the app.** The agent has no Fabric IQ tool, so revenue figures come from the account plan rather than the *Caldova Commercial* model.
 - **Endorsement by hand.** The Playbook API can't set the plugin's endorsement; set **Promoted** in Fabric.
 

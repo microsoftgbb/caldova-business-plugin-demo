@@ -41,6 +41,7 @@ Run the same hero prompt with *Caldova Sales* **deactivated**. Expect a generic 
    - Revenue at 85% of target is *not* a trigger.
 3. **"What did Aisha say about the service credits?"**
    - Annterra claims **€212,000** for 14 late orders. **€148,000** is validated and **€64,000** is disputed (Annterra's receiving dock was closed 9–14 Oct).
+   - The agent often reports only Aisha's claim. Follow up with *"Where does that claim stand now?"* for the validated and disputed amounts.
 4. **"Draft a pre-read email to Aisha for the QBR."**
    - Addressed to Aisha. Renewal topics are addressed to Pieter Vos, with Aisha and Cassandra copied.
    - No price commitments.
