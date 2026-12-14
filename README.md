@@ -96,7 +96,7 @@ The [runbook](docs/runbook.md) has the prerequisites and every command. In short
 ## Repository
 
 ```
-playbooks-demo/
+caldova-business-plugin-demo/
 ├─ README.md                   this page
 ├─ CANON.md                    scenario canon: people, accounts, rules, sites, mail, meetings
 ├─ AGENTS.md                   repository guidance for Copilot (template rules plus this demo's notes)

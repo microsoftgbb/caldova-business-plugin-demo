@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Consistency and leakage QA for the playbooks-demo content (run after generation).
+"""Consistency and leakage QA for the Caldova Sales demo content (run after generation).
 
 Usage: .venv/bin/python scripts/qa_consistency.py
 Exit code 1 if any ERROR is found; WARNs are informational.

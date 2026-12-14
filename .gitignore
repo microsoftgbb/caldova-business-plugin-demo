@@ -58,7 +58,7 @@ scratch.md
 *~
 .DS_Store
 Thumbs.db
-# Demo project (playbooks-demo)
+# Demo project (caldova-business-plugin-demo)
 build/
 # Local notes and material that must never be committed
 internal/
